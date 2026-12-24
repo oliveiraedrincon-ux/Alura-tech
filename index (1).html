@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F6FA">
+<title>CodePlay — Sua próxima diversão começa aqui</title>
+<!-- A fonte é opcional: o app e o jogo funcionam mesmo quando ela não carrega. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#25233c;--muted:#6d6a83;--purple:#833ab4;--blue:#2979ff;--green:#00c853;--line:#e5e6f0;--gradient:linear-gradient(115deg,#833ab4,#dd3489 55%,#fc9345)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 'Poppins',Arial,sans-serif}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2979ff;outline-offset:4px}a{color:inherit}button{border:0}.wrap{width:min(1190px,calc(100% - 48px));margin:auto}.topbar{background:white;border-bottom:1px solid var(--line)}.top-inner{min-height:99px;display:flex;align-items:center;gap:30px}.logo{font-family:'Fredoka',sans-serif;font-size:31px;font-weight:600;letter-spacing:-1.2px;white-space:nowrap}.logo-icon{display:inline-grid;place-items:center;background:var(--gradient);width:44px;height:44px;border-radius:14px;margin-right:9px;font-size:24px;box-shadow:0 4px 0 #74369c20;vertical-align:middle}.logo span:last-child{color:var(--purple)}.profile{display:flex;align-items:center;gap:11px;margin-left:auto}.avatar{display:grid;place-items:center;width:48px;height:48px;background:#f2e8ff;border:2px solid white;outline:2px solid #e8daf9;border-radius:50%;font-size:28px}.profile-name{display:block;font-weight:700;font-size:14px}.profile-caption{font-size:11px;color:var(--muted)}.progress-area{width:200px}.progress-label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-bottom:5px}.track{height:9px;background:#f1eafa;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--gradient);border-radius:20px;box-shadow:0 0 10px #f681a580;transition:width .5s}.coins{background:#fff7d7;border:1px solid #ffe599;padding:9px 15px;border-radius:14px;display:flex;gap:9px;align-items:center;min-width:122px}.coin-icon{display:grid;place-items:center;background:#ffce36;border:2px solid #e9ac15;box-shadow:inset 0 0 0 2px #ffe784;width:29px;height:29px;border-radius:50%;color:#945700;font-size:18px;font-weight:800}.coins strong{display:block;line-height:1.2;font-size:17px}.coins small{font-size:10px;color:#846628}.hero{position:relative;overflow:hidden;min-height:286px;background:var(--gradient);border-radius:26px;margin:30px 0 35px;padding:38px 43px;display:flex;align-items:center;isolation:isolate;color:white;box-shadow:0 12px 28px #a3468520}.hero:before,.hero:after{content:'';position:absolute;border-radius:50%;z-index:-1;border:38px solid #ffffff0d;width:370px;height:370px;right:-60px;top:-120px}.hero:after{width:440px;height:440px;right:65px;top:38px;border-width:1px}.hero-copy{max-width:640px;position:relative;z-index:2}.hero h1{font-family:'Fredoka',sans-serif;font-size:clamp(32px,4.3vw,53px);font-weight:600;line-height:1.1;letter-spacing:-.6px;margin:0 0 16px}.hero h1 span{color:#ffeb90}.hero p{max-width:440px;margin:0 0 21px;color:#fff8ff;font-size:13px;line-height:1.8}.hero-link{display:inline-flex;align-items:center;gap:9px;text-decoration:none;background:white;color:#8235a9;font-size:13px;font-weight:700;padding:11px 18px;border-radius:11px;box-shadow:0 4px 0 #74237b50;transition:transform .15s}.hero-link:hover{transform:translateY(-2px)}.hero-art{position:absolute;right:63px;top:40px;width:235px;height:220px;pointer-events:none}.hero-controller{font-size:120px;display:block;transform:rotate(-18deg);filter:drop-shadow(0 15px 0 #8d335e30)}.hero-key{position:absolute;right:-8px;top:105px;font-size:66px;transform:rotate(17deg);filter:drop-shadow(0 5px 0 #70365230)}.spark{position:absolute;font-size:34px;color:#ffe67e}.spark.one{top:-10px;right:2px}.spark.two{bottom:30px;left:5px;font-size:25px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px;scroll-margin-top:20px}.section-head h2{font-family:'Fredoka',sans-serif;font-size:29px;font-weight:600;margin:0;line-height:1.3}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.key-count{background:white;border:1px solid var(--line);border-radius:30px;padding:7px 13px;font-size:12px;white-space:nowrap}.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.game-card{background:white;border:1px solid #e9e7f3;border-radius:22px;overflow:hidden;box-shadow:0 6px 16px #44316308;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}.game-card:hover{transform:translateY(-6px);box-shadow:0 12px 30px #44316318}.game-card:active{transform:translateY(-2px)}.game-card.unlocked{border-color:#8be1ae}.game-cover{height:190px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,#9e7bfa,transparent 70%),linear-gradient(140deg,#32228b,#7042d3);isolation:isolate}.game-cover:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 35%,#ffffffad 1px,transparent 2px),radial-gradient(circle at 85% 65%,#ffffff80 2px,transparent 3px),radial-gradient(circle at 55% 85%,#ffffff70 1px,transparent 2px);background-size:84px 66px;z-index:-1}.game-cover.balloons{background:linear-gradient(135deg,#ff8caf,#f94a83 60%,#ffb570)}.game-cover.numbers{background:linear-gradient(135deg,#13b4d0,#2979ff 65%,#7065ed)}.cover-emoji{font-size:94px;transform:rotate(-12deg);filter:drop-shadow(0 8px 0 #0002);line-height:1;position:relative;z-index:2}.cover-secondary{position:absolute;right:37px;top:53px;font-size:45px;transform:rotate(15deg)}.cover-small{position:absolute;left:32px;bottom:20px;font-size:28px}.game-tag{position:absolute;left:16px;top:15px;background:#ffffffed;color:#574094;font-size:10px;font-weight:800;letter-spacing:.8px;padding:4px 9px;border-radius:7px;z-index:3}.lock-badge{position:absolute;right:14px;top:13px;border:1px solid #ffffff60;background:#29204c38;color:white;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px}.cover-label{position:absolute;bottom:12px;right:14px;color:white;font-size:10px;font-weight:600;background:#25163840;padding:3px 8px;border-radius:6px}.card-body{padding:20px;display:flex;flex-direction:column;flex:1}.title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.title-row h3{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:600;margin:0;line-height:1.2}.reward{color:#946500;background:#fff7da;padding:4px 7px;font-size:10px;font-weight:700;white-space:nowrap;border-radius:7px}.card-desc{color:var(--muted);font-size:12px;margin:9px 0 16px;min-height:39px}.steps{background:#f7f7fc;border-radius:13px;padding:12px;margin-bottom:17px;flex:1}.step{display:flex;gap:9px;align-items:flex-start}.step+.step{margin-top:12px}.step-num{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:#ece3fb;color:#7c3aab;font-weight:700;font-size:11px;flex-shrink:0;margin-top:1px}.step p{margin:0;font-size:11px;line-height:1.6}.step a{display:inline-block;font-size:11px;color:#7231b1;font-weight:600;text-underline-offset:3px}.key-line{font-size:10px;color:var(--muted);text-align:center;margin:11px 0 0}.key-line.done{color:#158345}.button{display:inline-flex;justify-content:center;align-items:center;gap:8px;width:100%;background:var(--blue);color:white;min-height:45px;padding:11px 16px;border-radius:12px;box-shadow:0 4px 0 #1657ca;font-weight:700;font-size:13px;transition:transform .12s,filter .12s}.button:hover{filter:brightness(1.06);transform:translateY(-1px)}.button:active{transform:translateY(3px);box-shadow:none}.button.green{background:#00b94c;box-shadow:0 4px 0 #008c3b}.button.gradient{background:var(--gradient);box-shadow:0 4px 0 #922e83}.button.secondary{background:#f0edf9;color:#643394;box-shadow:0 3px 0 #dfd7ee}.button:disabled{opacity:.6;box-shadow:none;transform:none}.bottom-message{display:flex;align-items:center;justify-content:center;gap:15px;padding:25px;border-radius:20px;background:#ebe8fa;margin:32px 0 26px}.bottom-message>span{font-size:32px}.bottom-message strong{font-family:'Fredoka',sans-serif;font-weight:500;font-size:20px}.bottom-message p{margin:2px 0 0;font-size:11px;color:#716487}footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:24px}footer p{margin:0;max-width:820px}.notice{background:#fff2cc;border:1px solid #efcb69;border-radius:12px;padding:12px;color:#73540a;font-size:12px;margin:0 0 20px}.notice[hidden]{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Modais nativos com foco contido e fechamento por Escape. */
+dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;width:min(530px,calc(100% - 24px));max-height:92dvh;overflow:auto;box-shadow:0 25px 100px #271e5550}dialog::backdrop{background:#30224c99;backdrop-filter:blur(5px)}.modal-header{position:relative;background:var(--gradient);padding:25px 55px 22px 25px;color:white}.modal-header h2{font-family:'Fredoka',sans-serif;font-weight:500;font-size:28px;line-height:1.2;margin:6px 0}.modal-kicker{font-size:11px;letter-spacing:1px;font-weight:600}.modal-header p{font-size:12px;margin:7px 0 0}.close{position:absolute;top:15px;right:15px;width:32px;height:32px;border-radius:50%;background:#ffffff30;color:white;font-size:24px;line-height:1}.modal-body{padding:24px}.quiz-step{display:flex;justify-content:space-between;color:#7b3ba6;font-size:12px;font-weight:600;margin-bottom:10px}.quiz-progress{height:6px;background:#f0e9f7;border-radius:20px;margin-bottom:25px}.quiz-progress>div{height:100%;background:var(--gradient);border-radius:20px;transition:width .2s}fieldset{border:0;padding:0;margin:0}legend{font-family:'Fredoka',sans-serif;font-size:23px;line-height:1.3;font-weight:500;margin-bottom:15px}.option{display:flex;align-items:center;gap:10px;border:2px solid #e9e4f1;background:white;border-radius:13px;padding:13px;margin:10px 0;cursor:pointer;font-size:13px}.option:has(input:checked){border-color:#a166ca;background:#f7effd}.option input{accent-color:var(--purple);width:17px;height:17px;flex-shrink:0}.feedback{font-size:12px;line-height:1.7;min-height:22px;margin:13px 0;color:#b52847}.hint{font-size:11px;color:var(--muted);margin:16px 0 0;text-align:center}.success{text-align:center;padding:12px 0}.success-icon{font-size:67px;line-height:1.4;animation:pop .5s}.success h3{font-family:'Fredoka',sans-serif;font-size:32px;line-height:1.2;font-weight:600;margin:14px 0 10px}.success p{color:var(--muted);font-size:13px}.coin-reward{display:inline-block;border-radius:25px;background:#fff4c8;color:#8d5a00;font-size:19px;font-weight:700;padding:7px 20px;margin:5px 0 23px}.confetti-layer{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}.confetti{position:absolute;width:9px;height:14px;top:-20px;animation:confetti-fall 1.8s ease-in forwards}.game-dialog{width:min(510px,calc(100% - 16px))}.game-dialog .modal-header{background:linear-gradient(120deg,#5035b4,#8c50e0);padding:17px 55px 16px 20px}.game-dialog .modal-header h2{font-size:25px;margin:0}.game-dialog .modal-body{padding:15px}.scoreboard{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:13px;padding:0 4px 11px}.scoreboard span:last-child{color:#8550af}.canvas-shell{width:min(100%,46dvh);position:relative;background:#15183c;border-radius:17px;overflow:hidden;aspect-ratio:400/470;max-height:54dvh;margin:auto;touch-action:none}canvas{display:block;width:100%;height:100%;touch-action:none}.game-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#191331b8;backdrop-filter:blur(3px);color:white;padding:24px}.game-overlay[hidden]{display:none}.game-overlay .icon{font-size:57px}.game-overlay h3{font-family:'Fredoka',sans-serif;font-size:30px;font-weight:500;line-height:1.2;margin:10px 0}.game-overlay p{font-size:12px;max-width:290px;margin:4px 0 20px;color:#ece2ff}.game-overlay .button{max-width:260px}.game-controls{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center;margin-top:13px}.direction{height:42px;background:#efeafa;color:#6634a8;border:1px solid #dfd3f2;border-radius:12px;touch-action:none;font-size:21px;font-weight:700;user-select:none}.direction:active{background:#ddcff6}.game-help{font-size:10px;color:var(--muted);text-align:center}.pause{font-size:11px;padding:5px 11px;border-radius:7px;background:#eee7f7;color:#693791}.game-note{text-align:center;font-size:10px;color:var(--muted);margin:11px 0 0}@keyframes confetti-fall{to{transform:translateY(105vh) rotate(680deg);opacity:0}}@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}@media(min-width:1000px){.hero-copy{max-width:700px}.hero h1{max-width:700px}}@media(max-width:1000px){.hero-art{right:25px;opacity:.75;width:175px}.hero-controller{font-size:98px}.hero-copy{max-width:70%}.top-inner{gap:17px}.progress-area{width:160px}.games{gap:15px}.card-body{padding:16px}.title-row{align-items:flex-start;flex-direction:column;gap:7px}.hero{padding:32px}.game-cover{height:168px}.title-row h3{font-size:24px}}@media(max-width:730px){.wrap{width:calc(100% - 32px)}.top-inner{padding:17px 0;min-height:auto;flex-wrap:wrap;gap:15px}.logo{font-size:27px}.logo-icon{width:37px;height:37px;font-size:21px}.profile{margin-left:auto}.profile-caption{display:none}.avatar{width:38px;height:38px;font-size:24px}.profile-name{font-size:12px}.progress-area{order:4;flex:1;width:auto}.coins{order:5;min-width:102px;padding:6px 10px}.coins strong{font-size:15px}.coins small{font-size:9px}.coin-icon{width:25px;height:25px;font-size:15px}.hero{margin:20px 0 28px;min-height:272px;padding:28px 23px;border-radius:22px}.hero-copy{max-width:100%}.hero h1{font-size:37px;max-width:330px}.hero p{font-size:12px;max-width:290px}.hero-art{opacity:.18;right:-25px;top:70px}.hero-link{font-size:12px}.section-head h2{font-size:25px}.section-head p{font-size:11px;max-width:230px}.key-count{padding:7px 9px;font-size:10px}.games{grid-template-columns:1fr;gap:22px;max-width:490px;margin:auto}.game-cover{height:203px}.title-row{flex-direction:row;align-items:center}.card-body{padding:22px}.card-desc{min-height:0;font-size:12px}.step p,.step a{font-size:12px}.step-num{width:23px;height:23px}.button{min-height:48px;font-size:14px}.bottom-message{padding:19px 15px;gap:12px}.bottom-message strong{font-size:18px}.bottom-message p{font-size:10px}footer{flex-direction:column;gap:10px}.modal-body{padding:21px}.modal-header h2{font-size:27px}.game-dialog .modal-body{padding:12px}.canvas-shell{width:min(100%,40.85dvh);max-height:48dvh}.game-controls{grid-template-columns:57px 1fr 57px}.game-help{font-size:10px}}@media(max-width:360px){.profile-name{display:none}.hero h1{font-size:33px}.card-body{padding:18px}.reward{font-size:9px}.title-row h3{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap top-inner">
+<div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
+<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><span class="profile-caption">Pronto para o próximo play?</span></div></div>
+<div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 3 jogos liberados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
+<div class="coins" aria-label="Suas moedas"><span class="coin-icon" aria-hidden="true">★</span><div><strong id="coins" aria-live="polite">0</strong><small>MOEDAS</small></div></div>
+</div></header>
+<main class="wrap">
+<section class="hero"><div class="hero-copy"><h1>Uma chave.<br>Um desafio. <span>Partiu jogar!</span></h1><p>Encontre a dica na aula, encare o desafio relâmpago e libere a diversão. Seu próximo jogo está logo ali!</p><a class="hero-link" href="#vitrine"><span aria-hidden="true">🎮</span> Escolher meu jogo</a></div><div class="hero-art" aria-hidden="true"><span class="hero-controller">🎮</span><span class="hero-key">🔑</span><span class="spark one">✦</span><span class="spark two">✦</span></div></section>
+<section aria-labelledby="showcaseTitle"><div class="section-head" id="vitrine"><div><h2 id="showcaseTitle">Bora dar o play? 🔥</h2><p>Escolha um jogo e conquiste a chave para entrar.</p></div><span class="key-count" id="keyCount">🔑 0 / 3 chaves</span></div><p class="notice" id="storageNotice" role="status" hidden>O navegador bloqueou o salvamento. Você pode jogar nesta sessão, mas o progresso pode ser perdido ao fechar a página.</p><div class="games" id="games"></div></section>
+<div class="bottom-message"><span aria-hidden="true">💡</span><div><strong>Seu cérebro também sobe de nível.</strong><p>Uma descoberta de cada vez. Aprenda uma coisa nova e desbloqueie seu próximo play.</p></div></div>
+</main>
+<footer class="wrap"><p>CodePlay · Protótipo educacional independente. Links da Alura são exemplos de cursos e podem exigir assinatura; escolha o vídeo indicado pelo professor. A plataforma valida o quiz, sem verificar a reprodução da aula. Moedas e progresso ficam neste navegador.</p><span>Feito para aprender jogando 💜</span></footer>
+<dialog id="quizDialog" aria-labelledby="quizTitle"><div class="modal-header"><span class="modal-kicker">⚡ DESAFIO RELÂMPAGO</span><h2 id="quizTitle">Conquiste sua chave!</h2><p id="quizSubtitle">Duas respostas certas e a diversão é sua.</p><button class="close" data-close type="button" aria-label="Fechar desafio">×</button></div><div class="modal-body" id="quizBody"></div></dialog>
+<dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="modal-header"><h2 id="gameTitle">Desvia Meteoro</h2><button class="close" data-close type="button" aria-label="Fechar jogo">×</button></div><div class="modal-body" id="gameBody"></div></dialog>
+<script>
+'use strict';
+// CATÁLOGO: altere os links de exemplo para as aulas específicas da sua turma.
+const games = [
+ {id:'logica',name:'Desvia Meteoro',tag:'ARCADE',cover:'space',emoji:'🚀',secondary:'☄️',small:'🪐',description:'Pilote sua nave, escape dos meteoros e tente bater seu recorde!',topic:'Lógica de Programação',url:'https://www.alura.com.br/curso-online-logica-programacao-mergulhe-programacao-javascript',questions:[
+ {text:'Uma variável serve para…',options:['Guardar um valor para usar no programa.','Apagar todos os comandos.','Desligar o computador.'],answer:0},
+ {text:'Qual comando ajuda o programa a tomar uma decisão?',options:['Um comentário.','Uma condição com if e else.','O nome de uma imagem.'],answer:1}]},
+ {id:'html-css',name:'Estoura Balão',tag:'REFLEXO',cover:'balloons',emoji:'🎈',secondary:'🎈',small:'✨',description:'Uma chuva de cores para colocar seus reflexos à prova.',topic:'HTML e CSS Básico',url:'https://www.alura.com.br/curso-online-html-css-ambiente-arquivos-tags',questions:[
+ {text:'O HTML organiza…',options:['A bateria do celular.','O conteúdo de uma página.','Somente as cores.'],answer:1},
+ {text:'Para mudar a cor de um texto no CSS, usamos…',options:['margin','font-size','color'],answer:2}]},
+ {id:'javascript',name:'Corrida dos Números',tag:'VELOCIDADE',cover:'numbers',emoji:'🏎️',secondary:'🏁',small:'⚡',description:'Acelere seu raciocínio. Cada resposta é uma nova arrancada!',topic:'JavaScript na Prática',url:'https://www.alura.com.br/curso-online-javascript-web-paginas-dinamicas',questions:[
+ {text:'Uma função ajuda você a…',options:['Organizar comandos para executar quando precisar.','Trocar a tela do celular.','Escrever apenas títulos.'],answer:0},
+ {text:'Qual evento indica um clique em um botão?',options:['scroll','keydown','click'],answer:2}]}
+];
+const $ = selector => document.querySelector(selector);
+// Mantemos os IDs e a chave da versão anterior: conquistas existentes viram moedas.
+const STORAGE_KEY = 'codeplay.progress.v1';
+const RECORD_KEY = 'codeplay.meteor.record.v1';
+let unlocked = readProgress();
+let currentQuiz = null;
+let stopGame = () => {};
+let returnFocus = null;
+let confettiTimer;
+function storageUnavailable() { $('#storageNotice').hidden = false; }
+function readProgress() {
+ try {
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  return new Set(Array.isArray(data) ? data.filter(id => games.some(game => game.id === id)) : []);
+ } catch (error) { storageUnavailable(); return new Set(); }
+}
+function saveProgress() {
+ try { localStorage.setItem(STORAGE_KEY,JSON.stringify([...unlocked])); }
+ catch (error) { storageUnavailable(); }
+}
+function readRecord() {
+ try { const value = Number(localStorage.getItem(RECORD_KEY)); return Number.isSafeInteger(value) && value >= 0 ? value : 0; }
+ catch (error) { return 0; }
+}
+function writeRecord(value) {
+ try { localStorage.setItem(RECORD_KEY,String(Math.max(readRecord(),value))); }
+ catch (error) { storageUnavailable(); }
+}
+function render() {
+ const count = unlocked.size;
+ $('#coins').textContent = count * 100;
+ $('#progressLabel').textContent = `${count} de 3 jogos liberados`;
+ $('#progressPercent').textContent = Math.round(count / 3 * 100) + '%';
+ $('#progressFill').style.width = count / 3 * 100 + '%';
+ $('#progress').setAttribute('aria-valuenow',count);
+ $('#keyCount').textContent = `🔑 ${count} / 3 chaves`;
+ $('#games').innerHTML = games.map((game,index) => {
+  const done = unlocked.has(game.id);
+  return `<article class="game-card ${done ? 'unlocked' : ''}"><div class="game-cover ${game.cover}"><span class="game-tag">${game.tag}</span><span class="lock-badge" aria-label="${done ? 'Desbloqueado' : 'Bloqueado'}">${done ? '✓' : '🔒'}</span><span class="cover-emoji" aria-hidden="true">${game.emoji}</span><span class="cover-secondary" aria-hidden="true">${game.secondary}</span><span class="cover-small" aria-hidden="true">${game.small}</span><span class="cover-label">${index === 0 ? 'Pronto para jogar' : 'Jogo em breve'}</span></div>
+  <div class="card-body"><div class="title-row"><h3>${game.name}</h3><span class="reward">🪙 ${done ? '100 ganhos' : '+100 moedas'}</span></div><p class="card-desc">${game.description}</p>
+  <div class="steps"><div class="step"><span class="step-num">1</span><div><p>Assista ao vídeo na Alura para achar a dica.</p><a href="${game.url}" target="_blank" rel="noopener noreferrer" aria-label="Chave ${index + 1}: ${game.topic} na Alura, abre em nova aba">🔑 Pegar Chave ${index + 1} na Alura</a></div></div><div class="step"><span class="step-num">2</span><p>Responda ao desafio relâmpago e destrave o jogo.</p></div></div>
+  <button type="button" class="button ${done ? 'green' : ''}" data-id="${game.id}">${done ? 'JOGAR AGORA ▶' : '🔓 Destravar Jogo'}</button><p class="key-line ${done ? 'done' : ''}">${done ? '✓ Chave conquistada. Diversão liberada!' : '2 perguntas rápidas para conquistar sua chave.'}</p></div></article>`;
+ }).join('');
+}
+$('#games').addEventListener('click',event => {
+ const button = event.target.closest('[data-id]');
+ if (!button) return;
+ returnFocus = button.dataset.id;
+ if (unlocked.has(button.dataset.id)) openGame(button.dataset.id);
+ else openQuiz(button.dataset.id);
+});
+
+// QUIZ SHOW: uma pergunta por vez. Erros permitem tentar novamente sem penalidade.
+function openQuiz(id) {
+ const game = games.find(item => item.id === id);
+ if (!game || unlocked.has(id)) return;
+ currentQuiz = {game,index:0};
+ $('#quizTitle').textContent = 'Conquiste sua chave!';
+ $('#quizSubtitle').textContent = game.topic + ' · 2 perguntas';
+ drawQuestion();
+ $('#quizDialog').showModal();
+}
+function drawQuestion() {
+ const {game,index} = currentQuiz;
+ const question = game.questions[index];
+ $('#quizBody').innerHTML = `<div class="quiz-step"><span>Pergunta ${index + 1} de 2</span><span>🪙 Vale 100 moedas</span></div><div class="quiz-progress" aria-hidden="true"><div style="width:${index * 50}%"></div></div><form id="quizForm"><fieldset><legend>${question.text}</legend>${question.options.map((text,value) => `<label class="option"><input required type="radio" name="answer" value="${value}"><span>${text}</span></label>`).join('')}</fieldset><p class="feedback" id="quizFeedback" role="status"></p><button class="button gradient" type="submit">${index === 0 ? 'Confirmar resposta' : 'Conquistar minha chave 🔑'}</button></form><p class="hint">Errou? Respire, relembre a dica e tente de novo.</p>`;
+ $('#quizForm').addEventListener('submit',event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const answer = new FormData(form).get('answer');
+  if (answer === null) return;
+  if (Number(answer) !== question.answer) {
+   $('#quizFeedback').textContent = 'Quase! Essa resposta ainda não é a certa. Relembre a aula e tente outra.';
+   return;
+  }
+  if (index === 0) {
+   currentQuiz.index = 1;
+   drawQuestion();
+   $('#quizBody legend').setAttribute('tabindex','-1');
+   $('#quizBody legend').focus();
+  } else { finishQuiz(game); }
+ });
+}
+function finishQuiz(game) {
+ // Também consulta o disco para unir conquistas feitas simultaneamente em outra aba.
+ for (const id of readProgress()) unlocked.add(id);
+ const alreadyEarned = unlocked.has(game.id);
+ unlocked.add(game.id);
+ saveProgress();
+ render();
+ $('#quizTitle').textContent = 'Essa chave é sua!';
+ $('#quizSubtitle').textContent = 'Duas respostas certas. Mandou bem!';
+ $('#quizBody').innerHTML = `<div class="success"><div class="success-icon" aria-hidden="true">🔑</div><h3>${game.name}<br>desbloqueado!</h3><p>Você encontrou a dica e venceu o desafio.</p><div class="coin-reward">🪙 ${alreadyEarned ? '100 moedas já conquistadas' : '+100 MOEDAS'}</div><button id="rewardPlay" class="button green" type="button">JOGAR AGORA ▶</button><p class="hint">${game.id === 'logica' ? 'A nave está esperando por você.' : 'A chave fica salva. Este jogo chega em breve.'}</p></div>`;
+ $('#rewardPlay').addEventListener('click',() => { $('#quizDialog').close(); openGame(game.id); });
+ $('#rewardPlay').focus();
+ celebrate();
+}
+function celebrate() {
+ const previous = document.querySelector('.confetti-layer');
+ previous?.remove();
+ clearTimeout(confettiTimer);
+ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+ const layer = document.createElement('div');
+ layer.className = 'confetti-layer';
+ layer.setAttribute('aria-hidden','true');
+ // A camada fica dentro do dialog para aparecer acima do backdrop nativo.
+ $('#quizDialog').append(layer);
+ const colors = ['#833ab4','#fd4d74','#fcb045','#00c853','#2979ff'];
+ for (let i=0;i<45;i++) {
+  const piece = document.createElement('i');
+  piece.className = 'confetti';
+  piece.style.cssText = `left:${Math.random()*100}%;background:${colors[i%colors.length]};animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*180}deg)`;
+  layer.append(piece);
+ }
+ confettiTimer = setTimeout(() => layer.remove(),2400);
+}
+
+function openGame(id) {
+ if (!unlocked.has(id)) return;
+ const game = games.find(item => item.id === id);
+ if (!game) return;
+ stopGame();
+ $('#gameTitle').textContent = game.name;
+ if (id === 'logica') {
+  $('#gameBody').innerHTML = `<div class="scoreboard"><span>Pontos: <b id="score">0</b></span><button id="pause" class="pause" type="button" disabled>Pausar</button><span>Recorde: <b id="record">${readRecord()}</b></span></div>
+  <div class="canvas-shell"><canvas id="arcade" width="400" height="470" tabindex="0" aria-label="Desvia Meteoro. Use as setas esquerda e direita ou A e D para mover a nave. No celular, arraste na área ou use os botões abaixo.">Seu navegador precisa oferecer suporte a Canvas para executar este jogo.</canvas><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">🚀</span><h3 id="overlayTitle">Pronto para decolar?</h3><p id="overlayText">Desvie dos meteoros. Use as setas, A e D ou arraste o dedo na tela.</p><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
+  <div class="game-controls"><button class="direction" id="moveLeft" type="button" aria-label="Mover nave para a esquerda">◀</button><div class="game-help">← → ou A / D no teclado<br>Arraste na tela para pilotar.</div><button class="direction" id="moveRight" type="button" aria-label="Mover nave para a direita">▶</button></div><p class="game-note">Pontuação do jogo é separada das moedas das chaves. Sem limite de partidas.</p>`;
+ } else {
+  $('#gameBody').innerHTML = '<div class="success"><div class="success-icon" aria-hidden="true">🛠️</div><h3>Jogo em construção<br>Em breve!</h3><p>Sua chave e suas moedas estão salvas.<br>Enquanto isso, pilote no Desvia Meteoro.</p><button class="button secondary" id="backToGames" type="button">Voltar para a vitrine</button></div>';
+  $('#backToGames').addEventListener('click',() => $('#gameDialog').close());
+ }
+ $('#gameDialog').showModal();
+ if (id === 'logica') stopGame = mountMeteorGame();
+}
+
+// ARCADE: coordenadas virtuais fixas deixam as colisões iguais em qualquer tela.
+// A animação usa tempo decorrido e é descartada ao fechar o modal.
+function mountMeteorGame() {
+ const canvas = $('#arcade');
+ const ctx = canvas.getContext('2d');
+ if (!ctx) { $('#gameBody').textContent = 'Canvas indisponível neste navegador. Tente uma versão atual do Chrome, Edge, Firefox ou Safari.'; return () => {}; }
+ const controller = new AbortController();
+ const {signal} = controller;
+ const W=400,H=470;
+ let phase='ready',frame=0,lastTime=0,elapsed=0,spawnTimer=0,score=0,best=readRecord(),dragging=false;
+ let obstacles=[];
+ const keys = new Set();
+ const ship = {x:W/2,y:H-52,r:14};
+ const stars = Array.from({length:45},() => ({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.4}));
+ const overlay = $('#gameOverlay');
+ const start = $('#startGame');
+ const pauseButton = $('#pause');
+ // HiDPI sem alterar o sistema de coordenadas lógico.
+ const dpr=Math.min(window.devicePixelRatio || 1,2);
+ canvas.width=W*dpr; canvas.height=H*dpr;ctx.scale(dpr,dpr);
+ function clampShip() { ship.x=Math.max(ship.r+5,Math.min(W-ship.r-5,ship.x)); }
+ function setOverlay(icon,title,text,button) {
+  $('#overlayIcon').textContent=icon;$('#overlayTitle').textContent=title;
+  $('#overlayText').textContent=text;start.textContent=button;overlay.hidden=false;
+ }
+ function draw() {
+  const gradient=ctx.createLinearGradient(0,0,W,H);gradient.addColorStop(0,'#171b44');gradient.addColorStop(1,'#34215d');ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
+  for (const star of stars) { ctx.fillStyle='#c2b7f0';ctx.globalAlpha=.4+star.r/3;ctx.beginPath();ctx.arc(star.x,star.y,star.r,0,Math.PI*2);ctx.fill(); }
+  ctx.globalAlpha=1;
+  for (const rock of obstacles) {
+   ctx.save();ctx.translate(rock.x,rock.y);ctx.rotate(rock.angle);
+   ctx.fillStyle='#f6ad69';ctx.beginPath();ctx.arc(0,0,rock.r,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#d77c4f';ctx.beginPath();ctx.arc(-rock.r*.3,-rock.r*.2,rock.r*.3,0,Math.PI*2);ctx.arc(rock.r*.4,rock.r*.35,rock.r*.22,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle='#ffcf8c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,rock.r-1,Math.PI,Math.PI*1.8);ctx.stroke();ctx.restore();
+  }
+  // Nave geométrica desenhada com Canvas, independente da fonte de emoji.
+  ctx.save();ctx.translate(ship.x,ship.y);
+  ctx.fillStyle='#ffad45';ctx.beginPath();ctx.moveTo(-7,12);ctx.lineTo(0,28+Math.sin(elapsed*30)*5);ctx.lineTo(7,12);ctx.fill();
+  ctx.fillStyle='#ee76c2';ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(22,18);ctx.lineTo(0,10);ctx.lineTo(-22,18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f5edff';ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(11,13);ctx.lineTo(-11,13);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#56cfff';ctx.beginPath();ctx.ellipse(0,-2,5,8,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ function schedule() { frame=requestAnimationFrame(tick); }
+ function tick(time) {
+  if (phase!=='running') return;
+  const dt=Math.min((time-lastTime)/1000 || 0,.04);lastTime=time;elapsed+=dt;spawnTimer+=dt;
+  const direction=(keys.has('right')?1:0)-(keys.has('left')?1:0);
+  ship.x+=direction*300*dt;clampShip();
+  for (const star of stars) star.y=(star.y+25*dt)%H;
+  const interval=Math.max(.30,.85-elapsed*.009);
+  if (spawnTimer>=interval) {
+   spawnTimer=0;const radius=14+Math.random()*13;
+   obstacles.push({x:radius+Math.random()*(W-radius*2),y:-radius,r:radius,speed:125+Math.min(elapsed*4,180)+Math.random()*45,angle:Math.random()*6});
+  }
+  for (const rock of obstacles) {
+   rock.y+=rock.speed*dt;rock.angle+=dt;
+   if (Math.hypot(rock.x-ship.x,rock.y-ship.y)<rock.r+ship.r) { endGame();draw();return; }
+  }
+  obstacles=obstacles.filter(rock=>rock.y<H+rock.r);
+  score=Math.floor(elapsed*10);$('#score').textContent=score;
+  draw();schedule();
+ }
+ function begin() {
+  cancelAnimationFrame(frame);phase='running';keys.clear();obstacles=[];ship.x=W/2;elapsed=0;score=0;spawnTimer=0;
+  $('#score').textContent='0';overlay.hidden=true;pauseButton.disabled=false;pauseButton.textContent='Pausar';lastTime=performance.now();canvas.focus();schedule();
+ }
+ function endGame() {
+  phase='over';keys.clear();dragging=false;pauseButton.disabled=true;
+  best=Math.max(best,score);writeRecord(best);$('#record').textContent=best;
+  setOverlay('☄️','Boa tentativa!',`Você fez ${score} pontos. Recorde: ${best}. Cada partida é uma nova chance!`,'JOGAR DE NOVO ▶');start.focus();
+ }
+ function pause() {
+  if (phase!=='running') return;
+  phase='paused';cancelAnimationFrame(frame);keys.clear();dragging=false;pauseButton.textContent='Continuar';
+  setOverlay('⏸️','Pausa no espaço',`Seus ${score} pontos estão esperando. Continue quando quiser.`,'CONTINUAR ▶');start.focus();
+ }
+ function resume() {
+  if (phase!=='paused') return;
+  phase='running';overlay.hidden=true;pauseButton.textContent='Pausar';lastTime=performance.now();canvas.focus();schedule();
+ }
+ start.addEventListener('click',()=>phase==='paused'?resume():begin(),{signal});
+ pauseButton.addEventListener('click',()=>phase==='paused'?resume():pause(),{signal});
+ function directionFor(key) { return ['ArrowLeft','a','A'].includes(key)?'left':['ArrowRight','d','D'].includes(key)?'right':null; }
+ window.addEventListener('keydown',event=>{
+  const dir=directionFor(event.key);
+  if (dir && phase==='running') {event.preventDefault();keys.add(dir);}
+  if ((event.key==='p'||event.key==='P')&&!event.repeat) { if(phase==='running')pause();else if(phase==='paused')resume(); }
+ },{signal});
+ window.addEventListener('keyup',event=>{const dir=directionFor(event.key);if(dir)keys.delete(dir);},{signal});
+ window.addEventListener('blur',pause,{signal});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();},{signal});
+ function steer(event) {
+  const rect=canvas.getBoundingClientRect();ship.x=(event.clientX-rect.left)/rect.width*W;clampShip();
+ }
+ canvas.addEventListener('pointerdown',event=>{if(phase==='running'){dragging=true;canvas.setPointerCapture(event.pointerId);steer(event);}},{signal});
+ canvas.addEventListener('pointermove',event=>{if(dragging&&phase==='running')steer(event);},{signal});
+ for (const name of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(name,()=>{dragging=false;},{signal});
+ for (const [id,dir] of [['moveLeft','left'],['moveRight','right']]) {
+  const button=$('#'+id);
+  button.addEventListener('pointerdown',event=>{if(phase==='running'){keys.add(dir);button.setPointerCapture(event.pointerId);}},{signal});
+  for (const name of ['pointerup','pointercancel','lostpointercapture']) button.addEventListener(name,()=>keys.delete(dir),{signal});
+  // Enter/Espaço nos botões também permitem deslocamento por teclado assistivo.
+  button.addEventListener('click',event=>{if(event.detail===0&&phase==='running'){ship.x+=dir==='left'?-35:35;clampShip();}},{signal});
+ }
+ draw();
+ return () => {phase='closed';cancelAnimationFrame(frame);controller.abort();keys.clear();};
+}
+
+for (const dialog of [$('#quizDialog'),$('#gameDialog')]) {
+ dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',event=>{
+  if(event.target!==dialog)return;
+  const rect=dialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();
+ });
+ dialog.addEventListener('close',()=>{
+  if(dialog.id==='gameDialog'){stopGame();stopGame=()=>{};}
+  if(!$('#quizDialog').open&&!$('#gameDialog').open&&returnFocus) $('#games').querySelector(`[data-id="${returnFocus}"]`)?.focus();
+ });
+}
+window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY||event.key===null){unlocked=readProgress();render();}});
+render();
+</script>
+</body>
+</html>
