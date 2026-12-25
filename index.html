@@ -20,66 +20,353 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 
 /* Quarta capa e grade em duas colunas no computador, uma no celular. */
 .games{grid-template-columns:repeat(2,minmax(0,1fr))}.game-cover.kites{background:linear-gradient(135deg,#43beed,#4588ec 55%,#bba3f2)}.progress-area{width:228px}.kite-pull{position:absolute;right:10px;bottom:12px;z-index:2;width:155px;min-height:55px;border:2px solid #fff;border-radius:16px;background:linear-gradient(120deg,#833ab4,#df398e);color:white;box-shadow:0 4px 0 #60277580;font-size:11px;font-weight:800;line-height:1.4;touch-action:none;user-select:none;-webkit-user-select:none}.kite-pull:active,.kite-pull[aria-pressed="true"]{background:#00a647;box-shadow:0 0 18px #f9ff9c;transform:translateY(2px)}.kite-pull[hidden]{display:none}.kite-tip{text-align:center;font-size:11px;color:#73419f;margin:9px 0 0}@media(max-width:730px){.games{grid-template-columns:1fr}.progress-area{width:auto}.kite-pull{width:133px;min-height:48px;font-size:10px;right:8px;bottom:8px}}
+
+/* Lobby de séries: os quatro percursos usam os mesmos jogos e a mesma carteira. */
+.grade-lobby{margin-top:26px;background:white;border:1px solid #eadff4;border-radius:22px;padding:23px;box-shadow:0 6px 20px #833ab409}.grade-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.grade-heading h2{font:600 27px/1.3 'Fredoka',sans-serif;margin:0}.grade-heading p{font-size:12px;color:var(--muted);margin:5px 0 0}.grade-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:21px}.grade-choice{padding:19px 12px;border-radius:17px;box-shadow:0 5px 0 #00000015;color:white;text-align:center;transition:transform .15s}.grade-choice:hover{transform:translateY(-3px)}.grade-choice>span{display:block;font-size:30px}.grade-choice strong{display:block;font:600 25px 'Fredoka',sans-serif;margin:4px 0}.grade-choice small{display:block;font-size:11px}.grade-six{background:linear-gradient(120deg,#843bb9,#bd55cc)}.grade-seven{background:linear-gradient(120deg,#2373db,#3e9dd8)}.grade-eight{background:linear-gradient(120deg,#dc3978,#e26b4d)}.grade-nine{background:linear-gradient(120deg,#098d66,#1a9e83)}.grade-choice[aria-pressed="true"]{outline:3px solid #342047;outline-offset:4px}.change-grade{border-radius:11px;padding:11px 16px;background:#eee5fa;color:#693591;font-weight:700;font-size:12px;white-space:nowrap;min-height:43px}.grade-lobby.chosen{padding:17px 22px}.grade-lobby.chosen h2{font-size:23px}.grade-buttons[hidden],#learningArea[hidden],.change-grade[hidden]{display:none}.lesson-title{font-weight:700;color:#623998;margin-bottom:5px!important}.profile-caption{white-space:nowrap}.grade-heading h2:focus{outline:0}.grade-lobby~.notice{margin-top:15px}@media(max-width:730px){.grade-lobby{padding:19px;margin-top:20px}.grade-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.grade-choice{padding:18px 8px}.grade-heading h2{font-size:25px}.grade-heading p{font-size:11px}.grade-lobby.chosen{padding:15px}.grade-lobby.chosen h2{font-size:22px}.change-grade{padding:9px 11px;font-size:11px}.grade-choice small{font-size:10px}.grade-heading{gap:10px}}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap top-inner">
 <div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
-<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><span class="profile-caption">Pronto para o próximo play?</span></div></div>
+<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
 <div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 4 Jogos Desbloqueados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
 <div class="coins" aria-label="Suas moedas"><span class="coin-icon" aria-hidden="true">★</span><div><strong id="coins" aria-live="polite">0</strong><small>MOEDAS</small></div></div>
 </div></header>
 <main class="wrap">
+<section class="grade-lobby" id="gradeLobby" aria-labelledby="gradeTitle">
+ <div class="grade-heading"><div><h2 id="gradeTitle" tabindex="-1">Qual é a sua turma?</h2><p id="gradeDescription">Escolha sua série para encontrar as aulas e os desafios do seu nível.</p></div><button class="change-grade" id="changeGrade" type="button" hidden>Trocar Turma</button></div>
+ <div class="grade-buttons" id="gradeButtons" role="group" aria-label="Escolha sua série">
+  <button type="button" class="grade-choice grade-six" data-grade="6ano" aria-pressed="false"><span aria-hidden="true">🧩</span><strong>6º ANO</strong><small>Lógica em Blocos</small></button>
+  <button type="button" class="grade-choice grade-seven" data-grade="7ano" aria-pressed="false"><span aria-hidden="true">🎮</span><strong>7º ANO</strong><small>Mecânicas de Jogos</small></button>
+  <button type="button" class="grade-choice grade-eight" data-grade="8ano" aria-pressed="false"><span aria-hidden="true">🎨</span><strong>8º ANO</strong><small>Web e Projetos</small></button>
+  <button type="button" class="grade-choice grade-nine" data-grade="9ano" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>9º ANO</strong><small>JavaScript na Prática</small></button>
+ </div>
+</section>
+<p class="notice" id="storageNotice" role="status" hidden>O navegador bloqueou o salvamento. Você pode jogar nesta sessão, mas o progresso pode ser perdido ao fechar a página.</p>
+<div id="learningArea" hidden>
 <section class="hero"><div class="hero-copy"><h1>Uma chave.<br>Um desafio. <span>Partiu jogar!</span></h1><p>Encontre a dica na aula, encare o desafio relâmpago e libere a diversão. Seu próximo jogo está logo ali!</p><a class="hero-link" href="#vitrine"><span aria-hidden="true">🎮</span> Escolher meu jogo</a></div><div class="hero-art" aria-hidden="true"><span class="hero-controller">🎮</span><span class="hero-key">🔑</span><span class="spark one">✦</span><span class="spark two">✦</span></div></section>
-<section aria-labelledby="showcaseTitle"><div class="section-head" id="vitrine"><div><h2 id="showcaseTitle">Bora dar o play? 🔥</h2><p>Escolha um jogo e conquiste a chave para entrar.</p></div><span class="key-count" id="keyCount">🔑 0 / 4 chaves</span></div><p class="notice" id="storageNotice" role="status" hidden>O navegador bloqueou o salvamento. Você pode jogar nesta sessão, mas o progresso pode ser perdido ao fechar a página.</p><div class="games" id="games"></div></section>
+<section aria-labelledby="showcaseTitle"><div class="section-head" id="vitrine"><div><h2 id="showcaseTitle">Bora dar o play? 🔥</h2><p>Escolha um jogo e conquiste a chave para entrar.</p></div><span class="key-count" id="keyCount">🔑 0 / 4 chaves</span></div><div class="games" id="games"></div></section>
 <div class="bottom-message"><span aria-hidden="true">💡</span><div><strong>Seu cérebro também sobe de nível.</strong><p>Uma descoberta de cada vez. Aprenda uma coisa nova e desbloqueie seu próximo play.</p></div></div>
+</div>
 </main>
 <footer class="wrap"><p>CodePlay · Protótipo educacional independente. Links da Alura são exemplos de cursos e podem exigir assinatura; escolha o vídeo indicado pelo professor. A plataforma valida o quiz, sem verificar a reprodução da aula. Moedas, melhorias e progresso ficam neste navegador. Jogos e efeitos sonoros originais.</p><span>Feito para aprender jogando 💜</span></footer>
 <dialog id="quizDialog" aria-labelledby="quizTitle"><div class="modal-header"><span class="modal-kicker">⚡ DESAFIO RELÂMPAGO</span><h2 id="quizTitle">Conquiste sua chave!</h2><p id="quizSubtitle">Duas respostas certas e a diversão é sua.</p><button class="close" data-close type="button" aria-label="Fechar desafio">×</button></div><div class="modal-body" id="quizBody"></div></dialog>
 <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="modal-header"><h2 id="gameTitle">Mega Obby Neon</h2><button class="close" data-close type="button" aria-label="Fechar jogo">×</button></div><div class="modal-body" id="gameBody"></div></dialog>
 <script>
 'use strict';
-// CATÁLOGO: altere os links de exemplo para as aulas específicas da sua turma.
-const games = [
- {id:'logica',name:'Mega Obby Neon',tag:'PARKOUR',cover:'space',emoji:'🏃',secondary:'🟪',small:'🪙',description:'Salte duas vezes, vença a lava neon e alcance a bandeira do parkour!',topic:'Lógica de Programação',url:'https://www.alura.com.br/curso-online-logica-programacao-mergulhe-programacao-javascript',questions:[
- {text:'Uma variável serve para…',options:['Guardar um valor para usar no programa.','Apagar todos os comandos.','Desligar o computador.'],answer:0},
- {text:'Qual comando ajuda o programa a tomar uma decisão?',options:['Um comentário.','Uma condição com if e else.','O nome de uma imagem.'],answer:1}]},
- {id:'html-css',name:'Tech Tycoon',tag:'CONSTRUÇÃO',cover:'balloons',emoji:'🤖',secondary:'⚡',small:'📦',description:'Construa sua fábrica de energia, compre melhorias e multiplique seus ganhos!',topic:'HTML e CSS Básico',url:'https://www.alura.com.br/curso-online-html-css-ambiente-arquivos-tags',questions:[
- {text:'O HTML organiza…',options:['A bateria do celular.','O conteúdo de uma página.','Somente as cores.'],answer:1},
- {text:'Para mudar a cor de um texto no CSS, usamos…',options:['margin','font-size','color'],answer:2}]},
- {id:'javascript',name:'Arena Blox',tag:'SOBREVIVÊNCIA',cover:'numbers',emoji:'🛡️',secondary:'🧊',small:'💎',description:'Desvie dos cubos, colete cristais e evolua seu autoataque para dominar a arena!',topic:'JavaScript na Prática',url:'https://www.alura.com.br/curso-online-javascript-web-paginas-dinamicas',questions:[
- {text:'Uma função ajuda você a…',options:['Organizar comandos para executar quando precisar.','Trocar a tela do celular.','Escrever apenas títulos.'],answer:0},
- {text:'Qual evento indica um clique em um botão?',options:['scroll','keydown','click'],answer:2}]},
- {id:'eventos',name:'REI DA RAPA',tag:'DUELO',cover:'kites',emoji:'🪁',secondary:'☀️',small:'💨',description:'Puxe no relo, corte as linhas rivais e apare pipas voadas para ganhar moedas!',topic:'Lógica e Eventos no JavaScript',url:'https://www.alura.com.br/curso-online-javascript-web-paginas-dinamicas',questions:[
- {text:'Qual evento detecta um clique em um botão?',options:['scroll','click','resize'],answer:1},
- {text:'Qual evento acompanha o movimento do dedo ou do mouse?',options:['pointermove','load','submit'],answer:0}]}
+/* ======================================================================
+   ÁREA DO PROFESSOR — CONTEÚDO POR SÉRIE
+   1. Encontre a série: '6ano', '7ano', '8ano' ou '9ano'.
+   2. Cada posição de `aulas` corresponde à Chave 1, 2, 3 ou 4, nessa ordem.
+   3. Substitua somente a propriedade `link` pelo endereço exato da aula.
+   4. Edite `titulo`, `texto` e `alternativas` para adaptar os desafios.
+   5. `correta` é o índice da alternativa: 0 = primeira, 1 = segunda,
+      2 = terceira. Cada chave deve continuar com duas perguntas.
+   Todos os links estão no login padrão solicitado da Alura.
+   ====================================================================== */
+const CONTEUDO_POR_SERIE = {
+ '6ano': {
+  nome: '6º Ano',
+  nivel: 'Iniciante · Lógica em Blocos',
+  aulas: [
+   {
+    titulo: 'Sequência de Comandos (Algoritmos)',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'O que é um algoritmo?', alternativas: ['Uma sequência de passos para realizar uma tarefa.', 'Uma cor do personagem.', 'Um tipo de computador.'], correta: 0 },
+     { texto: 'Para andar e depois pular, qual é a sequência?', alternativas: ['Pular e depois andar.', 'Andar e depois pular.', 'Somente parar.'], correta: 1 }
+    ]
+   },
+   {
+    titulo: 'Repetição e Loops',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Para executar o mesmo comando várias vezes, usamos…', alternativas: ['Um bloco de repetição.', 'Um novo personagem.', 'Um fundo diferente.'], correta: 0 },
+     { texto: 'Repetir 3 vezes o comando “andar 2 passos” faz o personagem andar…', alternativas: ['2 passos.', '5 passos.', '6 passos.'], correta: 2 }
+    ]
+   },
+   {
+    titulo: 'Eventos e Movimento',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: '“Quando clicar na bandeira” é um exemplo de…', alternativas: ['Cor de fundo.', 'Evento que inicia comandos.', 'Nome do personagem.'], correta: 1 },
+     { texto: 'Qual comando faz um personagem mudar de lugar?', alternativas: ['Mudar a cor da tela.', 'Tocar um som.', 'Mover 10 passos.'], correta: 2 }
+    ]
+   },
+   {
+    titulo: 'Criando Jogos em Blocos',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Para controlar o personagem com uma tecla, podemos usar…', alternativas: ['Um evento de tecla pressionada.', 'Somente uma imagem de fundo.', 'O nome do arquivo.'], correta: 0 },
+     { texto: 'Depois de montar os blocos de um jogo, o próximo passo é…', alternativas: ['Apagar todos os blocos.', 'Testar e ajustar o que precisar.', 'Nunca mais abrir o projeto.'], correta: 1 }
+    ]
+   }
+  ]
+ },
+ '7ano': {
+  nome: '7º Ano',
+  nivel: 'Intermediário · Mecânicas de Jogos',
+  aulas: [
+   {
+    titulo: 'Decisões (Se / Senão)',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'O bloco “se” executa uma ação quando…', alternativas: ['O computador é desligado.', 'A condição é verdadeira.', 'O jogador muda de nome.'], correta: 1 },
+     { texto: 'Em “se / senão”, o “senão” é executado quando…', alternativas: ['A condição do “se” é falsa.', 'As duas opções precisam ocorrer juntas.', 'O programa termina sempre.'], correta: 0 }
+    ]
+   },
+   {
+    titulo: 'Variáveis e Placar',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Para guardar a pontuação que muda durante o jogo, usamos…', alternativas: ['Um cenário.', 'Um comentário.', 'Uma variável.'], correta: 2 },
+     { texto: 'O placar começa em 0. Você ganha 5 pontos duas vezes. O placar fica…', alternativas: ['5.', '10.', '25.'], correta: 1 }
+    ]
+   },
+   {
+    titulo: 'Coordenadas X e Y',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'A coordenada X indica a posição na direção…', alternativas: ['Horizontal, para os lados.', 'Do volume do som.', 'Da cor do fundo.'], correta: 0 },
+     { texto: 'Um personagem está na posição X = 20 e Y = 30. Qual é o valor de X?', alternativas: ['30.', '50.', '20.'], correta: 2 }
+    ]
+   },
+   {
+    titulo: 'Colisões e Sensores',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Um sensor “tocando no obstáculo?” serve para…', alternativas: ['Trocar o título do jogo.', 'Detectar contato com o obstáculo.', 'Aumentar o brilho da tela.'], correta: 1 },
+     { texto: 'Ao tocar numa moeda, qual regra combina com um jogo de coleta?', alternativas: ['Somar pontos e retirar a moeda coletada.', 'Apagar todo o jogo.', 'Desligar as teclas para sempre.'], correta: 0 }
+    ]
+   }
+  ]
+ },
+ '8ano': {
+  nome: '8º Ano',
+  nivel: 'Transição · Web e Projetos',
+  aulas: [
+   {
+    titulo: 'Decomposição e Padrões',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Decompor um projeto é…', alternativas: ['Dividir um problema maior em partes menores.', 'Copiar tudo sem compreender.', 'Apagar as etapas do trabalho.'], correta: 0 },
+     { texto: 'Ao perceber que vários botões têm o mesmo comportamento, podemos…', alternativas: ['Reescrever tudo de forma diferente.', 'Reconhecer o padrão e reutilizar uma solução.', 'Remover todos os botões.'], correta: 1 }
+    ]
+   },
+   {
+    titulo: 'Operadores Lógicos (E / OU)',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Uma porta abre com “tem chave E está perto”. Ela abre quando…', alternativas: ['Somente uma das condições é verdadeira.', 'Nenhuma condição é verdadeira.', 'As duas condições são verdadeiras.'], correta: 2 },
+     { texto: '“Clicou no botão OU apertou Espaço” é verdadeiro quando…', alternativas: ['Pelo menos uma das ações acontece.', 'As duas ações são obrigatórias ao mesmo tempo.', 'Nenhuma ação acontece.'], correta: 0 }
+    ]
+   },
+   {
+    titulo: 'Estrutura Web (Tags HTML)',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Qual tag representa um título principal em HTML?', alternativas: ['<p>', '<h1>', '<img>'], correta: 1 },
+     { texto: 'Qual tag é usada para criar um link?', alternativas: ['<a>', '<div>', '<br>'], correta: 0 }
+    ]
+   },
+   {
+    titulo: 'Cores e Estilo (CSS)',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Qual propriedade CSS muda a cor do texto?', alternativas: ['margin', 'width', 'color'], correta: 2 },
+     { texto: 'Para definir a cor de fundo de um botão, usamos…', alternativas: ['font-size', 'background-color', 'text-align'], correta: 1 }
+    ]
+   }
+  ]
+ },
+ '9ano': {
+  nome: '9º Ano',
+  nivel: 'Avançado · JavaScript na Prática',
+  aulas: [
+   {
+    titulo: 'Variáveis e Tipos no JS',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Em let vidas = 3, o valor 3 é do tipo…', alternativas: ['Número.', 'Texto.', 'Lista.'], correta: 0 },
+     { texto: 'Qual valor representa um booleano em JavaScript?', alternativas: ['"azul"', 'true', '25'], correta: 1 }
+    ]
+   },
+   {
+    titulo: 'Funções e Parâmetros',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Um parâmetro permite que uma função…', alternativas: ['Execute somente uma vez.', 'Troque o navegador.', 'Receba um valor para usar nos seus comandos.'], correta: 2 },
+     { texto: 'Uma função dobro(n) retorna n * 2. Quanto retorna dobro(4)?', alternativas: ['8.', '6.', '42.'], correta: 0 }
+    ]
+   },
+   {
+    titulo: 'Listas (Arrays) e Repetições',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Em JavaScript, o primeiro elemento de um array tem índice…', alternativas: ['1.', '0.', '-1.'], correta: 1 },
+     { texto: 'Para executar uma ação para cada inimigo de uma lista, podemos usar…', alternativas: ['Somente uma cor de fundo.', 'Um título HTML.', 'Uma repetição, como for.'], correta: 2 }
+    ]
+   },
+   {
+    titulo: 'Eventos e Lógica de Jogo em JS',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'botao.addEventListener("click", jogar) faz o quê?', alternativas: ['Chama jogar quando o botão recebe um clique.', 'Apaga o botão.', 'Executa jogar somente ao fechar a página.'], correta: 0 },
+     { texto: 'Para encerrar a partida quando as vidas chegam a zero, usamos…', alternativas: ['Somente um comentário.', 'Uma condição como if (vidas <= 0).', 'A cor do personagem.'], correta: 1 }
+    ]
+   }
+  ]
+ }
+};
 
+// Os jogos mantêm IDs estáveis para preservar os saldos e as melhorias anteriores.
+const games = [
+ { id: 'logica', name: 'Mega Obby Neon', tag: 'PARKOUR', cover: 'space', emoji: '🏃', secondary: '🟪', small: '🪙', description: 'Salte duas vezes, vença a lava neon e alcance a bandeira do parkour!' },
+ { id: 'html-css', name: 'Tech Tycoon', tag: 'CONSTRUÇÃO', cover: 'balloons', emoji: '🤖', secondary: '⚡', small: '📦', description: 'Construa sua fábrica de energia, compre melhorias e multiplique seus ganhos!' },
+ { id: 'javascript', name: 'Arena Blox', tag: 'SOBREVIVÊNCIA', cover: 'numbers', emoji: '🛡️', secondary: '🧊', small: '💎', description: 'Desvie dos cubos, colete cristais e evolua seu autoataque para dominar a arena!' },
+ { id: 'eventos', name: 'REI DA RAPA', tag: 'DUELO', cover: 'kites', emoji: '🪁', secondary: '☀️', small: '💨', description: 'Puxe no relo, corte as linhas rivais e apare pipas voadas para ganhar moedas!' }
 ];
+
 const $ = selector => document.querySelector(selector);
-// Mantemos os IDs e a chave da versão anterior: conquistas existentes viram moedas.
-const STORAGE_KEY = 'codeplay.progress.v1';
-let unlocked = readProgress();
+const SERIES = Object.keys(CONTEUDO_POR_SERIE);
+const SERIE_KEY = 'codeplay.serie';
+const LEGACY_KEY = 'codeplay.progress.v1';
+const MIGRATION_KEY = 'codeplay.progresso_antigo.serie';
+const gradeMemory = new Map();
+let legacyUnlocked = readLegacyProgress();
+let legacyGrade = readGradeSetting(MIGRATION_KEY);
+let activeGrade = readGradeSetting(SERIE_KEY);
+let unlocked = new Set();
 let currentQuiz = null;
 let stopGame = () => {};
 let returnFocus = null;
 let confettiTimer;
+
 function storageUnavailable() { $('#storageNotice').hidden = false; }
-function readProgress() {
+function validGrade(grade) { return SERIES.includes(grade); }
+function readGradeSetting(key) {
  try {
-  const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  const ids = new Set(Array.isArray(data) ? data.filter(id => games.some(game => game.id === id)) : []);
+  const value = localStorage.getItem(key);
+  return validGrade(value) ? value : null;
+ } catch (error) { storageUnavailable(); return null; }
+}
+function knownIds(values) {
+ return Array.isArray(values) ? values.filter(id => games.some(game => game.id === id)) : [];
+}
+function readLegacyProgress() {
+ const ids = new Set();
+ try {
+  try {
+   for (const id of knownIds(JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]'))) ids.add(id);
+  } catch (error) { /* As chaves individuais ainda podem recuperar o progresso. */ }
   for (const game of games) if (localStorage.getItem('codeplay.key.' + game.id) === 'true') ids.add(game.id);
-  return ids;
- } catch (error) { storageUnavailable(); return new Set(); }
+ } catch (error) { storageUnavailable(); }
+ return ids;
 }
-function saveProgress() {
+// Cada série tem um array simples, por exemplo `progresso_6ano`, mais chaves
+// individuais para unir conquistas simultâneas de abas diferentes sem perdas.
+function readProgress(grade = activeGrade) {
+ if (!validGrade(grade)) return new Set();
+ const ids = new Set(gradeMemory.get(grade) || []);
  try {
-  for (const id of unlocked) localStorage.setItem('codeplay.key.' + id, 'true');
-  localStorage.setItem(STORAGE_KEY,JSON.stringify([...unlocked]));
- }
- catch (error) { storageUnavailable(); }
+  try {
+   for (const id of knownIds(JSON.parse(localStorage.getItem('progresso_' + grade) || '[]'))) ids.add(id);
+  } catch (error) { /* JSON inválido não interrompe os outros recursos. */ }
+  for (const game of games) {
+   if (localStorage.getItem(`codeplay.grade.${grade}.key.${game.id}`) === 'true') ids.add(game.id);
+  }
+ } catch (error) { storageUnavailable(); }
+ if (grade === legacyGrade) for (const id of legacyUnlocked) ids.add(id);
+ gradeMemory.set(grade, ids);
+ return new Set(ids);
 }
+function saveProgress(grade = activeGrade, progress = unlocked) {
+ if (!validGrade(grade)) return;
+ const combined = readProgress(grade);
+ for (const id of progress) if (games.some(game => game.id === id)) combined.add(id);
+ gradeMemory.set(grade, combined);
+ try {
+  for (const id of combined) localStorage.setItem(`codeplay.grade.${grade}.key.${id}`, 'true');
+  localStorage.setItem('progresso_' + grade, JSON.stringify([...combined]));
+ } catch (error) { storageUnavailable(); }
+}
+// Migração única: a primeira série escolhida recebe as chaves antigas.
+// O saldo correspondente é mantido, sem premiar novamente a mesma conquista.
+function migrateLegacy(grade) {
+ if (!validGrade(grade)) return;
+ const assigned = readGradeSetting(MIGRATION_KEY);
+ if (assigned) legacyGrade = assigned;
+ if (!legacyGrade && legacyUnlocked.size) {
+  legacyGrade = grade;
+  try { localStorage.setItem(MIGRATION_KEY, grade); }
+  catch (error) { storageUnavailable(); }
+ }
+ if (grade === legacyGrade) saveProgress(grade, legacyUnlocked);
+}
+function quizCoins() {
+ let count = legacyGrade ? 0 : legacyUnlocked.size;
+ for (const grade of SERIES) count += readProgress(grade).size;
+ return count * 100;
+}
+// Escapa conteúdo editável pelo professor. Tags como <h1> devem aparecer
+// literalmente nos quizzes, em vez de se tornarem elementos da página.
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+}
+function lessonFor(id, grade = activeGrade) {
+ const index = games.findIndex(game => game.id === id);
+ if (index < 0 || !validGrade(grade)) return null;
+ const lesson = CONTEUDO_POR_SERIE[grade].aulas[index];
+ return {
+  ...games[index],
+  topic: lesson.titulo,
+  url: lesson.link,
+  questions: lesson.perguntas.map(question => ({ text: question.texto, options: question.alternativas, answer: question.correta }))
+ };
+}
+function renderGradeLobby() {
+ const selected = validGrade(activeGrade);
+ $('#gradeLobby').classList.toggle('chosen', selected);
+ $('#gradeTitle').textContent = selected ? 'Sua turma: ' + CONTEUDO_POR_SERIE[activeGrade].nome : 'Qual é a sua turma?';
+ $('#gradeDescription').textContent = selected ? CONTEUDO_POR_SERIE[activeGrade].nivel : 'Escolha sua série para encontrar as aulas e os desafios do seu nível.';
+ $('#changeGrade').hidden = !selected;
+ $('#gradeButtons').hidden = selected;
+ $('#learningArea').hidden = !selected;
+ $('#profileGrade').textContent = selected ? CONTEUDO_POR_SERIE[activeGrade].nome + ' · Bora jogar?' : 'Escolha sua turma';
+ for (const button of document.querySelectorAll('[data-grade]')) {
+  button.setAttribute('aria-pressed', button.dataset.grade === activeGrade);
+ }
+}
+function chooseGrade(grade, persist = true) {
+ if (!validGrade(grade)) return;
+ // Encerre a sessão antes de trocar os desafios e a permissão de jogo.
+ stopGame(); stopGame = () => {};
+ if ($('#gameDialog').open) $('#gameDialog').close();
+ if ($('#quizDialog').open) $('#quizDialog').close();
+ currentQuiz = null;
+ activeGrade = grade;
+ migrateLegacy(grade);
+ unlocked = readProgress(grade);
+ if (persist) {
+  try { localStorage.setItem(SERIE_KEY, grade); }
+  catch (error) { storageUnavailable(); }
+ }
+ render();
+ $('#gradeTitle').focus();
+}
+$('#gradeButtons').addEventListener('click', event => {
+ const button = event.target.closest('[data-grade]');
+ if (button) chooseGrade(button.dataset.grade);
+});
+$('#changeGrade').addEventListener('click', () => {
+ $('#gradeButtons').hidden = false;
+ $('#gradeLobby').classList.remove('chosen');
+ const selected = activeGrade || SERIES[0];
+ $(`[data-grade="${selected}"]`).focus();
+});
+
 function render() {
+ renderGradeLobby();
  const count = unlocked.size;
  updateWallet();
  $('#progressLabel').textContent = `${count} de ${games.length} Jogos Desbloqueados`;
@@ -90,9 +377,11 @@ function render() {
  $('#keyCount').textContent = `🔑 ${count} / ${games.length} chaves`;
  $('#games').innerHTML = games.map((game,index) => {
   const done = unlocked.has(game.id);
+  const lesson = lessonFor(game.id);
+  if (!lesson) return '';
   return `<article class="game-card ${done ? 'unlocked' : ''}"><div class="game-cover ${game.cover}"><span class="game-tag">${game.tag}</span><span class="lock-badge" aria-label="${done ? 'Desbloqueado' : 'Bloqueado'}">${done ? '✓' : '🔒'}</span><span class="cover-emoji" aria-hidden="true">${game.emoji}</span><span class="cover-secondary" aria-hidden="true">${game.secondary}</span><span class="cover-small" aria-hidden="true">${game.small}</span><span class="cover-label">Pronto para jogar</span></div>
   <div class="card-body"><div class="title-row"><h3>${game.name}</h3><span class="reward">🪙 ${done ? '100 ganhos' : '+100 moedas'}</span></div><p class="card-desc">${game.description}</p>
-  <div class="steps"><div class="step"><span class="step-num">1</span><div><p>Assista ao vídeo na Alura para achar a dica.</p><a href="${game.url}" target="_blank" rel="noopener noreferrer" aria-label="Chave ${index + 1}: ${game.topic} na Alura, abre em nova aba">🔑 Pegar Chave ${index + 1} na Alura</a></div></div><div class="step"><span class="step-num">2</span><p>Responda ao desafio relâmpago e destrave o jogo.</p></div></div>
+  <div class="steps"><div class="step"><span class="step-num">1</span><div><p class="lesson-title">${escapeHTML(lesson.topic)}</p><p>Assista à aula na Alura para achar a dica.</p><a href="${escapeHTML(lesson.url)}" target="_blank" rel="noopener noreferrer" aria-label="Chave ${index + 1}: ${escapeHTML(lesson.topic)} na Alura, abre em nova aba">🔑 Pegar Chave ${index + 1} na Alura</a></div></div><div class="step"><span class="step-num">2</span><p>Responda ao desafio relâmpago e destrave o jogo.</p></div></div>
   <button type="button" class="button ${done ? 'green' : ''}" data-id="${game.id}">${done ? 'JOGAR AGORA ▶' : '🔓 Destravar Jogo'}</button><p class="key-line ${done ? 'done' : ''}">${done ? '✓ Chave conquistada. Diversão liberada!' : '2 perguntas rápidas para conquistar sua chave.'}</p></div></article>`;
  }).join('');
 }
@@ -106,20 +395,22 @@ $('#games').addEventListener('click',event => {
 
 // QUIZ SHOW: uma pergunta por vez. Erros permitem tentar novamente sem penalidade.
 function openQuiz(id) {
- const game = games.find(item => item.id === id);
+ const game = lessonFor(id);
  if (!game || unlocked.has(id)) return;
- currentQuiz = {game,index:0};
+ currentQuiz = {game,index:0,serie:activeGrade};
  $('#quizTitle').textContent = 'Conquiste sua chave!';
- $('#quizSubtitle').textContent = game.topic + ' · 2 perguntas';
+ $('#quizSubtitle').textContent = CONTEUDO_POR_SERIE[activeGrade].nome + ' · ' + game.topic;
  drawQuestion();
  $('#quizDialog').showModal();
 }
 function drawQuestion() {
+ if (!currentQuiz || currentQuiz.serie !== activeGrade) return;
  const {game,index} = currentQuiz;
  const question = game.questions[index];
- $('#quizBody').innerHTML = `<div class="quiz-step"><span>Pergunta ${index + 1} de 2</span><span>🪙 Vale 100 moedas</span></div><div class="quiz-progress" aria-hidden="true"><div style="width:${index * 50}%"></div></div><form id="quizForm"><fieldset><legend>${question.text}</legend>${question.options.map((text,value) => `<label class="option"><input required type="radio" name="answer" value="${value}"><span>${text}</span></label>`).join('')}</fieldset><p class="feedback" id="quizFeedback" role="status"></p><button class="button gradient" type="submit">${index === 0 ? 'Confirmar resposta' : 'Conquistar minha chave 🔑'}</button></form><p class="hint">Errou? Respire, relembre a dica e tente de novo.</p>`;
+ $('#quizBody').innerHTML = `<div class="quiz-step"><span>Pergunta ${index + 1} de 2</span><span>🪙 Vale 100 moedas</span></div><div class="quiz-progress" aria-hidden="true"><div style="width:${index * 50}%"></div></div><form id="quizForm"><fieldset><legend>${escapeHTML(question.text)}</legend>${question.options.map((text,value) => `<label class="option"><input required type="radio" name="answer" value="${value}"><span>${escapeHTML(text)}</span></label>`).join('')}</fieldset><p class="feedback" id="quizFeedback" role="status"></p><button class="button gradient" type="submit">${index === 0 ? 'Confirmar resposta' : 'Conquistar minha chave 🔑'}</button></form><p class="hint">Errou? Respire, relembre a dica e tente de novo.</p>`;
  $('#quizForm').addEventListener('submit',event => {
   event.preventDefault();
+  if (!currentQuiz || currentQuiz.serie !== activeGrade || currentQuiz.game.id !== game.id || currentQuiz.index !== index) return;
   const answer = new FormData(event.currentTarget).get('answer');
   if (answer === null) return;
   if (Number(answer) !== question.answer) {
@@ -135,6 +426,7 @@ function drawQuestion() {
  });
 }
 function finishQuiz(game) {
+ if (!currentQuiz || currentQuiz.serie !== activeGrade || currentQuiz.game.id !== game.id) return;
  // Também consulta o disco para unir conquistas feitas simultaneamente em outra aba.
  for (const id of readProgress()) unlocked.add(id);
  const alreadyEarned = unlocked.has(game.id);
@@ -184,7 +476,7 @@ function earnedCoins() {
  } catch (error) { storageUnavailable(); }
  return [...totals.values()].reduce((sum, value) => sum + value, 0);
 }
-function updateWallet() { $('#coins').textContent = unlocked.size * 100 + earnedCoins(); }
+function updateWallet() { $('#coins').textContent = quizCoins() + earnedCoins(); }
 function makeRewardSession() {
  const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
  const key = WALLET_PREFIX + id;
@@ -237,7 +529,7 @@ const sound = {
 try { sound.muted = localStorage.getItem('codeplay.muted') === 'true'; } catch (error) {}
 
 function openGame(id) {
- if (!unlocked.has(id)) return;
+ if (!validGrade(activeGrade) || !unlocked.has(id)) return;
  const game = games.find(item => item.id === id);
  if (!game) return;
  stopGame();
@@ -956,10 +1248,25 @@ for (const dialog of [$('#quizDialog'), $('#gameDialog')]) {
  });
 }
 window.addEventListener('storage', event => {
- if (event.key === STORAGE_KEY || event.key === null) { unlocked = readProgress(); render(); }
- else if (event.key.startsWith('codeplay.key.')) { unlocked = readProgress(); render(); }
- else if (event.key.startsWith(WALLET_PREFIX)) updateWallet();
+ if (event.key === null) {
+  gradeMemory.clear(); walletMemory.clear();
+  legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
+  stopGame(); stopGame = () => {};
+  if ($('#gameDialog').open) $('#gameDialog').close();
+  if ($('#quizDialog').open) $('#quizDialog').close();
+  currentQuiz = null; activeGrade = readGradeSetting(SERIE_KEY); unlocked = readProgress();
+  render();
+ } else if (event.key === SERIE_KEY && validGrade(event.newValue)) {
+  chooseGrade(event.newValue, false);
+ } else if (event.key === MIGRATION_KEY || event.key === LEGACY_KEY || event.key.startsWith('codeplay.key.')) {
+  legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
+  unlocked = readProgress(); render();
+ } else if (event.key.startsWith('progresso_') || event.key.startsWith('codeplay.grade.')) {
+  unlocked = readProgress(); render();
+ } else if (event.key.startsWith(WALLET_PREFIX)) updateWallet();
 });
+if (activeGrade) migrateLegacy(activeGrade);
+unlocked = readProgress();
 render();
 
 </script>
