@@ -63,7 +63,7 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 @media(max-width:800px){.access-layout{grid-template-columns:1fr;max-width:450px;gap:23px}.access-intro .logo{font-size:30px}.access-art{display:none}.access-intro h1{font-size:35px;margin:22px 0 11px}.access-intro h1 br{display:none}.access-intro p{margin:0;font-size:12px}.access-perks{margin-top:15px}.access-perks span{font-size:10px}.access-card{padding:22px}.access-screen{padding:24px 18px}.access-intro h1 em{display:block}.profile-name{max-width:105px}.access-card h2{font-size:26px}}
 
 /* Somente apresentação dos jogos: viewport completo e barra compacta. */
-#gameDialog,#gameDialog.css-fullscreen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;z-index:9999;overflow:hidden;box-shadow:none}
+#gameDialog,#gameDialog.css-fullscreen{position:fixed;inset:0;top:0;left:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;z-index:99999;overflow:hidden;box-shadow:none}
 #gameViewport,#gameDialog.css-fullscreen #gameViewport{position:relative;display:flex;flex-direction:column;width:100%;height:var(--game-view-height,100dvh);min-height:0;overflow:hidden;padding:0;background:#15183c;--hud-scale:1}
 #gameViewport>.modal-header{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 40px;height:40px;min-height:0;max-height:40px;padding:4px 45px 4px 8px;overflow:hidden}
 #gameViewport .modal-header h2{flex:1;min-width:0;margin:0;font-size:clamp(13px,2vw,21px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -188,6 +188,16 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 @media(max-height:500px){#gameDialog .game-overlay.showing-lobby{padding:10px 18px}#gameDialog .game-overlay.showing-lobby h3{display:none}.campaign-lobby{margin:0;width:min(600px,100%)}.campaign-caption{display:none}.phase-caption{margin:8px 0 6px;font-size:10px}#gameDialog .difficulty-choices button{min-height:43px;padding:5px}.difficulty-choices b{font-size:13px}.difficulty-choices small{font-size:9px;margin-top:1px}#gameDialog .phase-choices button{min-height:47px;padding:4px}.phase-choices b{font-size:20px}.phase-choices small{font-size:8px;margin-top:1px}.campaign-lobby .phase-goal{margin:9px 0 4px;padding:7px;font-size:12px;line-height:1.3}.lobby-how{padding:3px 0;font-size:11px}#gameDialog .game-overlay.showing-lobby #startGame{min-height:43px;margin-top:7px;font-size:15px}#gameViewport .kite-tactics{width:260px;display:grid;grid-template-columns:1fr 1fr;gap:9px}#gameViewport .tactic-button{min-height:48px;font-size:13px}#gameViewport .arena-abilities{display:grid;grid-template-columns:1fr 1fr;width:240px;gap:8px}#gameViewport .ability-button{min-height:66px}#gameViewport .tycoon-shop .upgrade{min-height:73px}#gameDialog .jump-button,#gameDialog .generator-button{min-height:54px}.drift-race-hud{padding:4px 9px;min-width:138px}.drift-race-hud>strong{font-size:24px}.drift-race-hud>span{font-size:11px}.drift-race-hud>small{font-size:9px}}
 @media(max-width:360px){.difficulty-choices,.phase-choices{gap:7px}.difficulty-choices b{font-size:12px}.difficulty-choices small{font-size:9px}#gameDialog .game-overlay.showing-lobby{padding:15px 13px}#gameViewport .tactic-button{font-size:13px}}
 
+
+/* Tela inteira virtual e prioridade de toque exclusiva dos comandos. */
+#gameViewport.game-title-hidden #gameTitle{display:none}
+#gameViewport.game-title-hidden>.modal-header{justify-content:flex-end}
+#gameDialog #gameControls,#gameDialog .kite-tactics,#gameDialog .arena-abilities,#gameDialog .tycoon-shop{z-index:100000;pointer-events:auto;touch-action:manipulation}
+#gameDialog #gameControls button,#gameDialog .tactic-button,#gameDialog .ability-button,#gameDialog .tycoon-shop .upgrade{position:relative;z-index:100000;pointer-events:auto;touch-action:manipulation}
+#gameDialog .game-hud,#gameDialog .game-hud *,#gameDialog .mini-leaderboard,#gameDialog .mini-leaderboard *,#gameDialog .session-money,#gameDialog .session-money *,#gameDialog .drift-race-hud,#gameDialog .drift-race-hud *{pointer-events:none}
+/* Lobby, pausa e resultado são telas interativas. Comandos só aparecem na partida. */
+#gameBody:has(.game-overlay:not([hidden])) #gameControls,#gameBody:has(.game-overlay:not([hidden])) .kite-tactics,#gameBody:has(.game-overlay:not([hidden])) .arena-abilities,#gameBody:has(.game-overlay:not([hidden])) .tycoon-shop{visibility:hidden;pointer-events:none}
+
 </style>
 </head>
 <body>
@@ -227,7 +237,7 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
    </form>
    <p class="access-feedback" id="accessFeedback" role="status"></p>
    <p class="notice" id="authStorageNotice" hidden>O armazenamento está indisponível. Sua conta e o progresso ficam somente nesta sessão.</p>
-   <details class="access-details"><summary>Como funciona meu cadastro?</summary><p>O perfil e a verificação da senha ficam neste navegador. Nome, WhatsApp e o registro de consentimento são enviados à planilha configurada pelo professor para novidades e desafios. O campo de senha da planilha recebe um marcador de proteção. Este acesso local é um protótipo e depende dos dados salvos no aparelho.</p></details>
+   <details class="access-details"><summary>Como funciona meu cadastro?</summary><p>O perfil e a verificação da senha ficam neste navegador. Nome, WhatsApp e um verificador protegido da senha (PBKDF2 com salt) são enviados à planilha configurada pelo professor em cada cadastro ou login válido. A autorização fica registrada no perfil deste aparelho. A senha digitada não é enviada à planilha. Este acesso local é um protótipo e depende dos dados salvos no aparelho.</p></details>
   </div>
  </div>
 </section>
@@ -263,7 +273,7 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div id="gameViewport"><div class="modal-header"><h2 id="gameTitle">Mega Obby Neon</h2><button class="close" data-close type="button" aria-label="Fechar jogo">×</button></div><div class="modal-body" id="gameBody"></div></div></dialog>
 <script>
 'use strict';
-// Endpoint de contatos. O campo senha do POST contém um marcador de proteção.
+// Endpoint do projeto. O campo senha do POST contém um verificador PBKDF2 com salt.
 const URL_PLANILHA_GOOGLE = "https://script.google.com/macros/s/AKfycbyTWDcFWzaKa2VVl5mj9DL7FnxlDP30mAZlMe0IB0PhFQvPhHgrQh5GCwoIP1Z5RKTL/exec";
 /* ======================================================================
    ÁREA DO PROFESSOR — CONTEÚDO POR SÉRIE
@@ -576,23 +586,34 @@ async function passwordHash(password, salt, iterations = 600000) {
 }
 function playerId() { return window.crypto.randomUUID?.() || Array.from(window.crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join(''); }
 let leadSyncActive = false;
+// A coluna senha recebe um verificador salgado, nunca a senha digitada.
+// O formato identifica algoritmo, iterações, salt e hash para uso no servidor.
+function sheetPasswordVerifier(player) {
+ return ['PBKDF2','SHA-256',player.iterations,player.salt,player.hash].join('$');
+}
 async function syncLeadQueue() {
  if (leadSyncActive || !URL_PLANILHA_GOOGLE || navigator.onLine === false) return;
  leadSyncActive = true;
  try {
-  const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
-  if (!Array.isArray(queue)) return;
-  for (const entry of queue) {
-   if (entry.attempted) continue;
+  // Releia a fila a cada envio: novos logins durante um POST não ficam esquecidos.
+  while (true) {
+   const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
+   if (!Array.isArray(queue)) return;
+   const entry = queue.find(item => item && !item.attempted && item.payload && ['nome','whatsapp','senha'].every(key => typeof item.payload[key] === 'string'));
+   if (!entry) return;
    const abort = new AbortController();
    const timer = setTimeout(() => abort.abort(), 12000);
    try {
-    // text/plain evita preflight desnecessário. O Apps Script pode ler
-    // o JSON em e.postData.contents. A resposta no-cors é opaca.
+    const { nome, whatsapp } = entry.payload;
+    const owner = registeredUsers().find(player => player.whatsapp === whatsapp);
+    const senha = entry.payload.senha === '[protegida no aparelho]' && owner?.salt && owner?.hash ? sheetPasswordVerifier(owner) : entry.payload.senha;
+    // JSON no corpo. Em no-cors, application/json não é um cabeçalho permitido.
+    // O doPost do Apps Script deve interpretar JSON.parse(e.postData.contents).
+    // Uma resposta opaca não confirma a gravação: registramos apenas a tentativa.
     await fetch(URL_PLANILHA_GOOGLE, {
      method: 'POST', mode: 'no-cors',
      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-     body: JSON.stringify(entry.payload), signal: abort.signal, keepalive: true
+     body: JSON.stringify({ nome, whatsapp, senha }), signal: abort.signal, keepalive: true
     });
     const latest = readDeviceJSON(AUTH_LEADS_KEY, []);
     if (Array.isArray(latest)) {
@@ -600,24 +621,23 @@ async function syncLeadQueue() {
      if (record) { record.attempted = true; record.attemptedAt = new Date().toISOString(); }
      deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify(latest));
     }
-   } catch (error) { break; /* Retome a fila na próxima conexão ou abertura. */ }
+   } catch (error) { return; /* Retome na próxima conexão, login ou abertura. */ }
    finally { clearTimeout(timer); }
   }
  } finally { leadSyncActive = false; }
 }
-function queueLead(player) {
+function queueLead(player, event = 'cadastro') {
  const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
- const entries = Array.isArray(queue) ? queue : [];
- if (entries.some(entry => entry.id === player.id)) return;
- entries.push({
-  id: player.id, attempted: false,
-  payload: {
-   nome: player.nome, whatsapp: player.whatsapp,
-   senha: '[protegida no aparelho]',
-   consentimento: true, consentimentoEm: player.acceptedAt, origem: 'CodePlay'
-  }
+ const entries = Array.isArray(queue) ? queue.filter(entry => entry && typeof entry.id === 'string') : [];
+ // Mantém as pendências e um histórico pequeno das últimas tentativas enviadas.
+ const pending = entries.filter(entry => !entry.attempted);
+ const history = entries.filter(entry => entry.attempted).slice(-49);
+ pending.push({
+  id: playerId(), playerId: player.id, event, createdAt: new Date().toISOString(),
+  consentimentoEm: player.acceptedAt, attempted: false,
+  payload: { nome: player.nome, whatsapp: player.whatsapp, senha: sheetPasswordVerifier(player) }
  });
- deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify(entries));
+ deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify([...history, ...pending]));
 }
 
 const $ = selector => document.querySelector(selector);
@@ -993,7 +1013,7 @@ function openGame(id, options = {}) {
  stopGame();
  $('#gameTitle').textContent = game.name + ' · F' + settings.stage;
  $('#gameDialog').dataset.game = id;
- $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="fullscreenButton" class="pause" type="button" aria-pressed="false" aria-label="Ativar tela cheia nativa" title="Tela cheia nativa">⛶</button><button id="gameLobbyButton" class="pause" type="button" aria-label="Escolher dificuldade e fase">Fases</button><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
+ $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="fullscreenButton" class="pause" type="button" aria-pressed="false" aria-label="Ocultar título do jogo" aria-controls="gameTitle">⛶</button><button id="gameLobbyButton" class="pause" type="button" aria-label="Escolher dificuldade e fase">Fases</button><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
  <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>${escapeHTML(currentPlayer?.nome || "PLAYER 1")}</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><div id="campaignLobby" class="campaign-lobby"></div><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
  <div id="gameControls"></div><p id="gameAnnouncement" class="game-announcement" role="status"></p><p class="game-note" id="gameHelp"></p>`;
  sound.initialize();
@@ -1133,27 +1153,27 @@ function mountGame(id, settings) {
 
 // Somente o enquadramento muda: mundo 480×480, sem esticar os gráficos.
 // O buffer acompanha a área visível; as faixas restantes mantêm o fundo do modal.
+// Tela inteira virtual: sem APIs nativas, avisos ou mudança da lógica dos jogos.
 function setupResponsiveGame(redraw) {
  const dialog = $('#gameDialog'), viewport = $('#gameViewport'), body = $('#gameBody');
- const canvas = $('#arcade');
- const button = $('#fullscreenButton'), root = document.documentElement;
+ const canvas = $('#arcade'), button = $('#fullscreenButton');
  const header = viewport.querySelector('.modal-header');
  const toolbar = body.querySelector('.play-toolbar');
  const money = body.querySelector('.session-money');
- // Consolida os mesmos elementos de HUD na barra de 44 px, sem duplicar controles.
+ const previousOverflow = document.body.style.overflow;
  header.insertBefore(money, header.querySelector('.close'));
  header.insertBefore(toolbar, header.querySelector('.close'));
  const controller = new AbortController();
  const { signal } = controller;
  let disposed = false, frame = 0;
  const listen = (target, name, action) => target.addEventListener(name, action, { signal });
- function nativeActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
- function syncButton() {
-  const active = nativeActive();
+ function syncExpandButton() {
+  const hidden = viewport.classList.contains('game-title-hidden');
   button.textContent = '⛶';
-  button.setAttribute('aria-label', active ? 'Sair da tela cheia nativa' : 'Ativar tela cheia nativa');
-  button.setAttribute('aria-pressed', String(active));
-  schedule();
+  button.setAttribute('aria-label', hidden ? 'Mostrar título do jogo' : 'Ocultar título do jogo');
+  button.setAttribute('aria-controls', 'gameTitle');
+  button.setAttribute('aria-pressed', String(hidden));
+  button.setAttribute('aria-expanded', String(!hidden));
  }
  function schedule() {
   if (!disposed) { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); }
@@ -1172,41 +1192,26 @@ function setupResponsiveGame(redraw) {
    canvas.width = width; canvas.height = availableHeight;
    const ctx = canvas.getContext('2d');
    ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
-   // Mantém objetos fora do mundo original invisíveis também nas faixas laterais.
    ctx.beginPath(); ctx.rect(0, 0, 480, 480); ctx.clip();
   }
   redraw?.();
  }
- async function leaveFullscreen() {
-  try {
-   if (document.fullscreenElement) await document.exitFullscreen();
-   else if (document.webkitFullscreenElement) await document.webkitExitFullscreen?.();
-  } catch (error) { /* O modal continua no fallback CSS de 100vw × 100dvh. */ }
-  if (!disposed) syncButton();
- }
- async function enterFullscreen() {
-  try {
-   if (root.requestFullscreen && document.fullscreenEnabled !== false) await root.requestFullscreen();
-   else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
-  } catch (error) { /* iOS/Safari: o fallback CSS já está ativo. */ }
-  if (disposed) { if (nativeActive() && !dialog.open) await leaveFullscreen(); return; }
-  syncButton();
- }
- listen(button, 'click', () => { void (nativeActive() ? leaveFullscreen() : enterFullscreen()); });
+ listen(button, 'click', () => {
+  viewport.classList.toggle('game-title-hidden'); syncExpandButton(); schedule();
+ });
  listen(window, 'resize', schedule);
  listen(window, 'orientationchange', schedule);
  if (window.visualViewport) listen(window.visualViewport, 'resize', schedule);
- listen(document, 'fullscreenchange', syncButton);
- listen(document, 'webkitfullscreenchange', syncButton);
  const observer = window.ResizeObserver ? new ResizeObserver(schedule) : null;
  observer?.observe(body);
  dialog.classList.add('css-fullscreen'); document.body.classList.add('game-fullscreen-open');
- layout(); schedule();
+ document.body.style.overflow = 'hidden';
+ syncExpandButton(); layout(); schedule();
  return () => {
   disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); controller.abort();
   toolbar.remove(); money.remove();
-  dialog.classList.remove('css-fullscreen'); document.body.classList.remove('game-fullscreen-open');
-  void leaveFullscreen();
+  viewport.classList.remove('game-title-hidden'); dialog.classList.remove('css-fullscreen');
+  document.body.classList.remove('game-fullscreen-open'); document.body.style.overflow = previousOverflow;
  };
 }
 
@@ -2470,7 +2475,6 @@ async function accessSubmit(event, create) {
    player = { id: playerId(), nome: name, whatsapp: phone, salt: toBase64(salt), hash, iterations: 600000, acceptedAt: new Date().toISOString() };
    latest.push(player);
    deviceStore.setItem(AUTH_USERS_KEY, JSON.stringify(latest));
-   queueLead(player);
   } else {
    if (!existing) throw new Error('Conta não encontrada neste aparelho. Crie sua conta neste navegador para começar.');
    if (!Number.isInteger(existing.iterations) || existing.iterations < 100000 || existing.iterations > 2000000) throw new Error('Os dados desta conta precisam ser revisados neste aparelho.');
@@ -2478,9 +2482,10 @@ async function accessSubmit(event, create) {
    if (hash !== existing.hash) throw new Error('WhatsApp ou senha incorretos. Confira e tente novamente.');
    player = existing;
   }
+  queueLead(player, create ? 'cadastro' : 'login');
+  void syncLeadQueue();
   input.value = '';
   activatePlayer(player);
-  void syncLeadQueue();
  } catch (error) { feedback.textContent = error.message || 'Não foi possível entrar. Tente novamente.'; }
  finally { accessBusy = false; button.disabled = false; button.textContent = originalText; updateAccountView(); }
 }
