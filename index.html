@@ -1837,15 +1837,16 @@ function createKiteDuel(e) {
  const colors = ['#ff5c94', '#37cbb4', '#8a59ef', '#ffae36', '#2979ff'];
  let player, rivals, sparks, notices, elapsed, spawnClock, cuts, catches;
  const run=runCheckpoint(e.settings);
- const lineHealth=300/targetCuts*.48;
+ const CUT_RADIUS=45,PHASE_SECONDS=300;
+ let shieldCooldown=0,won=false,quotaReached=false;
  let energy=100, overheated=false, integrity=100, nextBossAt=5, bossesPending=0, checkpoints=0;
- // Resistência, metas e checkpoints continuam os mesmos. Os comandos abaixo
- // alteram posição, bico e tensão, sem temporizadores extras no renderizador.
- function save(){run.write({cuts:checkpoints*5,catches,checkpoints,nextBossAt,bossesPending});}
+ // Corte arcade: um contato é resolvido uma vez, nunca por sorteio a cada frame.
+ // A fase mantém cinco minutos ativos; atingir a meta cedo libera mais duelos e moedas.
+ function save(){if(!won&&!player?.cut)run.write({cuts:checkpoints*5,catches,checkpoints,nextBossAt,bossesPending,elapsed:Math.min(elapsed,PHASE_SECONDS)});}
  let dragId=null, accessiblePull=false, accessibleRelease=false, boost=0;
  let heading={x:0,y:-1}, target={x:W/2,y:150}, hasTarget=false;
  let jolt=0, spinTime=0, joltCooldown=0, turnDirection=1, lastTacticMode=null;
- const held={pull:new Set(),release:new Set(),left:new Set(),right:new Set()};
+ const held={pull:new Set(),release:new Set(),left:new Set(),right:new Set(),tentear:new Set()};
  const pointerSets=Object.values(held);
  const wantsRelease=()=>held.release.size>0||accessibleRelease||keys.has('KeyQ');
  const requestedPull=()=>!wantsRelease()&&(held.pull.size>0||accessiblePull||keys.has('Space'));
@@ -1860,8 +1861,11 @@ function createKiteDuel(e) {
  pullButton.setAttribute('aria-label','Puxar. Segure para tensionar, avançar e cortar. Espaço no teclado.');
  releaseButton.setAttribute('aria-label','Soltar. Segure para subir e flutuar com o vento. Q no teclado.');
  tentearButton.setAttribute('aria-label','Tentear. Toque para girar e dar um desbique na direção do bico. E no teclado.');
- function isPulling(){return requestedPull()&&!overheated&&energy>0;}
- function tacticMode(){return isPulling()?'pull':wantsRelease()?'release':jolt>0?'tentear':'guide';}
+ // A energia visual nunca impede o corte solicitado pelo aluno.
+ function isPulling(){return requestedPull();}
+ const isTentearing=()=>held.tentear.size>0||jolt>0||spinTime>0||keys.has('KeyE');
+ const cuttingActive=()=>held.pull.size>0||accessiblePull||keys.has('Space')||isTentearing();
+ function tacticMode(){return isPulling()?'pull':wantsRelease()?'release':isTentearing()?'tentear':'guide';}
  function face(angle){player.angle=Math.atan2(Math.sin(angle),Math.cos(angle));heading={x:Math.cos(player.angle),y:Math.sin(player.angle)};}
  function kick(){if(!e.running()||wantsRelease())return;boost=.22;sound.play('jump');}
  function tentear(){
@@ -1907,7 +1911,7 @@ function createKiteDuel(e) {
  }
  bindButton(pullButton,'pull',()=>{accessiblePull=false;accessibleRelease=false;kick();});
  bindButton(releaseButton,'release',()=>{accessiblePull=false;accessibleRelease=false;boost=0;});
- bindButton(tentearButton,null,tentear);bindButton(guideButton,null,clearInput);
+ bindButton(tentearButton,'tentear',tentear);bindButton(guideButton,null,clearInput);
  bindButton(leftButton,'left',()=>{turnDirection=-1;hasTarget=false;face(player.angle-.1);});
  bindButton(rightButton,'right',()=>{turnDirection=1;hasTarget=false;face(player.angle+.1);});
  // Clique sintetizado por Enter/leitor de tela, sem duplicar o pointerdown físico.
@@ -1947,14 +1951,15 @@ function createKiteDuel(e) {
    anchor: { x: side < 0 ? W - 40 - Math.random() * 65 : 40 + Math.random() * 65, y: H - 30 },
    phase: Math.random() * Math.PI * 2,
    color: colors[index % colors.length],
-   style: boss?2:index % 3,boss,hp:lineHealth*(boss?1.6:1),maxHp:lineHealth*(boss?1.6:1),
+   style:boss?2:index%3,boss,hp:1,maxHp:1,contacting:false,contactCooldown:0,
    age: 0, pull: false, warn: false,
    cut: false, caught: false, fallTime: 0, angle: 0
   });
  }
  function reset() {
-  const stored=run.read();checkpoints=Number.isInteger(stored.checkpoints)?clamp(stored.checkpoints,0,Math.floor((targetCuts-1)/5)):0;
-  elapsed=0;spawnClock=0;cuts=checkpoints*5;catches=Number.isInteger(stored.catches)?Math.max(0,stored.catches):0;
+  const stored=run.read();checkpoints=Number.isInteger(stored.checkpoints)?clamp(stored.checkpoints,0,2000):0;
+  elapsed=Number.isFinite(stored.elapsed)?clamp(stored.elapsed,0,PHASE_SECONDS):0;spawnClock=0;cuts=checkpoints*5;catches=Number.isInteger(stored.catches)?Math.max(0,stored.catches):0;
+  shieldCooldown=0;won=false;quotaReached=cuts>=targetCuts;
   nextBossAt=(checkpoints+1)*5;bossesPending=checkpoints?1:0;energy=100;integrity=100;overheated=false;
   player = { x: W / 2, y: H * .54, cut: false, angle:-Math.PI/2,cutPower:0 };
   rivals = []; sparks = []; notices = [];
@@ -1980,35 +1985,58 @@ function createKiteDuel(e) {
   }
   return points;
  }
- function segmentIntersection(a, b, c, d) {
-  const rx = b.x - a.x, ry = b.y - a.y;
-  const sx = d.x - c.x, sy = d.y - c.y;
-  const denominator = rx * sy - ry * sx;
-  if (Math.abs(denominator) < .00001) return null;
-  const qx = c.x - a.x, qy = c.y - a.y;
-  const t = (qx * sy - qy * sx) / denominator;
-  const u = (qx * ry - qy * rx) / denominator;
-  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
-  const point = { x: a.x + t * rx, y: a.y + t * ry };
-  return point.y < H - 82 ? point : null;
+ // Distância entre segmentos: inclui paralelas, extremidades e linhas de tamanho zero.
+ function projectPoint(point,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y,length2=dx*dx+dy*dy;
+  const t=length2>1e-9?clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/length2,0,1):0;
+  const x=a.x+dx*t,y=a.y+dy*t;return{x,y,d2:(point.x-x)**2+(point.y-y)**2};
  }
- function crossing(first, second) {
-  for (let i = 1; i < first.length; i++) {
-   for (let j = 1; j < second.length; j++) {
-    const point = segmentIntersection(first[i - 1], first[i], second[j - 1], second[j]);
-    if (point) return point;
-   }
+ function segmentContact(a,b,c,d){
+  const rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,den=rx*sy-ry*sx;
+  if(Math.abs(den)>1e-9){
+   const qx=c.x-a.x,qy=c.y-a.y,t=(qx*sy-qy*sx)/den,u=(qx*ry-qy*rx)/den;
+   if(t>=0&&t<=1&&u>=0&&u<=1)return{x:a.x+t*rx,y:a.y+t*ry,d2:0};
   }
-  return null;
+  let best=null;
+  for(const [point,p,q]of [[a,c,d],[b,c,d],[c,a,b],[d,a,b]]){
+   const near=projectPoint(point,p,q);
+   if(!best||near.d2<best.d2)best={x:(point.x+near.x)/2,y:(point.y+near.y)/2,d2:near.d2};
+  }
+  return best;
  }
- function burst(point, color) {
-  for (let i = 0; i < 15; i++) {
+ function cutContact(rival){
+  // Segmento integral: cruzamentos e aproximações entre os dois fios.
+  let contact=segmentContact(base,player,rival.anchor,rival);
+  if(contact.d2<=6*6)return contact;
+  // Cápsula de raio 45 na metade superior, incluindo o círculo da pipa.
+  const middle={x:(base.x+player.x)/2,y:(base.y+player.y)/2};
+  contact=segmentContact(middle,player,rival.anchor,rival);
+  if(contact.d2<=CUT_RADIUS*CUT_RADIUS)return contact;
+  // O corpo visível da rival também pode encostar na área de corte.
+  const near=projectPoint(rival,middle,player),bodyRadius=23*(rival.boss?.9:.66)*S;
+  return near.d2<=(CUT_RADIUS+bodyRadius)**2?{x:rival.x,y:rival.y,d2:near.d2}:null;
+ }
+ function cutRival(rival,contact){
+  if(rival.cut||rival.caught)return;
+  rival.cut=true;rival.pull=false;rival.hp=0;rival.fallTime=0;
+  cuts++;e.reward(rival.boss?35:10);
+  if(cuts>=nextBossAt){bossesPending++;nextBossAt+=5;sound.play('upgrade');}
+  if(cuts%5===0){checkpoints=cuts/5;save();energy=100;integrity=Math.min(100,integrity+25);}
+  if(bossesPending){spawnRival(cuts,true);bossesPending--;}
+  burst(contact,'#ffe24a',18);burst(contact,'#ff963d',12);sound.play('cut');
+  notices.push({x:clamp(contact.x,100,W-100),y:clamp(contact.y-18,65,H-80),life:1.2,text:'CORTOU! +1',large:true});
+  if(notices.length>10)notices.shift();
+  if(cuts>=targetCuts&&!quotaReached){quotaReached=true;e.announce('Meta de cortes atingida! Continue aparando e duelando até terminar os cinco minutos.');}
+  else e.announce('Cortou! +1. Apare a pipa voada para ganhar mais moedas.');
+ }
+ function burst(point,color,amount=15){
+  for(let i=0;i<amount&&sparks.length<180;i++){
    const angle = Math.random() * Math.PI * 2;
    sparks.push({ x: point.x, y: point.y, vx: Math.cos(angle) * (45 + Math.random() * 90), vy: Math.sin(angle) * 100, life: .65, color });
   }
  }
  function update(dt) {
-  elapsed += dt;
+  elapsed+=dt;shieldCooldown=Math.max(0,shieldCooldown-dt);
   if(!requestedPull())boost=0;
   if(overheated && energy>=60)overheated=false;
   if(requestedPull() && !overheated){energy=Math.max(0,energy-32*dt);if(energy<=0)overheated=true;}
@@ -2039,13 +2067,12 @@ function createKiteDuel(e) {
   // Tentear é um impulso finito por toque, independente da taxa de quadros.
   if(jolt>0){const step=Math.min(jolt,dt);player.x+=heading.x*520*step;player.y+=heading.y*520*step;jolt=Math.max(0,jolt-dt);}
   if(boost>0){const step=Math.min(boost,dt);player.x+=heading.x*280*step;player.y+=heading.y*280*step;boost=Math.max(0,boost-dt);}
-  player.cutPower=pulling?(boost>0?1.35:1):0;
+  player.cutPower=cuttingActive()?1:0;
   player.x=clamp(player.x,60,W-60);player.y=clamp(player.y,85,H-175);
-  const playerLine = linePoints(player, base, pulling);
-  let engaged=false,threat=false;
+  let threat=false;
   for (const rival of rivals) {
    if (rival.caught) continue;
-   rival.age += dt;
+   rival.age+=dt;rival.contactCooldown=Math.max(0,(rival.contactCooldown||0)-dt);
    if (rival.cut) {
     rival.fallTime += dt;
     rival.x += Math.sin(elapsed * 2 + rival.phase) * 34 * dt;
@@ -2068,30 +2095,20 @@ function createKiteDuel(e) {
    const period=6.3/pace,cycle=(elapsed+rival.phase)%period;
    rival.pull=cycle>period*.73;
    rival.warn=cycle>period*.6&&!rival.pull;
-   if (elapsed < 2.3 || rival.age < 1.1) continue;
-   const contact = crossing(playerLine, linePoints(rival, rival.anchor, rival.pull));
-   if (!contact) continue;
-   if(pulling && !engaged){
-    engaged=true;rival.hp=Math.max(0,rival.hp-dt*player.cutPower);
-    if(Math.random()<dt*15 && sparks.length<80)burst(contact,'#fff59a');
-    if(rival.hp>0)continue;
-    rival.cut = true;
-    rival.pull = false;
-    cuts++;e.reward(rival.boss?35:10);
-    if(cuts>=nextBossAt){bossesPending++;nextBossAt+=5;sound.play('upgrade');}
-    if(cuts%5===0){checkpoints=cuts/5;save();energy=100;integrity=Math.min(100,integrity+25);}
-    if(bossesPending && cuts<targetCuts){spawnRival(cuts,true);bossesPending--;e.announce('Chefão no céu! Corte a linha reforçada para ganhar mais moedas.');}
-    burst(contact, '#fff59a');
-    sound.play('cut');
-    notices.push({ x: clamp(contact.x, 75, W - 75), y: contact.y - 12, life: 1.1, text: 'CORTOU! ✦' });
-    e.announce('Cortou! Encoste na pipa voada para ganhar mais moedas.');
-    if(cuts>=targetCuts){run.clear();e.reward(50);e.finish(true,'Rei do céu!',`Você cortou ${cuts} pipas e concluiu a meta da fase!`);return;}
-   } else if(rival.pull && !pulling && !threat){
-    threat=true;integrity=Math.max(0,integrity-(rival.boss?20:14)*pace*(mode==='tentear'?.5:1)*dt);
-    if(integrity<=0){
-     player.cut=true;burst(contact,'#ff76a8');sound.play('cut');
-     e.finish(false,'Sua linha foi cortada!',`Você fez ${cuts} cortes. Retome do checkpoint de ${checkpoints*5} cortes. As moedas já estão salvas.`);return;
-    }
+   const contact=cutContact(rival);
+   if(!contact){rival.contacting=false;continue;}
+   const aggressive=cuttingActive();
+   // Um comando ativo garante o corte, mesmo depois de um contato passivo ruim.
+   if(aggressive){rival.contacting=true;cutRival(rival,contact);continue;}
+   if(rival.contacting||rival.contactCooldown>0)continue;
+   rival.contacting=true;rival.contactCooldown=.6;
+   if(Math.random()<.7){cutRival(rival,contact);continue;}
+   // Os 30% restantes consomem escudo uma vez, sem dano por frame.
+   threat=true;
+   if(shieldCooldown<=0){
+    integrity=Math.max(0,integrity-20);shieldCooldown=.8;sound.play('hit');burst(contact,'#ff9760',8);
+    e.announce('Relo no escudo! Puxe ou tenteie para garantir o próximo corte.');
+    if(integrity<=0){player.cut=true;e.finish(false,'Seu escudo acabou!',`Você fez ${cuts} cortes. Retome do último checkpoint. As moedas estão salvas.`);return;}
    }
   }
   if(!threat || mode==='release')integrity=Math.min(100,integrity+(mode==='release'?22:6)*dt);
@@ -2111,7 +2128,10 @@ function createKiteDuel(e) {
   sparks = sparks.filter(spark => spark.life > 0);
   for (const notice of notices) { notice.life -= dt; notice.y -= 22 * dt; }
   notices = notices.filter(notice => notice.life > 0);
-  e.stats(`Cortes ${cuts}/${targetCuts} · Aparadas ${catches} · Linha ${Math.ceil(integrity)}%`);
+  e.stats(`Cortes ${cuts}/${targetCuts} · ${elapsed<PHASE_SECONDS?clockLabel(PHASE_SECONDS-elapsed):'Meta de cortes pendente'} · Escudo ${Math.ceil(integrity)}%`);
+  if(elapsed>=PHASE_SECONDS&&cuts>=targetCuts&&!won){
+   won=true;run.clear();e.reward(50);e.finish(true,'Rei do céu!',`Cinco minutos de duelo, ${cuts} cortes e ${catches} aparadas! Meta da fase concluída.`);
+  }
  }
  function drawLine(points, taut, rival = false) {
   ctx.save();
@@ -2202,7 +2222,7 @@ function createKiteDuel(e) {
   }
   ctx.drawImage(roofLayer,0,0);
   for (const rival of rivals) if (!rival.cut) drawLine(linePoints(rival, rival.anchor, rival.pull), rival.pull, true);
-  if (!player.cut) drawLine(linePoints(player, base, isPulling()), isPulling());
+  if (!player.cut) drawLine(linePoints(player,base,cuttingActive()),cuttingActive());
   for (const rival of rivals) drawKite(rival, rival.style, rival.color);
   drawKite(player, 0, '#ff536c', true);
   ctx.fillStyle = '#ffcc54'; ctx.beginPath(); ctx.arc(base.x, base.y, 11, 0, Math.PI * 2); ctx.fill();
@@ -2214,7 +2234,7 @@ function createKiteDuel(e) {
   ctx.globalAlpha = 1;
   ctx.textAlign = 'center';
   for (const notice of notices) {
-   ctx.font = 'bold 15px Poppins,Arial'; ctx.lineWidth = 4; ctx.strokeStyle = '#6b3d99';
+   ctx.font=notice.large?'bold 28px Fredoka,Arial':'bold 15px Poppins,Arial';ctx.lineWidth=notice.large?6:4; ctx.strokeStyle = '#6b3d99';
    ctx.strokeText(notice.text, notice.x, notice.y); ctx.fillStyle = '#fff7a2'; ctx.fillText(notice.text, notice.x, notice.y);
   }
   ctx.textAlign = 'left';
@@ -2227,9 +2247,9 @@ function createKiteDuel(e) {
  }
  function refresh() { tactics.hidden=!e.running();steering.hidden=!e.running();updateTacticButtons(); }
  return {
-  reset, update, draw, refresh, clearInput,
+  reset,update,draw,refresh,clearInput,save,
   key(code) { if(code==='Space')kick();if(code==='KeyE')tentear(); },
-  instructions: 'Desgaste as linhas em duelos de cerca de 5 minutos! Segure PUXAR para avançar com a linha dourada em modo de corte; SOLTAR faz subir e recupera a força e a integridade. Toque TENTEAR para um giro com desbique. A cada 5 cortes há um checkpoint e entra uma pipa chefão de linha reforçada. Apare voadas para ganhar +50 moedas.',
+  instructions: 'Duele por cinco minutos e alcance a meta de cortes! A área de corte é ampla: PUXAR ou TENTEAR corta na hora, inclusive chefões. Sem comando de corte, cada novo contato tem 70% de chance de cortar e 30% de atingir o escudo. A cada 5 cortes há um checkpoint e um chefão. Depois de atingir a meta, continue jogando por moedas até terminar o tempo.',
   help: 'Arraste no céu para apontar e mover ou segure ◀ GIRAR / GIRAR ▶ à esquerda. Pode girar e puxar com dois dedos. PC: WASD/setas movem; Espaço puxa; Q solta; E dá um desbique. A linha rosa rival indica perigo.'
  };
 }
@@ -2251,39 +2271,53 @@ function createDriftTag(e) {
  let cars = [], holder = 0, clock = ROUND_SECONDS, round = 1, elapsed = 0;
  let passLock = 0, transition = 0, survived = 0, passes = 0, finished = false;
  let particles = [], tracks = [], bursts = [], message = '', messageTime = 0;
- let leftHeld=false,rightHeld=false,upHeld=false,downHeld=false,driftHeld=false,hudTick=0;
- const pointerSets = [];
+ let hudTick=0;
+ // Único estado de ações. Os conjuntos guardam somente a identidade dos dedos.
+ const controlesDrift={up:false,down:false,left:false,right:false,drift:false};
+ const bindings=[['#driftUp','up',['ArrowUp','KeyW']],['#driftDown','down',['ArrowDown','KeyS']],['#driftLeft','left',['ArrowLeft','KeyA']],['#driftRight','right',['ArrowRight','KeyD']],['#driftNitro','drift',['Space']]];
+ const pointerSets=new Map();
  const controls = $('#gameControls');
  controls.innerHTML=`<div class="drift-steering" role="group" aria-label="Direcional completo do carro">
-  <button id="driftUp" class="direction" type="button" aria-label="Cima: acelerar para frente. W ou seta para cima."><span>▲</span><small>CIMA</small></button>
-  <button id="driftLeft" class="direction" type="button" aria-label="Esquerda: virar à esquerda. A ou seta esquerda."><span>◀</span><small>ESQUERDA</small></button>
-  <button id="driftDown" class="direction" type="button" aria-label="Baixo: frear e dar ré. S ou seta para baixo."><span>▼</span><small>BAIXO</small></button>
-  <button id="driftRight" class="direction" type="button" aria-label="Direita: virar à direita. D ou seta direita."><span>▶</span><small>DIREITA</small></button>
- </div><button id="driftNitro" class="drift-nitro" type="button" aria-label="Segure enquanto vira para derrapar. Solte para nitro. Espaço no teclado." aria-pressed="false">🔥 DRIFT / NITRO<small>SEGURE · SOLTE PARA ACELERAR</small></button>`;
+  <button id="driftUp" class="direction" type="button" aria-label="Mover para cima na tela. W ou seta para cima."><span>▲</span><small>CIMA</small></button>
+  <button id="driftLeft" class="direction" type="button" aria-label="Mover para a esquerda na tela. A ou seta esquerda."><span>◀</span><small>ESQUERDA</small></button>
+  <button id="driftDown" class="direction" type="button" aria-label="Mover para baixo na tela. S ou seta para baixo."><span>▼</span><small>BAIXO</small></button>
+  <button id="driftRight" class="direction" type="button" aria-label="Mover para a direita na tela. D ou seta direita."><span>▶</span><small>DIREITA</small></button>
+ </div><button id="driftNitro" class="drift-nitro" type="button" aria-label="Segure durante o movimento para 55% de velocidade extra. Espaço no teclado." aria-pressed="false">🔥 DRIFT / NITRO<small>SEGURE · +55% DE VELOCIDADE</small></button>`;
  const raceHUD = document.createElement('div');
  raceHUD.className = 'drift-race-hud';
  raceHUD.innerHTML = '<span id="driftBombOwner">BOMBA: VOCÊ</span><strong id="driftTimer">30.0 s</strong><small id="driftRound">RODADA 1 · 4 CARROS</small>';
  canvas.parentElement.append(raceHUD);
- function bindHeld(id,set){
-  const button=$(id),pointers=new Set();pointerSets.push(pointers);
+ function syncControls(){
+  for(const [,action,codes]of bindings)controlesDrift[action]=(pointerSets.get(action)?.size||0)>0||codes.some(code=>keys.has(code));
+  if(cars[0]&&!controlesDrift.up&&!controlesDrift.down&&!controlesDrift.left&&!controlesDrift.right)cars[0].vx=cars[0].vy=0;
+ }
+ function bindHeld(id,action){
+  const button=$(id),pointers=new Set();pointerSets.set(action,pointers);
   button.onpointerdown=event=>{
    event.preventDefault();event.stopPropagation();
    if(!e.running()||!cars[0]?.alive||(event.pointerType==='mouse'&&event.button!==0))return;
-   pointers.add(event.pointerId);set(true);
+   pointers.add(event.pointerId);syncControls();
    try{button.setPointerCapture(event.pointerId);}catch(error){}
   };
   const release=event=>{
-   event.preventDefault();event.stopPropagation();pointers.delete(event.pointerId);set(pointers.size>0);
+   event.preventDefault();event.stopPropagation();pointers.delete(event.pointerId);syncControls();
    try{if(button.hasPointerCapture?.(event.pointerId))button.releasePointerCapture(event.pointerId);}catch(error){}
   };
-  button.onpointerup=release;button.onpointercancel=release;button.onlostpointercapture=release;
-  // Fallback se o navegador interromper a captura fora do botão.
-  for(const name of ['pointerup','pointercancel'])listen(window,name,event=>{pointers.delete(event.pointerId);set(pointers.size>0);});
+  button.onpointerup=release;button.onpointerleave=release;button.onpointercancel=release;button.onlostpointercapture=release;
+  // Com captura ativa, o navegador pode suprimir pointerleave. Testa a borda real.
+  button.onpointermove=event=>{
+   if(!pointers.has(event.pointerId))return;event.stopPropagation();
+   const r=button.getBoundingClientRect();
+   if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)release(event);
+  };
   listen(button,'contextmenu',event=>{event.preventDefault();event.stopPropagation();});
  }
- bindHeld('#driftUp',value=>{upHeld=value;});bindHeld('#driftDown',value=>{downHeld=value;});
- bindHeld('#driftLeft',value=>{leftHeld=value;});bindHeld('#driftRight',value=>{rightHeld=value;});
- bindHeld('#driftNitro',value=>{driftHeld=value;});
+ for(const [id,action]of bindings)bindHeld(id,action);
+ for(const name of ['pointerup','pointercancel'])listen(window,name,event=>{
+  for(const pointers of pointerSets.values())pointers.delete(event.pointerId);syncControls();
+ });
+ for(const name of ['keydown','keyup'])listen(window,name,()=>{if(e.running())syncControls();});
+ listen(window,'blur',()=>{keys.clear();clearInput();});
  const survivors = () => cars.filter(car => car.alive);
  const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
  function announce(text) { message = text; messageTime = 2; e.announce(text); }
@@ -2314,8 +2348,9 @@ function createDriftTag(e) {
   e.stats(`${live.length} carros · ${survived} rodadas · ${player?.alive ? (holder === 0 ? 'Passe a bomba!' : 'Desvie dos rivais!') : 'Assistindo à final'}`);
  }
  function clearInput() {
-  leftHeld=false;rightHeld=false;upHeld=false;downHeld=false;driftHeld=false;
-  for (const pointers of pointerSets) pointers.clear();
+  for(const action of Object.keys(controlesDrift))controlesDrift[action]=false;
+  for(const pointers of pointerSets.values())pointers.clear();
+  if(cars[0])cars[0].vx=cars[0].vy=0;
   for (const car of cars) { car.wasDrifting = false; car.charge = 0; }
   $('#driftNitro').setAttribute('aria-pressed', 'false');
  }
@@ -2370,6 +2405,13 @@ function createDriftTag(e) {
  }
  function moveCar(car, input, dt) {
   car.boost = Math.max(0,car.boost-dt); car.rampCooldown = Math.max(0,car.rampCooldown-dt);
+  if(car.id===0){
+   const moving=input.x!==0||input.y!==0;
+   const speed=160*e.settings.pace*(.9+(e.settings.stage-1)*.04)*(input.drift?1.55:1)*(car.boost>0?1.2:1);
+   car.vx=moving?input.x*speed:0;car.vy=moving?input.y*speed:0;
+   if(moving)car.angle+=angleDelta(Math.atan2(car.vy,car.vx),car.angle)*(1-Math.exp(-18*dt));
+   car.wasDrifting=moving&&input.drift;car.charge=0;
+  }else{
   car.angle+=input.steer*(input.drift?4:3.3)*dt*(input.speed<0?-1:1);
   if (input.drift) car.charge = Math.min(1.8,car.charge+dt);
   if (car.wasDrifting && !input.drift && car.charge > .12) {
@@ -2383,6 +2425,7 @@ function createDriftTag(e) {
   const blend = 1-Math.exp(-grip*dt);
   car.vx += (Math.cos(car.angle)*speed-car.vx)*blend;
   car.vy += (Math.sin(car.angle)*speed-car.vy)*blend;
+  }
   car.x += car.vx*dt; car.y += car.vy*dt;
   const min = 22+RADIUS, maxX = W-min, maxY = H-min;
   if (car.x < min || car.x > maxX) { car.x = clamp(car.x,min,maxX); car.vx *= -.5; }
@@ -2393,11 +2436,13 @@ function createDriftTag(e) {
    if (!car.id) { sound.play('jump'); announce('Rampa de impulso! ⚡'); }
   }
   car.trailClock += dt;
-  if ((input.drift || car.boost > 0) && car.trailClock > .045) {
-   car.trailClock = 0;
-   const px = car.x-Math.cos(car.angle)*18*S, py = car.y-Math.sin(car.angle)*18*S;
-   if (input.drift) tracks.push({x:px,y:py,angle:car.angle,life:3.3});
-   if (!e.reducedMotion || car.id === 0) particles.push({x:px,y:py,vx:-car.vx*.12,vy:-car.vy*.12,life:.45,max:.45,size:4,color:car.boost>0?'#68faff':car.color});
+  if((car.id===0?car.wasDrifting:(input.drift||car.boost>0))&&car.trailClock>.045){
+   car.trailClock=0;const angle=car.id===0?Math.atan2(car.vy,car.vx):car.angle;
+   const px=car.x-Math.cos(angle)*18*S,py=car.y-Math.sin(angle)*18*S;
+   if(input.drift)tracks.push({x:px,y:py,angle,life:3.3}); // O desenho usa dois pneus.
+   if(car.id===0){
+    for(const side of [-1,1])particles.push({x:px-Math.sin(angle)*9*S*side,y:py+Math.cos(angle)*9*S*side,vx:-car.vx*.12,vy:-car.vy*.12,life:.5,max:.5,size:5,color:side<0?'#68faff':'#c174ff'});
+   }else if(!e.reducedMotion)particles.push({x:px,y:py,vx:-car.vx*.12,vy:-car.vy*.12,life:.45,max:.45,size:4,color:car.boost>0?'#68faff':car.color});
   }
  }
  function carCollisions() {
@@ -2440,14 +2485,11 @@ function createDriftTag(e) {
   bursts=bursts.filter(blast=>{blast.life-=dt;return blast.life>0;});
   if (tracks.length>240) tracks.splice(0,tracks.length-240);
   if (particles.length>210) particles.splice(0,particles.length-210);
-  const accelerate=upHeld||keys.has('ArrowUp')||keys.has('KeyW');
-  const brake=downHeld||keys.has('ArrowDown')||keys.has('KeyS');
+  syncControls();
+  let dx=Number(controlesDrift.right)-Number(controlesDrift.left),dy=Number(controlesDrift.down)-Number(controlesDrift.up);
+  const length=Math.hypot(dx,dy);if(length>0){dx/=length;dy/=length;}
   for (const car of survivors()) {
-   const input=car.id?botInput(car):{
-    steer:Number(rightHeld||keys.has('ArrowRight')||keys.has('KeyD'))-Number(leftHeld||keys.has('ArrowLeft')||keys.has('KeyA')),
-    drift:driftHeld||keys.has('Space'),
-    speed:brake?(accelerate?0:-96):accelerate?166:147,brake,accelerate
-   };
+   const input=car.id?botInput(car):{x:dx,y:dy,drift:controlesDrift.drift};
    moveCar(car,input,dt);
   }
   carCollisions();
@@ -2518,8 +2560,8 @@ function createDriftTag(e) {
  }
  return {
   reset,update,draw,refresh,clearInput,save,
-  instructions:'Sobreviva a 10 rodadas de 30 segundos! Uma explosão elimina o perdedor da rodada; novos rivais entram na seguinte, mantendo 4 carros no torneio. Cada rodada salva um checkpoint e rende 25 moedas base, além do bônus por tempo vivo. Segure DRIFT e solte para nitro.',
-  help:'Mobile: ▲ CIMA acelera; ▼ BAIXO freia e dá ré; ◀/▶ viram. Segure DRIFT enquanto vira e solte para nitro. Sem comando, o carro mantém a aceleração automática. PC: WASD/setas e Espaço.'
+  instructions:'Sobreviva a 10 rodadas de 30 segundos! Uma explosão elimina o perdedor da rodada; novos rivais entram na seguinte, mantendo 4 carros no torneio. Cada rodada salva um checkpoint e rende 25 moedas base, além do bônus por tempo vivo. Segure DRIFT durante o movimento para ganhar 55% de velocidade.',
+  help:'Direção direta na tela: ▲ sobe, ▼ desce, ◀ vai à esquerda e ▶ à direita. Combine duas direções para diagonais. Solte para parar. Segure DRIFT durante o movimento para +55% de velocidade e fumaça neon. PC: WASD/setas e Espaço.'
  };
 }
 
