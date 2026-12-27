@@ -55,12 +55,105 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 .kite-tactics{position:absolute;z-index:6;right:8px;bottom:10px;width:131px;display:flex;flex-direction:column;gap:9px}
 #gameDialog .tactic-button{color:white;min-height:40px;font-size:12px;padding:5px 6px;line-height:1.1;touch-action:none;user-select:none;-webkit-user-select:none}.tactic-button span{display:inline-block;min-width:17px;font-size:17px}.tactic-guide{background:#3dbab9}.tactic-release{background:#6098ed}.tactic-tentear{background:#9b62d5}.tactic-pull{background:#f69d3f}#gameDialog .tactic-button[aria-pressed="true"]{outline:2px solid #faff99;outline-offset:1px;filter:brightness(1.12)}
 @media(max-width:730px){#gameDialog .game-hud{padding:7px}.session-money{padding:5px 7px;min-width:90px;gap:4px}.session-money strong{font-size:18px}.session-money>span{font-size:21px}.session-money small{font-size:7px}.mini-leaderboard{width:117px;padding:5px 7px}.mini-leaderboard>span{font-size:9px;line-height:1.45}.mini-leaderboard>b{font-size:8px}#gameDialog .tycoon-shop{top:26%;column-gap:43%;row-gap:10px}#gameDialog .tycoon-shop .upgrade{min-height:56px;border-radius:10px}#gameDialog .tycoon-shop .upgrade span{font-size:10px}#gameDialog .tycoon-shop .upgrade small{font-size:8px}.arena-abilities{width:74px;right:6px;gap:9px}#gameDialog .ability-button{min-height:62px;border-radius:10px}.ability-button>b{font-size:10px}.ability-button>small{font-size:9px}.kite-tactics{width:109px;right:6px;bottom:8px;gap:7px}#gameDialog .tactic-button{min-height:35px;font-size:10px;border-radius:10px}.tactic-button span{font-size:14px}#gameDialog .pause{font-size:11px;min-height:34px;padding:3px 8px}#gameDialog .jump-button,#gameDialog .generator-button{font-size:14px;min-height:45px}}
+/* Acesso por conta, sem alterar as cores e componentes da vitrine existente. */
+#platform[hidden],#accessScreen[hidden],#registerForm[hidden],#loginForm[hidden]{display:none}
+.access-screen{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:34px 22px;background:radial-gradient(circle at 10% 20%,#e8d5ff,transparent 42%),radial-gradient(circle at 96% 90%,#ffdbc8,transparent 42%),#f4f6fa}
+.access-layout{width:min(1050px,100%);display:grid;grid-template-columns:1fr 440px;gap:65px;align-items:center}.access-intro .logo{font-size:36px}.access-art{position:relative;font-size:100px;margin-top:30px;line-height:1.2;filter:drop-shadow(0 10px 0 #833ab422)}.access-art span{position:absolute;font-size:48px;left:120px;top:5px;transform:rotate(15deg)}.access-intro h1{font:600 clamp(35px,4.2vw,53px)/1.08 'Fredoka',Arial,sans-serif;margin:25px 0 19px;letter-spacing:-.7px}.access-intro h1 em{font-style:normal;color:#9b3ab1}.access-intro p{font-size:14px;max-width:380px;color:#6b6084;line-height:1.8}.access-perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:25px}.access-perks span{background:#ffffffc9;border:1px solid #e2d8f0;border-radius:24px;padding:7px 12px;font-size:11px;font-weight:600}
+.access-card{background:white;border:1px solid #e8ddf1;border-radius:25px;padding:28px;box-shadow:0 12px 40px #65337f15}.access-card h2{font:600 28px 'Fredoka',Arial,sans-serif;margin:0 0 5px}.access-caption{font-size:12px;color:var(--muted);margin:0 0 22px}.access-tabs{display:grid;grid-template-columns:1.15fr 1fr;gap:5px;border-radius:13px;background:#f0eaf6;padding:5px;margin-bottom:19px}.access-tabs button{background:transparent;color:#796288;border-radius:9px;padding:11px 7px;font:600 11px 'Poppins',sans-serif;min-height:44px}.access-tabs button[aria-selected="true"]{color:white;background:var(--gradient);box-shadow:0 3px 7px #833ab42a}.access-card form>label:not(.consent-label){display:block;margin:13px 0 6px;font-size:12px;font-weight:600}.access-card input:not([type="checkbox"]){width:100%;border:2px solid #e4dced;background:#fbfaff;border-radius:11px;padding:12px;font:14px 'Poppins',Arial,sans-serif;min-height:46px;color:#2b223d}.access-card input::placeholder{color:#9b90a7;font-size:12px}.consent-label{display:flex;align-items:flex-start;gap:9px;margin:17px 0;font-size:10px;line-height:1.7;color:#736381;cursor:pointer}.consent-label input{flex-shrink:0;margin:3px 0 0;width:18px;height:18px;accent-color:#913fb7}.access-submit{width:100%;margin-top:10px;min-height:48px;padding:12px;border-radius:12px;background:linear-gradient(120deg,#08b765,#00c853);color:white;box-shadow:0 4px 0 #088248;font:600 16px 'Fredoka',Arial,sans-serif}.access-submit:active{transform:translateY(3px);box-shadow:none}.access-submit:disabled{opacity:.65;cursor:wait}.access-feedback{font-size:12px;line-height:1.6;color:#b02959;margin:14px 0 0;min-height:0}.access-feedback:empty{display:none}.access-local-note{font-size:10px;color:var(--muted);margin:18px 0 0;text-align:center}.access-details{margin-top:18px;padding-top:14px;border-top:1px solid #eee8f3;font-size:10px;color:#84718e}.access-details summary{cursor:pointer;font-weight:600}.access-details p{line-height:1.8}.logout-button{background:#f0e9f7;color:#7a4c91;font-size:10px;border-radius:8px;padding:5px 9px;min-height:29px;margin-top:4px}.profile-name{max-width:150px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.account-notice{width:min(1190px,calc(100% - 32px));margin:15px auto}
+@media(max-width:800px){.access-layout{grid-template-columns:1fr;max-width:450px;gap:23px}.access-intro .logo{font-size:30px}.access-art{display:none}.access-intro h1{font-size:35px;margin:22px 0 11px}.access-intro h1 br{display:none}.access-intro p{margin:0;font-size:12px}.access-perks{margin-top:15px}.access-perks span{font-size:10px}.access-card{padding:22px}.access-screen{padding:24px 18px}.access-intro h1 em{display:block}.profile-name{max-width:105px}.access-card h2{font-size:26px}}
+
+/* Janela de jogo responsiva. O mundo é quadrado e os controles usam o espaço
+   restante, incluindo layout lateral em celular deitado e telas widescreen. */
+#gameDialog{width:min(1100px,calc(100vw - 20px));max-width:none;max-height:none;height:auto;margin:auto;overflow:hidden;padding:0}
+#gameViewport{display:flex;flex-direction:column;height:var(--game-view-height,calc(100dvh - 20px));width:100%;min-height:0;overflow:hidden;background:white;--hud-scale:1}
+#gameViewport>.modal-header{flex-shrink:0;min-height:46px;padding:12px 53px 12px 16px}
+#gameViewport .modal-header h2{font-size:clamp(18px,2.5vw,25px);margin:0}
+#gameDialog #gameBody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:'toolbar' 'stage' 'controls' 'notes' 'help';gap:8px;padding:10px 12px 12px;overflow:hidden}
+#gameDialog #gameBody.game-wide{grid-template-columns:minmax(0,1fr) var(--controls-width,230px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:'toolbar toolbar' 'stage controls' 'stage notes' 'stage help'}
+#gameDialog .play-toolbar{grid-area:toolbar;justify-content:flex-end;margin:0;min-height:34px;flex-shrink:0}
+#gameDialog .play-toolbar>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#gameDialog #gameControls{grid-area:controls;min-width:0;min-height:0;display:flow-root;overflow:auto;padding:0 3px 5px}
+#gameDialog #gameControls>button{margin-top:0}
+#gameDialog #gameControls .arena-pad{margin:0}
+#gameDialog #gameAnnouncement{grid-area:notes;min-height:0;margin:0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#gameDialog #gameHelp{grid-area:help;margin:0;max-width:none;font-size:10px;line-height:1.45}
+#gameDialog .canvas-shell{grid-area:stage;align-self:center;justify-self:center;width:var(--canvas-size,300px);height:var(--canvas-size,300px);max-height:none;max-width:none;aspect-ratio:1;margin:0;min-width:0;min-height:0}
+#gameDialog canvas{width:100%;height:100%;display:block}
+#gameDialog #fullscreenButton{background:linear-gradient(#aa69ed,#7f48c6);white-space:nowrap;font-size:11px;min-height:34px;padding:4px 10px}
+#gameDialog.css-fullscreen{position:fixed;inset:0;margin:0;width:100vw;width:100dvw;height:100vh;height:100dvh;border:0;border-radius:0;max-height:none;max-width:none;box-shadow:none}
+#gameDialog.css-fullscreen #gameViewport,#gameViewport:fullscreen{width:100vw;width:100dvw;height:var(--game-view-height,100dvh);border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#gameViewport:-webkit-full-screen{width:100vw;height:var(--game-view-height,100vh);background:white;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
+#gameViewport .session-money{padding:calc(7px * var(--hud-scale)) calc(11px * var(--hud-scale));min-width:calc(99px * var(--hud-scale));gap:calc(7px * var(--hud-scale));border-radius:calc(18px * var(--hud-scale))}
+#gameViewport .session-money>span{font-size:calc(25px * var(--hud-scale))}#gameViewport .session-money small{font-size:calc(8px * var(--hud-scale))}#gameViewport .session-money strong{font-size:calc(21px * var(--hud-scale))}
+#gameViewport .mini-leaderboard{width:calc(132px * var(--hud-scale));padding:calc(7px * var(--hud-scale)) calc(9px * var(--hud-scale))}
+#gameViewport .mini-leaderboard>b{font-size:calc(9px * var(--hud-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gameViewport .mini-leaderboard>span{font-size:calc(10px * var(--hud-scale))}
+#gameViewport .arena-abilities{width:calc(88px * var(--hud-scale));gap:calc(10px * var(--hud-scale))}#gameViewport .ability-button{min-height:calc(71px * var(--hud-scale))}#gameViewport .ability-button>span{font-size:calc(24px * var(--hud-scale))}#gameViewport .ability-button>b{font-size:calc(12px * var(--hud-scale))}#gameViewport .ability-button>small{font-size:calc(10px * var(--hud-scale))}
+#gameViewport .kite-tactics{width:calc(131px * var(--hud-scale));gap:calc(8px * var(--hud-scale))}#gameViewport .tactic-button{min-height:calc(40px * var(--hud-scale));font-size:calc(12px * var(--hud-scale));padding:calc(5px * var(--hud-scale))}#gameViewport .tactic-button span{font-size:calc(17px * var(--hud-scale))}
+#gameViewport .tycoon-shop .upgrade span{font-size:calc(12px * var(--hud-scale))}#gameViewport .tycoon-shop .upgrade small{font-size:calc(9px * var(--hud-scale))}#gameViewport .tycoon-shop .upgrade{min-height:calc(64px * var(--hud-scale))}
+#gameViewport.compact-hud #gameControls .kite-tactics,#gameViewport.compact-hud #gameControls .arena-abilities,#gameViewport.compact-hud #gameControls .tycoon-shop{position:static;inset:auto;width:100%;margin-top:8px;gap:8px;pointer-events:auto}
+#gameViewport.compact-hud #gameControls .tycoon-shop{grid-template-columns:1fr 1fr;column-gap:8px;row-gap:9px;display:grid}#gameViewport.compact-hud #gameControls .tycoon-shop[hidden]{display:none}
+#gameViewport.compact-hud .tycoon-shop .upgrade{min-height:58px}#gameViewport.compact-hud .tycoon-shop .upgrade span{font-size:11px}#gameViewport.compact-hud .tycoon-shop .upgrade small{font-size:9px}
+#gameViewport.compact-hud #gameControls .arena-abilities{display:grid;grid-template-columns:1fr 1fr}#gameViewport.compact-hud #gameControls .arena-abilities[hidden]{display:none}
+#gameViewport.compact-hud .ability-button{min-height:58px}#gameViewport.compact-hud .ability-button>span{font-size:20px}#gameViewport.compact-hud .ability-button>b{font-size:11px}#gameViewport.compact-hud .ability-button>small{font-size:10px}
+#gameViewport.compact-hud .tactic-button{min-height:35px;font-size:11px;padding:5px}#gameViewport.compact-hud .tactic-button span{font-size:15px}
+/* Em celular deitado, as instruções cedem espaço aos comandos de toque. */
+#gameViewport.compact-hud #gameHelp{max-height:22px;overflow:auto;line-height:1.25}
+#gameViewport.compact-hud #gameAnnouncement{max-height:28px;overflow:auto}
+#gameViewport.compact-hud .kite-tip{margin:0;font-size:10px;line-height:1.3}
+#gameViewport.compact-hud #gameControls .kite-tactics{gap:6px;margin-top:6px}
+#gameViewport.compact-hud .tactic-button{min-height:38px}
+@media(max-height:480px){#gameViewport>.modal-header{min-height:37px;padding-top:7px;padding-bottom:7px}#gameDialog #gameBody{gap:6px;padding:6px 8px}#gameDialog #gameHelp{font-size:9px}#gameDialog #gameAnnouncement{font-size:10px}#gameDialog .play-toolbar{min-height:30px}#gameDialog .pause,#gameDialog #fullscreenButton{min-height:30px;padding:2px 7px;font-size:10px}}
+
 </style>
 </head>
 <body>
+<section class="access-screen" id="accessScreen" aria-labelledby="accessTitle">
+ <div class="access-layout">
+  <div class="access-intro">
+   <div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
+   <div class="access-art" aria-hidden="true">🕹️ <span>⚡</span></div>
+   <h1 id="accessTitle">Seu próximo<br><em>nível começa aqui.</em></h1>
+   <p>Entre no seu perfil, escolha sua série e transforme cada descoberta em um novo play.</p>
+   <div class="access-perks"><span>🪙 Suas conquistas</span><span>🔑 Suas chaves</span><span>🎮 Quatro jogos</span></div>
+  </div>
+  <div class="access-card">
+   <h2>Bora entrar no jogo?</h2>
+   <p class="access-caption">Crie sua conta ou continue sua aventura neste aparelho.</p>
+   <div class="access-tabs" role="tablist" aria-label="Tipo de acesso">
+    <button id="tabCreate" type="button" role="tab" aria-controls="registerForm" aria-selected="true">CRIAR CONTA (GRÁTIS)</button>
+    <button id="tabLogin" type="button" role="tab" aria-controls="loginForm" aria-selected="false" tabindex="-1">JÁ TENHO CONTA</button>
+   </div>
+   <form id="registerForm" role="tabpanel" aria-labelledby="tabCreate">
+    <label for="registerName">Nome ou apelido do jogador</label>
+    <input id="registerName" name="nome" required maxlength="40" autocomplete="nickname" placeholder="Como vamos chamar você?">
+    <label for="registerPhone">WhatsApp com DDD</label>
+    <input id="registerPhone" name="whatsapp" type="tel" required inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="(11) 99999-9999" pattern="\([0-9]{2}\) [0-9]{5}-[0-9]{4}" title="Use DDD e número com 11 dígitos.">
+    <label for="registerPassword">Criar uma senha</label>
+    <input id="registerPassword" name="senha" type="password" required minlength="4" maxlength="128" autocomplete="new-password" placeholder="Pelo menos 4 caracteres">
+    <label class="consent-label" for="registerConsent"><input id="registerConsent" type="checkbox" required><span>Concordo com os termos de uso e autorizo o recebimento de novidades e desafios pelo WhatsApp (se menor de 18 anos, declaro ter autorização do responsável).</span></label>
+    <button class="access-submit" type="submit">CRIAR CONTA E JOGAR ▶</button>
+   </form>
+   <form id="loginForm" role="tabpanel" aria-labelledby="tabLogin" hidden>
+    <label for="loginPhone">WhatsApp com DDD</label>
+    <input id="loginPhone" name="whatsapp" type="tel" required inputmode="tel" autocomplete="username" maxlength="18" placeholder="(11) 99999-9999" pattern="\([0-9]{2}\) [0-9]{5}-[0-9]{4}">
+    <label for="loginPassword">Sua senha</label>
+    <input id="loginPassword" name="senha" type="password" required minlength="4" maxlength="128" autocomplete="current-password" placeholder="A senha criada neste aparelho">
+    <button class="access-submit" type="submit">ENTRAR NO MEU PERFIL ▶</button>
+    <p class="access-local-note">Seu cadastro fica neste aparelho e navegador. Use o mesmo para continuar.</p>
+   </form>
+   <p class="access-feedback" id="accessFeedback" role="status"></p>
+   <p class="notice" id="authStorageNotice" hidden>O armazenamento está indisponível. Sua conta e o progresso ficam somente nesta sessão.</p>
+   <details class="access-details"><summary>Como funciona meu cadastro?</summary><p>O perfil e a verificação da senha ficam neste navegador. Nome, WhatsApp e o registro de consentimento são enviados à planilha configurada pelo professor para novidades e desafios. O campo de senha da planilha recebe um marcador de proteção. Este acesso local é um protótipo e depende dos dados salvos no aparelho.</p></details>
+  </div>
+ </div>
+</section>
+
+<div id="platform" hidden>
+<p class="notice account-notice" id="accountStorageNotice" hidden>Conta e progresso disponíveis somente nesta sessão: o navegador bloqueou o salvamento.</p>
 <header class="topbar"><div class="wrap top-inner">
 <div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
-<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
+<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><button class="logout-button" id="logoutButton" type="button">Sair</button><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
 <div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 4 Jogos Desbloqueados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
 <div class="coins" aria-label="Suas moedas"><span class="coin-icon" aria-hidden="true">★</span><div><strong id="coins" aria-live="polite">0</strong><small>MOEDAS</small></div></div>
 </div></header>
@@ -82,10 +175,13 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 </div>
 </main>
 <footer class="wrap"><p>CodePlay · Protótipo educacional independente. Links da Alura são exemplos de cursos e podem exigir assinatura; escolha o vídeo indicado pelo professor. A plataforma valida o quiz, sem verificar a reprodução da aula. Moedas, melhorias e progresso ficam neste navegador. Jogos e efeitos sonoros originais.</p><span>Feito para aprender jogando 💜</span></footer>
+</div>
 <dialog id="quizDialog" aria-labelledby="quizTitle"><div class="modal-header"><span class="modal-kicker">⚡ DESAFIO RELÂMPAGO</span><h2 id="quizTitle">Conquiste sua chave!</h2><p id="quizSubtitle">Duas respostas certas e a diversão é sua.</p><button class="close" data-close type="button" aria-label="Fechar desafio">×</button></div><div class="modal-body" id="quizBody"></div></dialog>
-<dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div class="modal-header"><h2 id="gameTitle">Mega Obby Neon</h2><button class="close" data-close type="button" aria-label="Fechar jogo">×</button></div><div class="modal-body" id="gameBody"></div></dialog>
+<dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div id="gameViewport"><div class="modal-header"><h2 id="gameTitle">Mega Obby Neon</h2><button class="close" data-close type="button" aria-label="Fechar jogo">×</button></div><div class="modal-body" id="gameBody"></div></div></dialog>
 <script>
 'use strict';
+// Endpoint de contatos. O campo senha do POST contém um marcador de proteção.
+const URL_PLANILHA_GOOGLE = "https://script.google.com/macros/s/AKfycbyTWDcFWzaKa2VVl5mj9DL7FnxlDP30mAZlMe0IB0PhFQvPhHgrQh5GCwoIP1Z5RKTL/exec";
 /* ======================================================================
    ÁREA DO PROFESSOR — CONTEÚDO POR SÉRIE
    1. Encontre a série: '6ano', '7ano', '8ano' ou '9ano'.
@@ -259,6 +355,155 @@ const games = [
  { id: 'eventos', name: 'REI DA RAPA', tag: 'DUELO', cover: 'kites', emoji: '🪁', secondary: '☀️', small: '💨', description: 'Puxe no relo, corte as linhas rivais e apare pipas voadas para ganhar moedas!' }
 ];
 
+/* Acesso local de demonstração. A verificação acontece neste navegador.
+   Para autenticação entre aparelhos, use um backend com sessão no servidor. */
+const AUTH_USERS_KEY = 'codeplay.auth.users.v1';
+const AUTH_SESSION_KEY = 'codeplay.auth.session.v1';
+const AUTH_LEADS_KEY = 'codeplay.auth.leads.v1';
+const PROFILE_PREFIX = 'codeplay.player.';
+const FALLBACK_STORE = new Map();
+const PENDING_STORE_KEYS = new Set();
+let persistentStorage = true;
+let nativeStore;
+try { nativeStore = window.localStorage; }
+catch (error) { persistentStorage = false; }
+const deviceStore = {
+ get length() { return this.keys().length; },
+ keys() {
+  const values = new Set(PENDING_STORE_KEYS);
+  try { if (nativeStore) for (let i = 0; i < nativeStore.length; i++) values.add(nativeStore.key(i)); }
+  catch (error) { persistentStorage = false; for (const key of FALLBACK_STORE.keys()) values.add(key); }
+  if (!nativeStore) for (const key of FALLBACK_STORE.keys()) values.add(key);
+  return [...values].filter(Boolean);
+ },
+ getItem(key) {
+  try { if (nativeStore) { const value = nativeStore.getItem(key); if (value !== null || !PENDING_STORE_KEYS.has(key)) return value; } }
+  catch (error) { persistentStorage = false; }
+  return FALLBACK_STORE.get(key) ?? null;
+ },
+ setItem(key, value) {
+  FALLBACK_STORE.set(key, String(value));
+  try { if (nativeStore) { nativeStore.setItem(key, String(value)); PENDING_STORE_KEYS.delete(key); } else { persistentStorage = false; PENDING_STORE_KEYS.add(key); } }
+  catch (error) { persistentStorage = false; PENDING_STORE_KEYS.add(key); }
+ },
+ removeItem(key) {
+  FALLBACK_STORE.delete(key); PENDING_STORE_KEYS.delete(key);
+  try { nativeStore?.removeItem(key); } catch (error) { persistentStorage = false; }
+ }
+};
+function readDeviceJSON(key, fallback) {
+ try { return JSON.parse(deviceStore.getItem(key) || 'null') ?? fallback; }
+ catch (error) { return fallback; }
+}
+function registeredUsers() {
+ const users = readDeviceJSON(AUTH_USERS_KEY, []);
+ return Array.isArray(users) ? users.filter(user => user && typeof user.id === 'string' && typeof user.whatsapp === 'string' && typeof user.hash === 'string') : [];
+}
+function restoredPlayer() {
+ const id = readDeviceJSON(AUTH_SESSION_KEY, null)?.id;
+ return registeredUsers().find(user => user.id === id) || null;
+}
+let currentPlayer = restoredPlayer();
+// A aplicação continua usando os mesmos nomes lógicos de armazenamento.
+// Este adaptador acrescenta somente o namespace da conta, isolando os jogadores.
+const localStorage = {
+ prefix() { return currentPlayer ? PROFILE_PREFIX + currentPlayer.id + '.' : null; },
+ logicalKey(key) {
+  if (key === null) return null;
+  const prefix = this.prefix();
+  return prefix && key.startsWith(prefix) ? key.slice(prefix.length) : undefined;
+ },
+ keys() {
+  const prefix = this.prefix();
+  return prefix ? deviceStore.keys().filter(key => key.startsWith(prefix)).map(key => key.slice(prefix.length)) : [];
+ },
+ get length() { return this.keys().length; },
+ key(index) { return this.keys()[index] ?? null; },
+ getItem(key) { const prefix = this.prefix(); return prefix ? deviceStore.getItem(prefix + key) : null; },
+ setItem(key, value) { const prefix = this.prefix(); if (prefix) deviceStore.setItem(prefix + key, value); },
+ removeItem(key) { const prefix = this.prefix(); if (prefix) deviceStore.removeItem(prefix + key); }
+};
+function importPreviousProgress(player) {
+ const claimKey = 'codeplay.auth.legacy-owner.v1';
+ if (deviceStore.getItem(claimKey)) return;
+ // Copie o progresso anterior para a primeira conta criada neste aparelho.
+ // Os arquivos e dados antigos continuam disponíveis na origem.
+ const keys = deviceStore.keys().filter(key => key.startsWith('progresso_') || (
+  key.startsWith('codeplay.') && !key.startsWith('codeplay.auth.') && !key.startsWith(PROFILE_PREFIX)
+ ));
+ if (!keys.length) return;
+ const prefix = PROFILE_PREFIX + player.id + '.';
+ for (const key of keys) {
+  if (deviceStore.getItem(prefix + key) === null) deviceStore.setItem(prefix + key, deviceStore.getItem(key));
+ }
+ deviceStore.setItem(claimKey, player.id);
+}
+function normalizePhone(value) {
+ let digits = value.replace(/\D/g, '');
+ if (digits.length === 13 && digits.startsWith('55')) digits = digits.slice(2);
+ return digits;
+}
+function phoneMask(value) {
+ const digits = normalizePhone(value).slice(0, 11);
+ if (!digits) return '';
+ if (digits.length < 3) return '(' + digits;
+ const local = digits.slice(2);
+ return '(' + digits.slice(0, 2) + ') ' + local.slice(0, 5) + (local.length > 5 ? '-' + local.slice(5) : '');
+}
+function toBase64(bytes) { return btoa(String.fromCharCode(...bytes)); }
+function fromBase64(text) { return Uint8Array.from(atob(text), char => char.charCodeAt(0)); }
+async function passwordHash(password, salt, iterations = 600000) {
+ if (!window.crypto?.subtle) throw new Error('Para criar e acessar a conta, abra o site em HTTPS, como no GitHub Pages, ou em um navegador atualizado.');
+ const key = await window.crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+ const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256);
+ return toBase64(new Uint8Array(bits));
+}
+function playerId() { return window.crypto.randomUUID?.() || Array.from(window.crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join(''); }
+let leadSyncActive = false;
+async function syncLeadQueue() {
+ if (leadSyncActive || !URL_PLANILHA_GOOGLE || navigator.onLine === false) return;
+ leadSyncActive = true;
+ try {
+  const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
+  if (!Array.isArray(queue)) return;
+  for (const entry of queue) {
+   if (entry.attempted) continue;
+   const abort = new AbortController();
+   const timer = setTimeout(() => abort.abort(), 12000);
+   try {
+    // text/plain evita preflight desnecessário. O Apps Script pode ler
+    // o JSON em e.postData.contents. A resposta no-cors é opaca.
+    await fetch(URL_PLANILHA_GOOGLE, {
+     method: 'POST', mode: 'no-cors',
+     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+     body: JSON.stringify(entry.payload), signal: abort.signal, keepalive: true
+    });
+    const latest = readDeviceJSON(AUTH_LEADS_KEY, []);
+    if (Array.isArray(latest)) {
+     const record = latest.find(item => item.id === entry.id);
+     if (record) { record.attempted = true; record.attemptedAt = new Date().toISOString(); }
+     deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify(latest));
+    }
+   } catch (error) { break; /* Retome a fila na próxima conexão ou abertura. */ }
+   finally { clearTimeout(timer); }
+  }
+ } finally { leadSyncActive = false; }
+}
+function queueLead(player) {
+ const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
+ const entries = Array.isArray(queue) ? queue : [];
+ if (entries.some(entry => entry.id === player.id)) return;
+ entries.push({
+  id: player.id, attempted: false,
+  payload: {
+   nome: player.nome, whatsapp: player.whatsapp,
+   senha: '[protegida no aparelho]',
+   consentimento: true, consentimentoEm: player.acceptedAt, origem: 'CodePlay'
+  }
+ });
+ deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify(entries));
+}
+
 const $ = selector => document.querySelector(selector);
 const SERIES = Object.keys(CONTEUDO_POR_SERIE);
 const SERIE_KEY = 'codeplay.serie';
@@ -428,7 +673,7 @@ $('#games').addEventListener('click',event => {
 // QUIZ SHOW: uma pergunta por vez. Erros permitem tentar novamente sem penalidade.
 function openQuiz(id) {
  const game = lessonFor(id);
- if (!game || unlocked.has(id)) return;
+ if (!currentPlayer || !game || unlocked.has(id)) return;
  currentQuiz = {game,index:0,serie:activeGrade};
  $('#quizTitle').textContent = 'Conquiste sua chave!';
  $('#quizSubtitle').textContent = CONTEUDO_POR_SERIE[activeGrade].nome + ' · ' + game.topic;
@@ -561,18 +806,20 @@ const sound = {
 try { sound.muted = localStorage.getItem('codeplay.muted') === 'true'; } catch (error) {}
 
 function openGame(id) {
- if (!validGrade(activeGrade) || !unlocked.has(id)) return;
+ if (!currentPlayer || !validGrade(activeGrade) || !unlocked.has(id)) return;
  const game = games.find(item => item.id === id);
  if (!game) return;
  stopGame();
  $('#gameTitle').textContent = game.name;
  $('#gameDialog').dataset.game = id;
- $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
- <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>PLAYER 1</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
+ $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="fullscreenButton" class="pause" type="button" aria-pressed="false">⛶ TELA CHEIA</button><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
+ <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>${escapeHTML(currentPlayer?.nome || "PLAYER 1")}</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
  <div id="gameControls"></div><p id="gameAnnouncement" class="game-announcement" role="status"></p><p class="game-note" id="gameHelp"></p>`;
  sound.initialize();
  $('#gameDialog').showModal();
- stopGame = mountGame(id);
+ const session = mountGame(id);
+ const cleanupViewport = setupResponsiveGame(session.redraw);
+ stopGame = () => { session(); cleanupViewport(); };
 }
 
 // Infraestrutura compartilhada: um único loop, pausa automática, coordenadas
@@ -667,7 +914,113 @@ function mountGame(id) {
  $('#overlayText').textContent = mechanics.instructions;
  $('#gameHelp').textContent = mechanics.help;
  mechanics.reset(); mechanics.draw(); mechanics.refresh?.();
- return () => { phase = 'closed'; cancelAnimationFrame(frame); controller.abort(); mechanics.save?.(); keys.clear(); mechanics.clearInput?.(); };
+ const cleanup = () => { phase = 'closed'; cancelAnimationFrame(frame); controller.abort(); mechanics.save?.(); keys.clear(); mechanics.clearInput?.(); };
+ cleanup.redraw = () => mechanics.draw();
+ return cleanup;
+}
+
+// O mundo dos jogos permanece 480×480. O Canvas muda apenas sua resolução
+// física e escala, mantendo proporção, colisões e coordenadas de toque.
+function setupResponsiveGame(redraw) {
+ const dialog = $('#gameDialog'), viewport = $('#gameViewport'), body = $('#gameBody');
+ const canvas = $('#arcade'), shell = body.querySelector('.canvas-shell');
+ const button = $('#fullscreenButton');
+ const floatingControls = body.querySelector('.kite-tactics, .arena-abilities, .tycoon-shop');
+ const controller = new AbortController();
+ const { signal } = controller;
+ let disposed = false, frame = 0;
+ const listen = (target, name, action) => target.addEventListener(name, action, { signal });
+ function nativeActive() { return document.fullscreenElement === viewport || document.webkitFullscreenElement === viewport; }
+ function expanded() { return nativeActive() || dialog.classList.contains('css-fullscreen'); }
+ function syncButton() {
+  const active = expanded();
+  button.textContent = active ? '⛶ SAIR DA TELA CHEIA' : '⛶ TELA CHEIA';
+  button.setAttribute('aria-pressed', active);
+  document.body.classList.toggle('game-fullscreen-open', active);
+  schedule();
+ }
+ function schedule() { if (!disposed) { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); } }
+ function layout() {
+  if (disposed || !dialog.open) return;
+  const height = window.visualViewport?.height || window.innerHeight;
+  const width = window.visualViewport?.width || window.innerWidth;
+  viewport.style.setProperty('--game-view-height', Math.max(180, height - (expanded() ? 0 : 20)) + 'px');
+  const availableWidth = Math.min(width, viewport.clientWidth || width);
+  const wide = availableWidth >= 660 && availableWidth > height * 1.05;
+  body.classList.toggle('game-wide', wide);
+  const side = clamp(availableWidth * .26, 170, 260);
+  body.style.setProperty('--controls-width', side + 'px');
+  const style = getComputedStyle(body);
+  const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  const gap = parseFloat(style.rowGap) || 8;
+  const toolbar = body.querySelector('.play-toolbar').offsetHeight;
+  let roomWidth = body.clientWidth - paddingX;
+  let roomHeight = body.clientHeight - paddingY - toolbar - gap;
+  const compact = wide && roomHeight < 340;
+  viewport.classList.toggle('compact-hud', compact);
+  if (floatingControls) {
+   const parent = compact ? $('#gameControls') : shell;
+   if (floatingControls.parentElement !== parent) parent.append(floatingControls);
+  }
+  if (wide) roomWidth -= side + gap;
+  else {
+   for (const id of ['#gameControls','#gameAnnouncement','#gameHelp']) roomHeight -= $(id).offsetHeight + gap;
+  }
+  const size = Math.max(90, Math.floor(Math.min(roomWidth, roomHeight)));
+  const sizeValue = size + 'px';
+  if (shell.style.getPropertyValue('--canvas-size') !== sizeValue) shell.style.setProperty('--canvas-size', sizeValue);
+  viewport.style.setProperty('--hud-scale', clamp((size - 6) / 480, .65, 2.5));
+  const contentWidth = Math.max(1, canvas.getBoundingClientRect().width);
+  const resolution = Math.max(1, Math.round(contentWidth * Math.min(window.devicePixelRatio || 1, 2)));
+  if (canvas.width !== resolution || canvas.height !== resolution) {
+   canvas.width = resolution; canvas.height = resolution;
+   canvas.getContext('2d').setTransform(resolution / 480, 0, 0, resolution / 480, 0, 0);
+  }
+  redraw?.();
+ }
+ async function leaveFullscreen() {
+  dialog.classList.remove('css-fullscreen');
+  try {
+   if (document.fullscreenElement === viewport) await document.exitFullscreen();
+   else if (document.webkitFullscreenElement === viewport) document.webkitExitFullscreen?.();
+  } catch (error) { /* Mantenha o botão sincronizado mesmo ao sair pelo sistema. */ }
+  syncButton();
+ }
+ async function toggleFullscreen() {
+  if (expanded()) { await leaveFullscreen(); return; }
+  try {
+   // O elemento solicitado é um DIV interno. <dialog> não é um alvo válido.
+   if (viewport.requestFullscreen && document.fullscreenEnabled !== false) await viewport.requestFullscreen();
+   else if (viewport.webkitRequestFullscreen) viewport.webkitRequestFullscreen();
+   else dialog.classList.add('css-fullscreen');
+  } catch (error) { if (!disposed) dialog.classList.add('css-fullscreen'); }
+  if (disposed) { if (nativeActive()) await leaveFullscreen(); return; }
+  syncButton();
+ }
+ listen(button, 'click', () => { void toggleFullscreen(); });
+ listen(window, 'resize', schedule);
+ listen(window, 'orientationchange', schedule);
+ if (window.visualViewport) listen(window.visualViewport, 'resize', schedule);
+ listen(document, 'fullscreenchange', syncButton);
+ listen(document, 'webkitfullscreenchange', syncButton);
+ listen(dialog, 'cancel', event => {
+  if (!expanded()) return;
+  event.preventDefault(); void leaveFullscreen();
+ });
+ const observer = window.ResizeObserver ? new ResizeObserver(schedule) : null;
+ observer?.observe(viewport);
+ layout(); schedule();
+ return () => {
+  disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); controller.abort();
+  dialog.classList.remove('css-fullscreen'); document.body.classList.remove('game-fullscreen-open');
+  if (nativeActive()) {
+   try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else document.webkitExitFullscreen?.();
+   } catch (error) {}
+  }
+ };
 }
 
 // Textura procedural original de blocos: um pequeno tile é reutilizado pelo
@@ -1553,6 +1906,9 @@ for (const dialog of [$('#quizDialog'), $('#gameDialog')]) {
  });
 }
 window.addEventListener('storage', event => {
+ const logicalKey = localStorage.logicalKey(event.key);
+ if (event.key !== null && logicalKey === undefined) return;
+ event = { key: logicalKey, newValue: event.newValue };
  if (event.key === null) {
   gradeMemory.clear(); walletMemory.clear();
   legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
@@ -1573,6 +1929,136 @@ window.addEventListener('storage', event => {
 if (activeGrade) migrateLegacy(activeGrade);
 unlocked = readProgress();
 render();
+
+// FORMULÁRIOS DE ACESSO. Apenas o contato consentido entra na fila da planilha.
+function authTab(mode) {
+ const create = mode === 'create';
+ $('#registerForm').hidden = !create;
+ $('#loginForm').hidden = create;
+ $('#tabCreate').setAttribute('aria-selected', create);
+ $('#tabLogin').setAttribute('aria-selected', !create);
+ $('#tabCreate').tabIndex = create ? 0 : -1;
+ $('#tabLogin').tabIndex = create ? -1 : 0;
+ $('#accessFeedback').textContent = '';
+}
+function updateAccountView() {
+ const signedIn = !!currentPlayer;
+ $('#accessScreen').hidden = signedIn;
+ $('#platform').hidden = !signedIn;
+ $('.profile-name').textContent = currentPlayer?.nome || 'Player 1';
+ const name = document.querySelector('.mini-leaderboard>b');
+ if (name) name.textContent = currentPlayer?.nome || 'PLAYER 1';
+ $('#authStorageNotice').hidden = persistentStorage;
+ $('#accountStorageNotice').hidden = persistentStorage;
+}
+function activatePlayer(player) {
+ stopGame(); stopGame = () => {};
+ if ($('#gameDialog').open) $('#gameDialog').close();
+ if ($('#quizDialog').open) $('#quizDialog').close();
+ currentPlayer = player;
+ deviceStore.setItem(AUTH_SESSION_KEY, JSON.stringify({ id: player.id }));
+ importPreviousProgress(player);
+ gradeMemory.clear(); walletMemory.clear(); currentQuiz = null; returnFocus = null;
+ legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
+ activeGrade = readGradeSetting(SERIE_KEY);
+ if (activeGrade) migrateLegacy(activeGrade);
+ unlocked = readProgress();
+ sound.muted = localStorage.getItem('codeplay.muted') === 'true';
+ render(); updateAccountView();
+ $('#registerForm').reset(); $('#loginForm').reset();
+ $('#gradeTitle').focus();
+}
+function logoutPlayer() {
+ stopGame(); stopGame = () => {};
+ if ($('#gameDialog').open) $('#gameDialog').close();
+ if ($('#quizDialog').open) $('#quizDialog').close();
+ deviceStore.removeItem(AUTH_SESSION_KEY);
+ currentPlayer = null; activeGrade = null; legacyGrade = null; legacyUnlocked = new Set();
+ currentQuiz = null; unlocked = new Set(); returnFocus = null;
+ gradeMemory.clear(); walletMemory.clear();
+ render(); updateAccountView(); authTab('login');
+ $('#loginForm').reset(); $('#loginPhone').focus();
+}
+let accessBusy = false;
+async function accessSubmit(event, create) {
+ event.preventDefault();
+ if (accessBusy) return;
+ const form = event.currentTarget;
+ if (!form.reportValidity()) return;
+ const name = create ? $('#registerName').value.trim() : '';
+ const phone = normalizePhone((create ? $('#registerPhone') : $('#loginPhone')).value);
+ const input = create ? $('#registerPassword') : $('#loginPassword');
+ const password = input.value;
+ const feedback = $('#accessFeedback');
+ if (phone.length !== 11) { feedback.textContent = 'Digite um WhatsApp com DDD e 11 dígitos.'; return; }
+ if (password.length < 4) { feedback.textContent = 'A senha precisa ter pelo menos 4 caracteres.'; return; }
+ if (create && (!name || !$('#registerConsent').checked)) { feedback.textContent = 'Preencha seu nome e confirme a autorização para continuar.'; return; }
+ const button = form.querySelector('button[type="submit"]');
+ const originalText = button.textContent;
+ accessBusy = true; button.disabled = true; button.textContent = create ? 'CRIANDO SUA CONTA…' : 'ENTRANDO…';
+ feedback.textContent = '';
+ try {
+  if (!window.crypto?.subtle) throw new Error('Abra o site em HTTPS, como no GitHub Pages, ou use um navegador atualizado para acessar a conta.');
+  const users = registeredUsers();
+  const existing = users.find(user => user.whatsapp === phone);
+  let player;
+  if (create) {
+   if (existing) throw new Error('Já existe uma conta neste aparelho com esse WhatsApp. Use a aba JÁ TENHO CONTA.');
+   const salt = window.crypto.getRandomValues(new Uint8Array(16));
+   const hash = await passwordHash(password, salt);
+   const latest = registeredUsers();
+   if (latest.some(user => user.whatsapp === phone)) throw new Error('Esse WhatsApp acabou de ser cadastrado. Entre pela aba JÁ TENHO CONTA.');
+   player = { id: playerId(), nome: name, whatsapp: phone, salt: toBase64(salt), hash, iterations: 600000, acceptedAt: new Date().toISOString() };
+   latest.push(player);
+   deviceStore.setItem(AUTH_USERS_KEY, JSON.stringify(latest));
+   queueLead(player);
+  } else {
+   if (!existing) throw new Error('Conta não encontrada neste aparelho. Crie sua conta neste navegador para começar.');
+   if (!Number.isInteger(existing.iterations) || existing.iterations < 100000 || existing.iterations > 2000000) throw new Error('Os dados desta conta precisam ser revisados neste aparelho.');
+   const hash = await passwordHash(password, fromBase64(existing.salt), existing.iterations);
+   if (hash !== existing.hash) throw new Error('WhatsApp ou senha incorretos. Confira e tente novamente.');
+   player = existing;
+  }
+  input.value = '';
+  activatePlayer(player);
+  void syncLeadQueue();
+ } catch (error) { feedback.textContent = error.message || 'Não foi possível entrar. Tente novamente.'; }
+ finally { accessBusy = false; button.disabled = false; button.textContent = originalText; updateAccountView(); }
+}
+$('#tabCreate').addEventListener('click', () => authTab('create'));
+$('#tabLogin').addEventListener('click', () => authTab('login'));
+for (const button of [$('#tabCreate'), $('#tabLogin')]) {
+ button.addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  const next = button.id === 'tabCreate' ? 'login' : 'create';
+  authTab(next); $(next === 'create' ? '#tabCreate' : '#tabLogin').focus();
+ });
+}
+for (const input of [$('#registerPhone'), $('#loginPhone')]) {
+ input.addEventListener('input', () => { input.value = phoneMask(input.value); });
+}
+$('#registerForm').addEventListener('submit', event => { void accessSubmit(event, true); });
+$('#loginForm').addEventListener('submit', event => { void accessSubmit(event, false); });
+$('#logoutButton').addEventListener('click', logoutPlayer);
+window.addEventListener('online', () => { void syncLeadQueue(); });
+window.addEventListener('storage', event => {
+ if (![AUTH_SESSION_KEY, AUTH_USERS_KEY, null].includes(event.key)) return;
+ const player = restoredPlayer();
+ if (player?.id === currentPlayer?.id) return;
+ if (player) activatePlayer(player);
+ else logoutPlayer();
+});
+updateAccountView();
+if (currentPlayer) {
+ importPreviousProgress(currentPlayer);
+ gradeMemory.clear();
+ legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
+ activeGrade = readGradeSetting(SERIE_KEY);
+ if (activeGrade) migrateLegacy(activeGrade);
+ unlocked = readProgress(); render();
+ void syncLeadQueue();
+}
 
 </script>
 </body>
