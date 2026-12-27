@@ -114,6 +114,26 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 @media(max-width:700px){#gameViewport>.modal-header{gap:4px;padding-left:5px;padding-right:39px}#gameViewport .modal-header h2{font-size:13px}#gameViewport .play-toolbar>div{gap:4px}#gameViewport #fullscreenButton,#gameViewport #soundToggle{width:30px;padding:0;font-size:0}#gameViewport #fullscreenButton:before{content:'⛶';font-size:19px}#gameViewport #soundToggle:before{content:'🔊';font-size:15px}#gameViewport #soundToggle[aria-pressed="true"]:before{content:'🔇'}#gameViewport #pause{font-size:10px;width:53px;padding:2px}#gameViewport .modal-header .session-money{padding:3px 4px}#gameViewport .modal-header .session-money>span{font-size:13px}#gameViewport .modal-header .session-money strong{font-size:13px}#gameDialog #gameHelp{font-size:9px}}
 
+/* Avisos próprios do aplicativo nunca interceptam os comandos do Canvas. */
+#gameViewport .fullscreen-toast{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:50;pointer-events:none;max-width:calc(100% - 28px);width:max-content;padding:8px 13px;border-radius:12px;border:2px solid #181824;background:#181824e8;color:#fff;font:500 12px 'Fredoka',Arial,sans-serif;text-align:center;box-shadow:0 3px 0 #18182450}
+#gameViewport .fullscreen-toast[hidden]{display:none}
+#gameViewport>.modal-header .play-toolbar,#gameViewport>.modal-header #fullscreenButton{position:static;inset:auto;transform:none}
+/* Estilos exclusivos do quinto card e dos seus controles. */
+.game-cover.drift{background:linear-gradient(135deg,#07b8cf,#5f4bd4 55%,#ff54b0)}
+#gameDialog[data-game="drift-tag"] #gameControls{justify-content:space-between;align-items:flex-end}
+.drift-steering{display:flex;gap:8px;pointer-events:auto}
+#gameDialog .drift-steering .direction{width:58px;min-width:58px;height:54px;font-size:23px;margin:0}
+#gameDialog #gameControls #driftNitro{width:clamp(142px,34vw,212px);min-height:58px;margin:0;background:linear-gradient(#ffc251,#fd618b);color:white;font-size:clamp(12px,2vw,18px);padding:7px;touch-action:none;user-select:none;-webkit-user-select:none}
+#driftNitro small{display:block;font:500 8px 'Poppins',Arial,sans-serif;margin-top:3px}
+#gameDialog #driftNitro[aria-pressed="true"]{background:linear-gradient(#6ae8ef,#9b6af4);box-shadow:0 2px 0 #181824,0 0 18px #59f5ff}
+.drift-race-hud{position:absolute;top:48px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;min-width:136px;padding:6px 10px;border:2px solid #181824;border-radius:14px;background:#181824e8;color:white;text-align:center;box-shadow:0 3px 0 #18182460}
+.drift-race-hud>span{display:block;color:#ffe878;font:600 11px 'Fredoka',Arial,sans-serif}
+.drift-race-hud>strong{display:block;font:600 27px/1.1 'Fredoka',Arial,sans-serif}
+.drift-race-hud>small{font:500 8px 'Poppins',Arial,sans-serif;color:#b5c9f6}
+.drift-race-hud.danger{background:#a82550ef;border-color:#ffdf62}
+#gameDialog[data-game="drift-tag"] #gameHelp{bottom:77px;left:8px;right:8px;max-width:440px}
+#gameDialog[data-game="drift-tag"] #gameAnnouncement{bottom:112px;left:8px;right:8px;max-width:440px}
+
 </style>
 </head>
 <body>
@@ -124,7 +144,7 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
    <div class="access-art" aria-hidden="true">🕹️ <span>⚡</span></div>
    <h1 id="accessTitle">Seu próximo<br><em>nível começa aqui.</em></h1>
    <p>Entre no seu perfil, escolha sua série e transforme cada descoberta em um novo play.</p>
-   <div class="access-perks"><span>🪙 Suas conquistas</span><span>🔑 Suas chaves</span><span>🎮 Quatro jogos</span></div>
+   <div class="access-perks"><span>🪙 Suas conquistas</span><span>🔑 Suas chaves</span><span>🎮 Cinco jogos</span></div>
   </div>
   <div class="access-card">
    <h2>Bora entrar no jogo?</h2>
@@ -163,7 +183,7 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 <header class="topbar"><div class="wrap top-inner">
 <div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
 <div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><button class="logout-button" id="logoutButton" type="button">Sair</button><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
-<div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 4 Jogos Desbloqueados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
+<div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 5 Jogos Desbloqueados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
 <div class="coins" aria-label="Suas moedas"><span class="coin-icon" aria-hidden="true">★</span><div><strong id="coins" aria-live="polite">0</strong><small>MOEDAS</small></div></div>
 </div></header>
 <main class="wrap">
@@ -179,7 +199,7 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 <p class="notice" id="storageNotice" role="status" hidden>O navegador bloqueou o salvamento. Você pode jogar nesta sessão, mas o progresso pode ser perdido ao fechar a página.</p>
 <div id="learningArea" hidden>
 <section class="hero"><div class="hero-copy"><h1>Uma chave.<br>Um desafio. <span>Partiu jogar!</span></h1><p>Encontre a dica na aula, encare o desafio relâmpago e libere a diversão. Seu próximo jogo está logo ali!</p><a class="hero-link" href="#vitrine"><span aria-hidden="true">🎮</span> Escolher meu jogo</a></div><div class="hero-art" aria-hidden="true"><span class="hero-controller">🎮</span><span class="hero-key">🔑</span><span class="spark one">✦</span><span class="spark two">✦</span></div></section>
-<section aria-labelledby="showcaseTitle"><div class="section-head" id="vitrine"><div><h2 id="showcaseTitle">Bora dar o play? 🔥</h2><p>Escolha um jogo e conquiste a chave para entrar.</p></div><span class="key-count" id="keyCount">🔑 0 / 4 chaves</span></div><div class="games" id="games"></div></section>
+<section aria-labelledby="showcaseTitle"><div class="section-head" id="vitrine"><div><h2 id="showcaseTitle">Bora dar o play? 🔥</h2><p>Escolha um jogo e conquiste a chave para entrar.</p></div><span class="key-count" id="keyCount">🔑 0 / 5 chaves</span></div><div class="games" id="games"></div></section>
 <div class="bottom-message"><span aria-hidden="true">💡</span><div><strong>Seu cérebro também sobe de nível.</strong><p>Uma descoberta de cada vez. Aprenda uma coisa nova e desbloqueie seu próximo play.</p></div></div>
 </div>
 </main>
@@ -194,7 +214,7 @@ const URL_PLANILHA_GOOGLE = "https://script.google.com/macros/s/AKfycbyTWDcFWzaK
 /* ======================================================================
    ÁREA DO PROFESSOR — CONTEÚDO POR SÉRIE
    1. Encontre a série: '6ano', '7ano', '8ano' ou '9ano'.
-   2. Cada posição de `aulas` corresponde à Chave 1, 2, 3 ou 4, nessa ordem.
+   2. Cada posição de `aulas` corresponde à Chave 1, 2, 3, 4 ou 5, nessa ordem.
    3. Substitua somente a propriedade `link` pelo endereço exato da aula.
    4. Edite `titulo`, `texto` e `alternativas` para adaptar os desafios.
    5. `correta` é o índice da alternativa: 0 = primeira, 1 = segunda,
@@ -237,6 +257,14 @@ const CONTEUDO_POR_SERIE = {
      { texto: 'Para controlar o personagem com uma tecla, podemos usar…', alternativas: ['Um evento de tecla pressionada.', 'Somente uma imagem de fundo.', 'O nome do arquivo.'], correta: 0 },
      { texto: 'Depois de montar os blocos de um jogo, o próximo passo é…', alternativas: ['Apagar todos os blocos.', 'Testar e ajustar o que precisar.', 'Nunca mais abrir o projeto.'], correta: 1 }
     ]
+   },
+   {
+    titulo: 'Velocidade e Direção em Blocos',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Qual bloco muda a direção de um carro?', alternativas: ['Mudar a cor.', 'Virar 15 graus para a direita.', 'Mudar o placar.'], correta: 1 },
+     { texto: 'No mesmo intervalo de tempo, mover 10 passos em vez de 5 faz o carro…', alternativas: ['Andar mais devagar.', 'Parar.', 'Andar mais rápido.'], correta: 2 }
+    ]
    }
   ]
  },
@@ -274,6 +302,14 @@ const CONTEUDO_POR_SERIE = {
     perguntas: [
      { texto: 'Um sensor “tocando no obstáculo?” serve para…', alternativas: ['Trocar o título do jogo.', 'Detectar contato com o obstáculo.', 'Aumentar o brilho da tela.'], correta: 1 },
      { texto: 'Ao tocar numa moeda, qual regra combina com um jogo de coleta?', alternativas: ['Somar pontos e retirar a moeda coletada.', 'Apagar todo o jogo.', 'Desligar as teclas para sempre.'], correta: 0 }
+    ]
+   },
+   {
+    titulo: 'Cronômetros e Temporizadores',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'A bomba começa com 15 segundos. Depois de 1 segundo, quanto falta?', alternativas: ['14 segundos.', '16 segundos.', '1 segundo.'], correta: 0 },
+     { texto: 'Qual regra combina com o cronômetro de uma bomba no jogo?', alternativas: ['Aumentar o tempo para sempre.', 'Trocar a cor da pista a cada clique.', 'Eliminar o carro com a bomba quando o tempo chega a zero.'], correta: 2 }
     ]
    }
   ]
@@ -313,6 +349,14 @@ const CONTEUDO_POR_SERIE = {
      { texto: 'Qual propriedade CSS muda a cor do texto?', alternativas: ['margin', 'width', 'color'], correta: 2 },
      { texto: 'Para definir a cor de fundo de um botão, usamos…', alternativas: ['font-size', 'background-color', 'text-align'], correta: 1 }
     ]
+   },
+   {
+    titulo: 'Física e Atrito nos Jogos',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Reduzir o atrito entre o pneu e a pista faz o carro…', alternativas: ['Parar imediatamente.', 'Deslizar mais.', 'Atravessar todas as barreiras.'], correta: 1 },
+     { texto: 'Aplicar um impulso na direção em que o carro anda tende a…', alternativas: ['Aumentar sua velocidade.', 'Apagar o carro.', 'Manter o carro sempre parado.'], correta: 0 }
+    ]
    }
   ]
  },
@@ -351,6 +395,14 @@ const CONTEUDO_POR_SERIE = {
      { texto: 'botao.addEventListener("click", jogar) faz o quê?', alternativas: ['Chama jogar quando o botão recebe um clique.', 'Apaga o botão.', 'Executa jogar somente ao fechar a página.'], correta: 0 },
      { texto: 'Para encerrar a partida quando as vidas chegam a zero, usamos…', alternativas: ['Somente um comentário.', 'Uma condição como if (vidas <= 0).', 'A cor do personagem.'], correta: 1 }
     ]
+   },
+   {
+    titulo: 'Colisões e Vetores em JavaScript',
+    link: 'https://cursos.alura.com.br/start/login',
+    perguntas: [
+     { texto: 'Uma velocidade com vx = 3 e vy = 0 move o carro em qual direção?', alternativas: ['Somente na horizontal.', 'Somente na vertical.', 'O carro fica parado.'], correta: 0 },
+     { texto: 'Qual expressão testa se a distância d é menor que a soma dos raios r1 e r2?', alternativas: ['d > r1 + r2', 'd < r1 + r2', 'd === 0 sempre'], correta: 1 }
+    ]
    }
   ]
  }
@@ -361,7 +413,8 @@ const games = [
  { id: 'logica', name: 'Mega Obby Neon', tag: 'PARKOUR', cover: 'space', emoji: '🏃', secondary: '🟪', small: '🪙', description: 'Salte duas vezes, vença a lava neon e alcance a bandeira do parkour!' },
  { id: 'html-css', name: 'Tech Tycoon', tag: 'CONSTRUÇÃO', cover: 'balloons', emoji: '🤖', secondary: '⚡', small: '📦', description: 'Construa sua fábrica de energia, compre melhorias e multiplique seus ganhos!' },
  { id: 'javascript', name: 'Arena Blox', tag: 'SOBREVIVÊNCIA', cover: 'numbers', emoji: '🛡️', secondary: '🧊', small: '💎', description: 'Desvie dos cubos, colete cristais e evolua seu autoataque para dominar a arena!' },
- { id: 'eventos', name: 'REI DA RAPA', tag: 'DUELO', cover: 'kites', emoji: '🪁', secondary: '☀️', small: '💨', description: 'Puxe no relo, corte as linhas rivais e apare pipas voadas para ganhar moedas!' }
+ { id: 'eventos', name: 'REI DA RAPA', tag: 'DUELO', cover: 'kites', emoji: '🪁', secondary: '☀️', small: '💨', description: 'Puxe no relo, corte as linhas rivais e apare pipas voadas para ganhar moedas!' },
+ { id: 'drift-tag', name: 'DRIFT TAG BLOX', tag: 'CORRIDA / BOMBA', cover: 'drift', emoji: '🏎️', secondary: '💣', small: '⚡', description: 'Derrape, passe a bomba e seja o último carro da arena! Sobreviva às rodadas e ganhe moedas.' }
 ];
 
 /* Acesso local de demonstração. A verificação acontece neste navegador.
@@ -924,7 +977,7 @@ function mountGame(id) {
  listen(window, 'blur', pause);
  listen(document, 'visibilitychange', () => { if (document.hidden) pause(); });
  listen(window, 'pagehide', () => mechanics.save?.());
- const factories = { logica: createObby, 'html-css': createTycoon, javascript: createArena, eventos: createKiteDuel };
+ const factories = { logica: createObby, 'html-css': createTycoon, javascript: createArena, eventos: createKiteDuel, 'drift-tag': createDriftTag };
  mechanics = factories[id](engine);
  $('#overlayText').textContent = mechanics.instructions;
  $('#gameHelp').textContent = mechanics.help;
@@ -948,7 +1001,15 @@ function setupResponsiveGame(redraw) {
  header.insertBefore(toolbar, header.querySelector('.close'));
  const controller = new AbortController();
  const { signal } = controller;
- let disposed = false, frame = 0;
+ let disposed = false, frame = 0, toastTimer;
+ const toast = document.createElement('div');
+ toast.className = 'fullscreen-toast'; toast.id = 'fullscreenToast';
+ toast.setAttribute('role', 'status'); toast.hidden = true; viewport.append(toast);
+ function showFullscreenToast(text) {
+  if (disposed) return;
+  clearTimeout(toastTimer); toast.textContent = text; toast.hidden = false;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
+ }
  const listen = (target, name, action) => target.addEventListener(name, action, { signal });
  function nativeActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
  function syncButton() {
@@ -984,7 +1045,7 @@ function setupResponsiveGame(redraw) {
    if (document.fullscreenElement) await document.exitFullscreen();
    else if (document.webkitFullscreenElement) await document.webkitExitFullscreen?.();
   } catch (error) { /* O modal continua no fallback CSS de 100vw × 100dvh. */ }
-  if (!disposed) syncButton();
+  if (!disposed) { syncButton(); showFullscreenToast('Tela cheia do navegador encerrada.'); }
  }
  async function enterFullscreen() {
   try {
@@ -993,6 +1054,7 @@ function setupResponsiveGame(redraw) {
   } catch (error) { /* iOS/Safari: o fallback CSS já está ativo. */ }
   if (disposed) { if (nativeActive()) await leaveFullscreen(); return; }
   syncButton();
+  showFullscreenToast(nativeActive() ? 'Tela cheia ativada.' : 'Tela inteira ativa. Controles livres para jogar!');
  }
  listen(button, 'click', () => { void (nativeActive() ? leaveFullscreen() : enterFullscreen()); });
  listen(window, 'resize', schedule);
@@ -1008,7 +1070,7 @@ function setupResponsiveGame(redraw) {
  void enterFullscreen();
  return () => {
   disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); controller.abort();
-  toolbar.remove(); money.remove();
+  clearTimeout(toastTimer); toast.remove(); toolbar.remove(); money.remove();
   dialog.classList.remove('css-fullscreen'); document.body.classList.remove('game-fullscreen-open');
   void leaveFullscreen();
  };
@@ -1883,6 +1945,273 @@ function createKiteDuel(e) {
   help: 'Arraste ou use WASD/setas. Espaço: Puxar; Q: Soltar (subir com linha frouxa); E: Tentear (controle fino). Os quatro comandos ficam à direita. Pipa rival com linha rosa brilhante está tensionando.'
  };
 }
+
+// 5. DRIFT TAG BLOX — arena original, drift com inércia e bomba por contato.
+function createDriftTag(e) {
+ const { ctx, W, H, canvas, listen, keys } = e;
+ const RADIUS = 14, ROUND_SECONDS = 15;
+ const barriers = [
+  { x:111,y:119,w:76,h:27,color:'#a26ef3' },
+  { x:293,y:334,w:76,h:27,color:'#fd65ab' },
+  { x:223,y:205,w:34,h:70,color:'#44c3f1' }
+ ];
+ const ramps = [{x:292,y:84,w:70,h:29},{x:118,y:380,w:70,h:29}];
+ let cars = [], holder = 0, clock = ROUND_SECONDS, round = 1, elapsed = 0;
+ let passLock = 0, transition = 0, survived = 0, passes = 0, finished = false;
+ let particles = [], tracks = [], bursts = [], message = '', messageTime = 0;
+ let leftHeld = false, rightHeld = false, driftHeld = false, hudTick = 0;
+ const pointerSets = [];
+ const controls = $('#gameControls');
+ controls.innerHTML = `<div class="drift-steering" role="group" aria-label="Direção do carro">
+  <button id="driftLeft" class="direction" type="button" aria-label="Virar à esquerda. A ou seta esquerda.">◀</button>
+  <button id="driftRight" class="direction" type="button" aria-label="Virar à direita. D ou seta direita.">▶</button>
+ </div><button id="driftNitro" class="drift-nitro" type="button" aria-label="Segure para derrapar. Solte para usar o nitro. Espaço no teclado." aria-pressed="false">⚡ DRIFT / NITRO<small>SEGURE · SOLTE PARA ACELERAR</small></button>`;
+ const raceHUD = document.createElement('div');
+ raceHUD.className = 'drift-race-hud';
+ raceHUD.innerHTML = '<span id="driftBombOwner">BOMBA: VOCÊ</span><strong id="driftTimer">15.0 s</strong><small id="driftRound">RODADA 1 · 4 CARROS</small>';
+ canvas.parentElement.append(raceHUD);
+ function bindHeld(id, set) {
+  const button = $(id), pointers = new Set(); pointerSets.push(pointers);
+  listen(button, 'pointerdown', event => {
+   event.preventDefault();
+   if (!e.running() || !cars[0]?.alive) return;
+   pointers.add(event.pointerId); set(true);
+   try { button.setPointerCapture(event.pointerId); } catch (error) {}
+  });
+  const release = event => { pointers.delete(event.pointerId); set(pointers.size > 0); };
+  listen(button, 'pointerup', release); listen(button, 'pointercancel', release);
+  listen(button, 'lostpointercapture', release);
+  listen(button, 'contextmenu', event => event.preventDefault());
+ }
+ bindHeld('#driftLeft', value => { leftHeld = value; });
+ bindHeld('#driftRight', value => { rightHeld = value; });
+ bindHeld('#driftNitro', value => { driftHeld = value; });
+ const survivors = () => cars.filter(car => car.alive);
+ const angleDelta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
+ function announce(text) { message = text; messageTime = 2; e.announce(text); }
+ function reset() {
+  const starts = [[76,76,0],[404,76,Math.PI/2],[404,404,Math.PI],[76,404,-Math.PI/2]];
+  const colors = ['#26d2df','#fc62b5','#a277f8','#ffcb48'];
+  cars = starts.map((start, id) => ({ id, name:id ? ['','Rosa','Roxo','Dourado'][id] : 'VOCÊ',
+   x:start[0],y:start[1],angle:start[2],vx:0,vy:0,color:colors[id],alive:true,
+   boost:0,charge:0,wasDrifting:false,rampCooldown:0,trailClock:0 }));
+  holder = 0; clock = ROUND_SECONDS; round = 1; elapsed = 0;
+  passLock = 1; transition = 0; survived = 0; passes = 0; finished = false;
+  particles = []; tracks = []; bursts = []; message = ''; messageTime = 0; hudTick = 0;
+  clearInput(); announce('Você começa com a bomba! Encoste em outro carro para passar.'); refresh();
+ }
+ function refresh() {
+  const player = cars[0], live = survivors();
+  const active = e.running() && player?.alive && !finished;
+  for (const id of ['#driftLeft','#driftRight','#driftNitro']) $(id).disabled = !active;
+  $('#driftNitro').setAttribute('aria-pressed', String(!!(active && player.wasDrifting)));
+  $('#driftBombOwner').textContent = transition > 0 ? 'NOVA BOMBA…' : holder === 0 ? '💣 BOMBA: VOCÊ!' : '💣 BOMBA: ' + (cars[holder]?.name || '—');
+  $('#driftTimer').textContent = transition > 0 ? 'PREPARE-SE' : Math.max(0,clock).toFixed(1) + ' s';
+  raceHUD.classList.toggle('danger', holder === 0 && clock <= 5 && transition <= 0);
+  $('#driftRound').textContent = `RODADA ${round} · ${live.length} CARROS`;
+  e.stats(`${live.length} carros · ${survived} rodadas · ${player?.alive ? (holder === 0 ? 'Passe a bomba!' : 'Desvie dos rivais!') : 'Assistindo à final'}`);
+ }
+ function clearInput() {
+  leftHeld = false; rightHeld = false; driftHeld = false;
+  for (const pointers of pointerSets) pointers.clear();
+  for (const car of cars) { car.wasDrifting = false; car.charge = 0; }
+  $('#driftNitro').setAttribute('aria-pressed', 'false');
+ }
+ function burst(x, y, color, amount = 24) {
+  for (let i = 0; i < amount; i++) {
+   const angle = Math.random() * Math.PI * 2, speed = 30 + Math.random() * 95;
+   particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:.5+Math.random()*.6,max:1.1,size:3+Math.random()*5,color});
+  }
+  if (particles.length > 210) particles.splice(0, particles.length - 210);
+ }
+ function resolveBarrier(car, wall) {
+  const nx = clamp(car.x,wall.x,wall.x+wall.w), ny = clamp(car.y,wall.y,wall.y+wall.h);
+  let dx = car.x-nx, dy = car.y-ny, distance = Math.hypot(dx,dy);
+  if (distance >= RADIUS) return;
+  if (distance < .001) {
+   const sides = [car.x-wall.x,wall.x+wall.w-car.x,car.y-wall.y,wall.y+wall.h-car.y];
+   const side = sides.indexOf(Math.min(...sides));
+   if (side < 2) { dx = side === 0 ? -1 : 1; dy = 0; car.x = side === 0 ? wall.x-RADIUS : wall.x+wall.w+RADIUS; }
+   else { dx = 0; dy = side === 2 ? -1 : 1; car.y = side === 2 ? wall.y-RADIUS : wall.y+wall.h+RADIUS; }
+  } else { dx /= distance; dy /= distance; car.x += dx*(RADIUS-distance); car.y += dy*(RADIUS-distance); }
+  const impact = car.vx*dx + car.vy*dy;
+  if (impact < 0) { car.vx -= 1.35*impact*dx; car.vy -= 1.35*impact*dy; }
+ }
+ function botInput(car) {
+  let tx, ty;
+  if (holder === car.id) {
+   const targets = survivors().filter(other => other !== car);
+   const target = targets.sort((a,b) => Math.hypot(a.x-car.x,a.y-car.y)-Math.hypot(b.x-car.x,b.y-car.y))[0];
+   tx = (target?.x ?? 240)-car.x; ty = (target?.y ?? 240)-car.y;
+  } else if (holder >= 0 && cars[holder]?.alive) {
+   const threat = cars[holder], distance = Math.hypot(car.x-threat.x,car.y-threat.y);
+   if (distance < 220) { tx = car.x-threat.x; ty = car.y-threat.y; }
+  }
+  if (tx === undefined) { const angle = elapsed*.35 + car.id*1.8; tx = 240+Math.cos(angle)*140-car.x; ty = 240+Math.sin(angle)*140-car.y; }
+  const magnitude = Math.hypot(tx,ty) || 1;
+  tx /= magnitude; ty /= magnitude;
+  // Sensores adiantados evitam que os bots fiquem presos em paredes e cantos.
+  const aheadX = car.x+Math.cos(car.angle)*46, aheadY = car.y+Math.sin(car.angle)*46;
+  for (const wall of barriers) {
+   const cx = wall.x+wall.w/2, cy = wall.y+wall.h/2;
+   if (aheadX > wall.x-23 && aheadX < wall.x+wall.w+23 && aheadY > wall.y-23 && aheadY < wall.y+wall.h+23) {
+    const norm = Math.hypot(car.x-cx,car.y-cy) || 1;
+    tx += (car.x-cx)/norm*2.7; ty += (car.y-cy)/norm*2.7;
+   }
+  }
+  if (car.x < 72) tx += (72-car.x)/20;
+  if (car.x > W-72) tx -= (car.x-(W-72))/20;
+  if (car.y < 72) ty += (72-car.y)/20;
+  if (car.y > H-72) ty -= (car.y-(H-72))/20;
+  const difference = angleDelta(Math.atan2(ty,tx),car.angle);
+  return {steer:clamp(difference*1.8,-1,1),drift:Math.abs(difference)>.65 && Math.sin(elapsed*2+car.id)>-.2,speed:holder===car.id?112:101};
+ }
+ function moveCar(car, input, dt) {
+  car.boost = Math.max(0,car.boost-dt); car.rampCooldown = Math.max(0,car.rampCooldown-dt);
+  car.angle += input.steer*(input.drift?3.4:2.65)*dt;
+  if (input.drift) car.charge = Math.min(1.8,car.charge+dt);
+  if (car.wasDrifting && !input.drift && car.charge > .12) {
+   car.boost = .45+car.charge*.3; car.charge = 0;
+   if (!car.id) sound.play('jump');
+   burst(car.x-Math.cos(car.angle)*15,car.y-Math.sin(car.angle)*15,'#67faff',5);
+  }
+  car.wasDrifting = input.drift;
+  const speed = input.speed + (car.boost > 0 ? 69 : 0);
+  const grip = input.drift ? 1.65 : 6.8;
+  const blend = 1-Math.exp(-grip*dt);
+  car.vx += (Math.cos(car.angle)*speed-car.vx)*blend;
+  car.vy += (Math.sin(car.angle)*speed-car.vy)*blend;
+  car.x += car.vx*dt; car.y += car.vy*dt;
+  const min = 22+RADIUS, maxX = W-min, maxY = H-min;
+  if (car.x < min || car.x > maxX) { car.x = clamp(car.x,min,maxX); car.vx *= -.5; }
+  if (car.y < min || car.y > maxY) { car.y = clamp(car.y,min,maxY); car.vy *= -.5; }
+  for (const wall of barriers) resolveBarrier(car,wall);
+  if (car.rampCooldown <= 0 && ramps.some(ramp => car.x>ramp.x && car.x<ramp.x+ramp.w && car.y>ramp.y && car.y<ramp.y+ramp.h)) {
+   car.boost = 1.2; car.rampCooldown = 2; burst(car.x,car.y,'#e7ff65',8);
+   if (!car.id) { sound.play('jump'); announce('Rampa de impulso! ⚡'); }
+  }
+  car.trailClock += dt;
+  if ((input.drift || car.boost > 0) && car.trailClock > .045) {
+   car.trailClock = 0;
+   const px = car.x-Math.cos(car.angle)*12, py = car.y-Math.sin(car.angle)*12;
+   if (input.drift) tracks.push({x:px,y:py,angle:car.angle,life:3.3});
+   if (!e.reducedMotion || car.id === 0) particles.push({x:px,y:py,vx:-car.vx*.12,vy:-car.vy*.12,life:.45,max:.45,size:4,color:car.boost>0?'#68faff':car.color});
+  }
+ }
+ function carCollisions() {
+  for (let i=0;i<cars.length;i++) for (let j=i+1;j<cars.length;j++) {
+   const a=cars[i], b=cars[j]; if (!a.alive || !b.alive) continue;
+   let dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+   if (distance >= RADIUS*2) continue;
+   if (distance < .001) {dx=1;dy=0;distance=1;}
+   const nx=dx/distance,ny=dy/distance,push=(RADIUS*2-distance)/2+.15;
+   a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+   const impact=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+   if (impact<0) {a.vx+=impact*nx*.7;a.vy+=impact*ny*.7;b.vx-=impact*nx*.7;b.vy-=impact*ny*.7;}
+   if (passLock<=0 && transition<=0 && (holder===a.id || holder===b.id)) {
+    const previous=holder;holder=holder===a.id?b.id:a.id;passLock=.9;
+    if (previous===0) passes++;
+    burst((a.x+b.x)/2,(a.y+b.y)/2,'#fff16a',12);
+    if (holder===0 || previous===0) {sound.play('jump');announce(holder===0?'A bomba está com você! Passe para outro carro!':'Boa! Você passou a bomba!');}
+   }
+  }
+  // A separação entre carros não pode empurrá-los para fora da arena.
+  for (const car of survivors()) {
+   car.x=clamp(car.x,22+RADIUS,W-22-RADIUS);car.y=clamp(car.y,22+RADIUS,H-22-RADIUS);
+   for (const wall of barriers) resolveBarrier(car,wall);
+  }
+ }
+ function eliminateHolder() {
+  const loser=cars[holder];if (!loser?.alive) return;
+  loser.alive=false;loser.vx=0;loser.vy=0;loser.boost=0;
+  burst(loser.x,loser.y,'#ffb643',32);bursts.push({x:loser.x,y:loser.y,life:.65});sound.play('hit');
+  if (cars[0].alive) {survived++;e.reward(25);announce('RODADA SOBREVIVIDA! +25 moedas 🪙');}
+  else if (loser.id===0) {clearInput();announce('Seu carro foi eliminado. Assista à final!');}
+  const live=survivors();holder=-1;
+  if (live.length===1) {
+   finished=true;const won=live[0].id===0;
+   if (won) e.reward(100);
+   e.finish(won,won?'ÚLTIMO CARRO! 🏆':'Vitória de '+live[0].name,
+    won?`Você venceu o Drift Tag Blox! ${survived} rodadas sobrevividas e +100 moedas pela vitória.`:`Você sobreviveu a ${survived} rodada(s). Tente outra estratégia de drift na próxima!`);
+  } else {round++;transition=1.25;}
+  refresh();
+ }
+ function update(dt) {
+  if (finished) return;
+  elapsed+=dt;passLock=Math.max(0,passLock-dt);messageTime=Math.max(0,messageTime-dt);
+  particles=particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.life>0;});
+  tracks=tracks.filter(mark=>{mark.life-=dt;return mark.life>0;});
+  bursts=bursts.filter(blast=>{blast.life-=dt;return blast.life>0;});
+  if (tracks.length>240) tracks.splice(0,tracks.length-240);
+  if (particles.length>210) particles.splice(0,particles.length-210);
+  for (const car of survivors()) {
+   const input=car.id?botInput(car):{
+    steer:Number(rightHeld||keys.has('ArrowRight')||keys.has('KeyD'))-Number(leftHeld||keys.has('ArrowLeft')||keys.has('KeyA')),
+    drift:driftHeld||keys.has('Space'),
+    speed:keys.has('ArrowDown')||keys.has('KeyS')?52:keys.has('ArrowUp')||keys.has('KeyW')?125:106
+   };
+   moveCar(car,input,dt);
+  }
+  carCollisions();
+  if (transition>0) {
+   transition=Math.max(0,transition-dt);
+   if (transition===0) {const live=survivors();holder=live[Math.floor(Math.random()*live.length)].id;clock=ROUND_SECONDS;passLock=.8;if(cars[0].alive)announce(holder===0?'Nova bomba: passe para um rival!':'Nova rodada! Fique longe da bomba.');}
+  } else {clock=Math.max(0,clock-dt);if(clock===0)eliminateHolder();}
+  hudTick+=dt;if(hudTick>.09){hudTick=0;refresh();}
+ }
+ function label(text,x,y,color='#ffffff',size=11) {
+  ctx.fillStyle=color;ctx.font=`600 ${size}px Fredoka, Arial, sans-serif`;ctx.textAlign='center';ctx.fillText(text,x,y);
+ }
+ function drawCar(car) {
+  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.angle+Math.PI/2);
+  if(!car.alive){ctx.globalAlpha=.25;ctx.fillStyle='#181824';ctx.fillRect(-14,-18,28,36);ctx.restore();return;}
+  if(car.id===0){ctx.strokeStyle='#82f7ff';ctx.lineWidth=2;ctx.shadowColor='#29e9ff';ctx.shadowBlur=9;ctx.strokeRect(-16,-22,32,44);ctx.shadowBlur=0;}
+  if(car.boost>0){ctx.fillStyle='#5ff9ffa0';ctx.beginPath();ctx.moveTo(-8,16);ctx.lineTo(0,30+Math.sin(elapsed*34)*7);ctx.lineTo(8,16);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#181824';ctx.fillRect(-14,-12,6,10);ctx.fillRect(8,-12,6,10);ctx.fillRect(-14,7,6,10);ctx.fillRect(8,7,6,10);
+  drawStudBlock(ctx,-10,-18,20,36,car.color,{depth:3,spacing:12});
+  ctx.fillStyle='#183752';ctx.fillRect(-7,-8,14,15);ctx.fillStyle='#b5edff';ctx.fillRect(-6,-7,12,6);
+  ctx.fillStyle='#fff4a0';ctx.fillRect(-8,-17,5,3);ctx.fillRect(3,-17,5,3);ctx.fillStyle='#fc477c';ctx.fillRect(-8,14,5,3);ctx.fillRect(3,14,5,3);
+  ctx.restore();
+  if(holder===car.id){
+   ctx.save();ctx.translate(car.x,car.y-2);ctx.shadowColor='#ff6452';ctx.shadowBlur=14+Math.sin(elapsed*12)*5;
+   ctx.fillStyle='#211c35';ctx.strokeStyle='#ffe34f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+   ctx.strokeStyle='#ffb745';ctx.beginPath();ctx.moveTo(4,-8);ctx.quadraticCurveTo(10,-19,15,-12);ctx.stroke();ctx.fillStyle='#fff16b';ctx.fillRect(13,-15,5,5);
+   label(String(Math.ceil(clock)),0,4,'#ffffff',11);ctx.restore();
+  }
+  label(car.name,car.x,car.y-27,car.id===0?'#123d59':'#3d3257',10);
+ }
+ function draw() {
+  ctx.fillStyle='#283550';ctx.fillRect(0,0,W,H);
+  drawStudBlock(ctx,18,18,W-36,H-36,'#c7daf2',{depth:6,spacing:24});
+  ctx.strokeStyle='#ffffff90';ctx.lineWidth=3;ctx.setLineDash([12,12]);ctx.strokeRect(61,61,W-122,H-122);ctx.setLineDash([]);
+  for(let i=0;i<12;i++){
+   drawStudBlock(ctx,18+i*37,9,35,13,i%2?'#9d70ef':'#54dcdf',{depth:3,spacing:12});
+   drawStudBlock(ctx,18+i*37,H-24,35,13,i%2?'#fd78b1':'#ffcc4d',{depth:3,spacing:12});
+  }
+  for(const ramp of ramps){
+   drawStudBlock(ctx,ramp.x,ramp.y,ramp.w,ramp.h,'#21c2bb',{depth:5,spacing:16});
+   ctx.strokeStyle='#eeff8a';ctx.lineWidth=4;
+   for(let i=0;i<3;i++){const x=ramp.x+16+i*18;ctx.beginPath();ctx.moveTo(x-5,ramp.y+9);ctx.lineTo(x+3,ramp.y+15);ctx.lineTo(x-5,ramp.y+21);ctx.stroke();}
+  }
+  for(const mark of tracks){
+   ctx.save();ctx.translate(mark.x,mark.y);ctx.rotate(mark.angle);ctx.globalAlpha=Math.min(.45,mark.life/3.3*.45);ctx.strokeStyle='#181824';ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.moveTo(-4,-9);ctx.lineTo(5,-9);ctx.moveTo(-4,9);ctx.lineTo(5,9);ctx.stroke();ctx.restore();
+  }
+  for(const wall of barriers){drawStudBlock(ctx,wall.x,wall.y,wall.w,wall.h,wall.color,{depth:7,spacing:15});}
+  for(const car of cars) drawCar(car);
+  for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);}ctx.globalAlpha=1;
+  for(const blast of bursts){ctx.strokeStyle='#ffba50';ctx.lineWidth=5;ctx.beginPath();ctx.arc(blast.x,blast.y,12+(1-blast.life/.65)*43,0,Math.PI*2);ctx.stroke();}
+  if(messageTime>0 && message){
+   ctx.fillStyle='#181824dc';ctx.fillRect(52,163,376,29);label(message.length>57?message.slice(0,54)+'…':message,240,182,'#ffffff',10);
+  }
+ }
+ return {
+  reset,update,draw,refresh,clearInput,
+  instructions:'A bomba começa com você! Vire e encoste em um rival para passar antes dos 15 segundos. Segure DRIFT e solte para usar o nitro. O último carro vence: +25 moedas por rodada sobrevivida e +100 pela vitória!',
+  help:'Mobile: o carro acelera sozinho. ◀/▶ viram; segure DRIFT e solte para nitro. PC: A/D ou ←/→; W/↑ acelera, S/↓ freia; Espaço derrapa. Se eliminado, você pode assistir à final.'
+ };
+}
+
 
 for (const dialog of [$('#quizDialog'), $('#gameDialog')]) {
  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
