@@ -65,9 +65,9 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 /* Somente apresentação dos jogos: viewport completo e barra compacta. */
 #gameDialog,#gameDialog.css-fullscreen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;z-index:9999;overflow:hidden;box-shadow:none}
 #gameViewport,#gameDialog.css-fullscreen #gameViewport{position:relative;display:flex;flex-direction:column;width:100%;height:var(--game-view-height,100dvh);min-height:0;overflow:hidden;padding:0;background:#15183c;--hud-scale:1}
-#gameViewport>.modal-header{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 44px;height:44px;min-height:0;max-height:44px;padding:4px 45px 4px 8px;overflow:hidden}
+#gameViewport>.modal-header{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 40px;height:40px;min-height:0;max-height:40px;padding:4px 45px 4px 8px;overflow:hidden}
 #gameViewport .modal-header h2{flex:1;min-width:0;margin:0;font-size:clamp(13px,2vw,21px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gameViewport .modal-header .close{top:5px;right:6px;width:30px;height:30px;font-size:21px}
+#gameViewport .modal-header .close{top:3px;right:6px;width:30px;height:30px;font-size:21px}
 #gameViewport .play-toolbar{flex-shrink:0;display:flex;align-items:center;margin:0;min-height:0;gap:0}
 #gameViewport .play-toolbar>div{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
 #gameViewport .pause,#gameViewport #fullscreenButton{min-height:30px;height:30px;padding:2px 7px;font-size:11px;white-space:nowrap}
@@ -76,7 +76,7 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 #gameViewport .modal-header .session-money>span{font-size:17px}
 #gameViewport .modal-header .session-money small{display:none}
 #gameViewport .modal-header .session-money strong{font-size:16px;line-height:1}
-#gameDialog #gameBody,#gameDialog #gameBody.game-wide{position:relative;flex:1;display:block;width:100%;height:calc(100dvh - 44px);min-height:0;min-width:0;margin:0;padding:0;overflow:hidden}
+#gameDialog #gameBody,#gameDialog #gameBody.game-wide{position:relative;flex:1;display:block;width:100%;height:calc(100dvh - 40px);min-height:0;min-width:0;margin:0;padding:0;overflow:hidden}
 #gameDialog .canvas-shell{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;margin:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 #gameDialog .canvas-shell:has(.game-overlay:not([hidden])){z-index:20}
 #gameDialog canvas{display:block;width:100%;height:100%;margin:0;border:0;touch-action:none}
@@ -114,10 +114,6 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 @media(max-width:700px){#gameViewport>.modal-header{gap:4px;padding-left:5px;padding-right:39px}#gameViewport .modal-header h2{font-size:13px}#gameViewport .play-toolbar>div{gap:4px}#gameViewport #fullscreenButton,#gameViewport #soundToggle{width:30px;padding:0;font-size:0}#gameViewport #fullscreenButton:before{content:'⛶';font-size:19px}#gameViewport #soundToggle:before{content:'🔊';font-size:15px}#gameViewport #soundToggle[aria-pressed="true"]:before{content:'🔇'}#gameViewport #pause{font-size:10px;width:53px;padding:2px}#gameViewport .modal-header .session-money{padding:3px 4px}#gameViewport .modal-header .session-money>span{font-size:13px}#gameViewport .modal-header .session-money strong{font-size:13px}#gameDialog #gameHelp{font-size:9px}}
 
-/* Avisos próprios do aplicativo nunca interceptam os comandos do Canvas. */
-#gameViewport .fullscreen-toast{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:50;pointer-events:none;max-width:calc(100% - 28px);width:max-content;padding:8px 13px;border-radius:12px;border:2px solid #181824;background:#181824e8;color:#fff;font:500 12px 'Fredoka',Arial,sans-serif;text-align:center;box-shadow:0 3px 0 #18182450}
-#gameViewport .fullscreen-toast[hidden]{display:none}
-#gameViewport>.modal-header .play-toolbar,#gameViewport>.modal-header #fullscreenButton{position:static;inset:auto;transform:none}
 /* Estilos exclusivos do quinto card e dos seus controles. */
 .game-cover.drift{background:linear-gradient(135deg,#07b8cf,#5f4bd4 55%,#ff54b0)}
 #gameDialog[data-game="drift-tag"] #gameControls{justify-content:space-between;align-items:flex-end}
@@ -133,6 +129,64 @@ body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
 .drift-race-hud.danger{background:#a82550ef;border-color:#ffdf62}
 #gameDialog[data-game="drift-tag"] #gameHelp{bottom:77px;left:8px;right:8px;max-width:440px}
 #gameDialog[data-game="drift-tag"] #gameAnnouncement{bottom:112px;left:8px;right:8px;max-width:440px}
+
+/* Lobby de fases e controles grandes. Estilos restritos ao modal de jogos. */
+#gameViewport #fullscreenButton{width:30px;padding:0;font-size:20px}
+#gameViewport #fullscreenButton:before{content:none}
+#gameViewport #gameLobbyButton{font-size:11px;padding:2px 6px}
+#gameDialog .game-overlay.showing-lobby{justify-content:flex-start;overflow-y:auto;padding:18px 20px;background:linear-gradient(145deg,#282349f5,#3b2859f5);backdrop-filter:blur(5px)}
+#gameDialog .game-overlay.showing-lobby h3{font-size:clamp(22px,3vw,30px);margin:auto 0 12px}
+#gameDialog .game-overlay.showing-lobby #overlayText{display:none}
+#gameDialog #campaignLobby[hidden]{display:none}
+.campaign-lobby{width:min(560px,100%);margin:0}
+.campaign-caption,.phase-caption{font:600 12px 'Fredoka',Arial,sans-serif;color:#d1c8ff;letter-spacing:.7px;margin-bottom:9px}
+.phase-caption{margin:16px 0 9px}
+.difficulty-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#gameDialog .difficulty-choices button{min-height:64px;padding:8px 5px;color:white;background:#3d855f}
+#gameDialog .difficulty-choices button:nth-child(2){background:#bc8a2a}
+#gameDialog .difficulty-choices button:nth-child(3){background:#bf426c}
+.difficulty-choices b{display:block;font-size:15px}
+.difficulty-choices small{display:block;font:600 10px 'Poppins',Arial,sans-serif;margin-top:4px}
+#gameDialog .difficulty-choices button[aria-pressed="true"],#gameDialog .phase-choices button[aria-pressed="true"]{outline:3px solid #fff28f;outline-offset:2px;filter:brightness(1.15)}
+.phase-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#gameDialog .phase-choices button{padding:7px 3px;min-height:66px;background:linear-gradient(#a477ed,#7551c5);color:white}
+#gameDialog .phase-choices button:disabled{opacity:.45}
+.phase-choices b{display:block;font-size:24px;line-height:1.1}
+.phase-choices small{display:block;font:600 10px 'Poppins',Arial,sans-serif;margin-top:4px}
+.campaign-lobby .phase-goal{max-width:none;margin:16px 0 10px;padding:12px;border:1px solid #c6b9fc55;border-radius:13px;background:#ffffff12;font-size:14px;line-height:1.5;color:white}
+.lobby-how{text-align:left;font:500 12px 'Poppins',Arial,sans-serif;color:#dcd3f7;padding:4px 0 10px}
+.lobby-how summary{cursor:pointer;font-weight:600}
+#gameDialog .lobby-how p{max-width:none;font-size:12px;color:#e3dcff}
+#gameDialog .game-overlay.showing-lobby #startGame{width:min(350px,100%);min-height:54px;flex-shrink:0;margin:12px 0 auto;font-size:17px}
+#gameDialog #gameHelp,#gameDialog #gameAnnouncement{position:absolute!important;left:0!important;right:auto!important;bottom:0!important;width:1px!important;height:1px!important;max-height:1px!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+#gameDialog .kite-tip{display:none}
+#gameViewport .mini-leaderboard{width:clamp(130px,28vw,185px);padding:8px 10px}
+#gameViewport .mini-leaderboard>b{font-size:11px}
+#gameViewport .mini-leaderboard>span{font-size:12px;line-height:1.5}
+#gameDialog .jump-button,#gameDialog .generator-button{min-height:62px;font-size:18px}
+#gameViewport .tycoon-shop{top:auto;bottom:88px;left:8px;right:8px;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:7px;row-gap:9px}
+#gameViewport .tycoon-shop .upgrade{min-height:86px;padding:9px 5px}
+#gameViewport .tycoon-shop .upgrade span{font-size:clamp(12px,2vw,17px);line-height:1.2}
+#gameViewport .tycoon-shop .upgrade small{font-size:clamp(10px,1.5vw,12px);line-height:1.35}
+#gameViewport .kite-tactics{width:clamp(145px,28vw,195px);right:12px;bottom:14px;gap:12px}
+#gameViewport .tactic-button{min-height:55px;padding:9px 7px;font-size:15px}
+#gameViewport .tactic-button span{font-size:20px}
+#gameViewport .arena-abilities{top:auto;bottom:14px;right:10px;width:clamp(114px,29vw,150px);gap:12px}
+#gameViewport .ability-button{min-height:74px;padding:6px}
+#gameViewport .ability-button>span{font-size:27px}
+#gameViewport .ability-button>b{font-size:14px}
+#gameViewport .ability-button>small{font-size:12px}
+#gameDialog .arena-pad .direction{width:clamp(48px,12vw,58px);min-width:48px;height:52px;font-size:21px}
+#gameDialog .drift-steering .direction{width:clamp(58px,15vw,76px);min-width:58px;height:64px;font-size:26px}
+#gameDialog #gameControls #driftNitro{width:clamp(146px,40vw,240px);min-height:70px;font-size:clamp(14px,3vw,20px);padding:8px}
+#driftNitro small{font-size:10px;line-height:1.2}
+.drift-race-hud{top:10px;min-width:150px;padding:7px 12px}
+.drift-race-hud>span{font-size:13px}
+.drift-race-hud>strong{font-size:31px}
+.drift-race-hud>small{font-size:10px}
+@media(min-aspect-ratio:4/3){#gameViewport .tycoon-shop{top:25%;bottom:auto;grid-template-columns:repeat(2,minmax(140px,185px));justify-content:space-between;row-gap:15px}}
+@media(max-height:500px){#gameDialog .game-overlay.showing-lobby{padding:10px 18px}#gameDialog .game-overlay.showing-lobby h3{display:none}.campaign-lobby{margin:0;width:min(600px,100%)}.campaign-caption{display:none}.phase-caption{margin:8px 0 6px;font-size:10px}#gameDialog .difficulty-choices button{min-height:43px;padding:5px}.difficulty-choices b{font-size:13px}.difficulty-choices small{font-size:9px;margin-top:1px}#gameDialog .phase-choices button{min-height:47px;padding:4px}.phase-choices b{font-size:20px}.phase-choices small{font-size:8px;margin-top:1px}.campaign-lobby .phase-goal{margin:9px 0 4px;padding:7px;font-size:12px;line-height:1.3}.lobby-how{padding:3px 0;font-size:11px}#gameDialog .game-overlay.showing-lobby #startGame{min-height:43px;margin-top:7px;font-size:15px}#gameViewport .kite-tactics{width:260px;display:grid;grid-template-columns:1fr 1fr;gap:9px}#gameViewport .tactic-button{min-height:48px;font-size:13px}#gameViewport .arena-abilities{display:grid;grid-template-columns:1fr 1fr;width:240px;gap:8px}#gameViewport .ability-button{min-height:66px}#gameViewport .tycoon-shop .upgrade{min-height:73px}#gameDialog .jump-button,#gameDialog .generator-button{min-height:54px}.drift-race-hud{padding:4px 9px;min-width:138px}.drift-race-hud>strong{font-size:24px}.drift-race-hud>span{font-size:11px}.drift-race-hud>small{font-size:9px}}
+@media(max-width:360px){.difficulty-choices,.phase-choices{gap:7px}.difficulty-choices b{font-size:12px}.difficulty-choices small{font-size:9px}#gameDialog .game-overlay.showing-lobby{padding:15px 13px}#gameViewport .tactic-button{font-size:13px}}
 
 </style>
 </head>
@@ -867,26 +921,91 @@ const sound = {
 };
 try { sound.muted = localStorage.getItem('codeplay.muted') === 'true'; } catch (error) {}
 
-function openGame(id) {
+/* Campanhas independentes por conta, série, jogo e dificuldade.
+   As chaves antigas de aulas, fábrica e carteira continuam sendo utilizadas. */
+const DIFICULDADES = {
+ facil: { nome:'FÁCIL', icon:'🟢', moedas:1, ritmo:.78, resistencia:5 },
+ medio: { nome:'MÉDIO', icon:'🟡', moedas:1.5, ritmo:1, resistencia:4 },
+ dificil: { nome:'DIFÍCIL', icon:'🔴', moedas:2, ritmo:1.2, resistencia:3 }
+};
+const METAS_FASES = {
+ logica:[1600,2200,2900,3700,4700],
+ 'html-css':[500,1500,4000,10000,25000],
+ javascript:[30,40,50,60,75],
+ eventos:[2,3,4,6,8],
+ 'drift-tag':[1,1,2,2,3]
+};
+function campaignPrefix(id,difficulty,grade=activeGrade) {
+ return `codeplay.campaign.v1.${grade}.${id}.${difficulty}`;
+}
+function readCampaign(id,difficulty,grade=activeGrade) {
+ const completed=[];
+ for(let stage=1;stage<=5;stage++) {
+  try { if(localStorage.getItem(campaignPrefix(id,difficulty,grade)+'.fase.'+stage)==='true') completed.push(stage); }
+  catch(error){storageUnavailable();}
+ }
+ let unlocked=1;while(unlocked<5 && completed.includes(unlocked))unlocked++;
+ return {completed,unlocked};
+}
+function completeCampaignStage(id,difficulty,stage,grade) {
+ try { localStorage.setItem(campaignPrefix(id,difficulty,grade)+'.fase.'+stage,'true'); }
+ catch(error){storageUnavailable();}
+}
+function campaignSettings(id,difficulty,stage,grade=activeGrade) {
+ const level=DIFICULDADES[difficulty], target=METAS_FASES[id][stage-1];
+ return {id,difficulty,stage,grade,target,...level,
+  pace:level.ritmo*(1+(stage-1)*.065),
+  completed:readCampaign(id,difficulty,grade).completed.includes(stage)};
+}
+function campaignGoal(id,settings) {
+ const target=settings.target;
+ return id==='logica'?`Alcance a bandeira da pista de ${target.toLocaleString('pt-BR')} blocos.`:
+  id==='html-css'?`Produza $ ${target.toLocaleString('pt-BR')} nesta fase. Upgrades e caixa continuam salvos.`:
+  id==='javascript'?`Sobreviva à onda durante ${target} segundos.`:
+  id==='eventos'?`Corte ${target} pipas rivais. Apare as voadas para ganhar mais moedas.`:
+  `Sobreviva a ${target} rodada${target===1?'':'s'} de eliminação sem explodir.`;
+}
+function selectedCampaign(id,options={}) {
+ let saved='facil';
+ try {saved=localStorage.getItem(`codeplay.campaign.choice.v1.${activeGrade}.${id}`)||'facil';}catch(error){}
+ const difficulty=Object.hasOwn(DIFICULDADES,options.difficulty)?options.difficulty:Object.hasOwn(DIFICULDADES,saved)?saved:'facil';
+ const progress=readCampaign(id,difficulty);
+ const requested=Number(options.stage);
+ const stage=Number.isInteger(requested)&&requested>=1&&requested<=progress.unlocked?requested:progress.unlocked;
+ try {localStorage.setItem(`codeplay.campaign.choice.v1.${activeGrade}.${id}`,difficulty);}catch(error){}
+ return campaignSettings(id,difficulty,stage);
+}
+function campaignLobbyHTML(id,settings) {
+ const progress=readCampaign(id,settings.difficulty,settings.grade);
+ return `<div class="campaign-caption">ESCOLHA SEU DESAFIO</div>
+ <div class="difficulty-choices" role="group" aria-label="Dificuldade">${Object.entries(DIFICULDADES).map(([key,level])=>`<button type="button" data-difficulty="${key}" aria-pressed="${key===settings.difficulty}"><b>${level.icon} ${level.nome}</b><small>${String(level.moedas).replace('.',',')}× MOEDAS</small></button>`).join('')}</div>
+ <div class="phase-caption">MAPA DE FASES · ${progress.completed.length}/5 concluídas</div>
+ <div class="phase-choices" role="group" aria-label="Escolha a fase">${[1,2,3,4,5].map(stage=>`<button type="button" data-stage="${stage}" aria-label="Fase ${stage}${stage===5?', desafio final':''}${stage>progress.unlocked?', bloqueada':''}" aria-pressed="${stage===settings.stage}" ${stage>progress.unlocked?'disabled':''}><b>${stage}</b><small>${stage>progress.unlocked?'🔒':progress.completed.includes(stage)?'✓':stage===5?'FINAL':'FASE'}</small></button>`).join('')}</div>
+ <p class="phase-goal">🎯 ${escapeHTML(campaignGoal(id,settings))}</p>`;
+}
+
+
+function openGame(id, options = {}) {
  if (!currentPlayer || !validGrade(activeGrade) || !unlocked.has(id)) return;
  const game = games.find(item => item.id === id);
  if (!game) return;
+ const settings = selectedCampaign(id, options);
  stopGame();
- $('#gameTitle').textContent = game.name;
+ $('#gameTitle').textContent = game.name + ' · F' + settings.stage;
  $('#gameDialog').dataset.game = id;
- $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="fullscreenButton" class="pause" type="button" aria-pressed="false">⛶ TELA CHEIA</button><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
- <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>${escapeHTML(currentPlayer?.nome || "PLAYER 1")}</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
+ $('#gameBody').innerHTML = `<div class="play-toolbar"><span id="gameStat">Preparando…</span><div><button id="fullscreenButton" class="pause" type="button" aria-pressed="false" aria-label="Ativar tela cheia nativa" title="Tela cheia nativa">⛶</button><button id="gameLobbyButton" class="pause" type="button" aria-label="Escolher dificuldade e fase">Fases</button><button id="soundToggle" class="pause" type="button" aria-pressed="${sound.muted}">${sound.muted ? '🔇 Som desligado' : '🔊 Som ligado'}</button><button id="pause" class="pause" type="button" disabled>Pausar</button></div></div>
+ <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>${escapeHTML(currentPlayer?.nome || "PLAYER 1")}</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><div id="campaignLobby" class="campaign-lobby"></div><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
  <div id="gameControls"></div><p id="gameAnnouncement" class="game-announcement" role="status"></p><p class="game-note" id="gameHelp"></p>`;
  sound.initialize();
- $('#gameDialog').showModal();
- const session = mountGame(id);
+ if (!$('#gameDialog').open) $('#gameDialog').showModal();
+ const session = mountGame(id, settings);
  const cleanupViewport = setupResponsiveGame(session.redraw);
  stopGame = () => { session(); cleanupViewport(); };
 }
 
 // Infraestrutura compartilhada: um único loop, pausa automática, coordenadas
 // lógicas, controles descartáveis e salvamento dos ganhos em cada coleta.
-function mountGame(id) {
+function mountGame(id, settings) {
  const canvas = $('#arcade');
  const ctx = canvas.getContext('2d');
  if (!ctx) { $('#gameBody').textContent = 'Canvas indisponível. Abra em um navegador atualizado.'; return () => {}; }
@@ -896,13 +1015,15 @@ function mountGame(id) {
  const dpr = Math.min(window.devicePixelRatio || 1, 2);
  canvas.width = W * dpr; canvas.height = H * dpr; ctx.scale(dpr, dpr);
  const grant = makeRewardSession();
+ const escala = Math.max(1.6, Math.min(canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height) / 320);
+ const visualScale = clamp(escala * 1.35, 2, 2.5);
  const keys = new Set();
- let phase = 'ready', frame = 0, lastTime = 0, runCoins = 0;
+ let phase = 'ready', frame = 0, lastTime = 0, runCoins = 0, baseCoins = 0;
  let mechanics;
  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const listen = (target, event, callback) => target.addEventListener(event, callback, { signal });
  const engine = {
-  ctx, W, H, keys, listen, canvas, reducedMotion,
+  ctx, W, H, keys, listen, canvas, reducedMotion, settings, visualScale,
   running: () => phase === 'running',
   point(event) {
    const rect = canvas.getBoundingClientRect();
@@ -914,15 +1035,23 @@ function mountGame(id) {
    };
    return { x: (event.clientX - rect.left) / rect.width * W, y: (event.clientY - rect.top) / rect.height * H };
   },
-  reward(amount) { runCoins += amount; grant(amount); $('#sessionMoney').textContent = '$ ' + runCoins.toLocaleString('pt-BR'); sound.play('coin'); },
+  reward(amount) {
+   if (!Number.isFinite(amount) || amount <= 0) return;
+   baseCoins += amount;
+   const next = Math.floor(baseCoins * settings.moedas), added = next - runCoins;
+   if (added <= 0) return;
+   runCoins = next; grant(added); $('#sessionMoney').textContent = '$ ' + runCoins.toLocaleString('pt-BR'); sound.play('coin');
+  },
   stats(text) { $('#gameStat').textContent = text + ' · 🪙 +' + runCoins; $('#hudMetric').textContent = text.split(' · ').join('\n'); },
   announce(text) { $('#gameAnnouncement').textContent = text; },
   finish(won, title, message) {
    if (phase !== 'running') return;
    phase = won ? 'won' : 'over'; keys.clear(); mechanics.clearInput?.();
+   if (won) completeCampaignStage(id, settings.difficulty, settings.stage, settings.grade);
+   if (won && settings.stage === 5) { title = 'CAMPANHA CONCLUÍDA! 🏆'; message += ' Você concluiu as 5 fases no modo ' + settings.nome + '.'; }
    $('#pause').disabled = true;
    sound.play(won ? 'win' : 'hit');
-   overlay(won ? '🏆' : '💪', title, message + ` Você ganhou ${runCoins} moedas nesta sessão.`, mechanics.continueAfterWin && won ? 'CONTINUAR FÁBRICA ▶' : 'JOGAR DE NOVO ▶');
+   overlay(won ? '🏆' : '💪', title, message + ` Você ganhou ${runCoins} moedas nesta sessão.`, won && settings.stage < 5 ? 'PRÓXIMA FASE ' + (settings.stage + 1) + ' ▶' : 'JOGAR NOVAMENTE ▶');
    engine.announce(title + '. ' + message); mechanics.refresh?.();
    $('#startGame').focus();
   }
@@ -930,6 +1059,8 @@ function mountGame(id) {
  function overlay(icon, title, message, button) {
   $('#overlayIcon').textContent = icon; $('#overlayTitle').textContent = title;
   $('#overlayText').textContent = message; $('#startGame').textContent = button;
+  $('#campaignLobby').hidden = true; $('#overlayIcon').hidden = false;
+  $('#gameOverlay').classList.remove('showing-lobby');
   $('#gameOverlay').hidden = false;
  }
  function tick(time) {
@@ -941,8 +1072,9 @@ function mountGame(id) {
  }
  function start() {
   sound.initialize();
-  const resume = phase === 'paused' || (phase === 'won' && mechanics.continueAfterWin);
-  if (!resume) { runCoins = 0; $('#sessionMoney').textContent = '$ 0'; mechanics.reset(); }
+  if (phase === 'won' && settings.stage < 5) { openGame(id, { difficulty: settings.difficulty, stage: settings.stage + 1 }); return; }
+  const resume = phase === 'paused';
+  if (!resume) { runCoins = 0; baseCoins = 0; $('#sessionMoney').textContent = '$ 0'; mechanics.reset(); }
   mechanics.clearInput?.(); keys.clear(); phase = 'running';
   $('#gameOverlay').hidden = true; $('#pause').disabled = false; $('#pause').textContent = 'Pausar';
   mechanics.refresh?.(); lastTime = performance.now(); canvas.focus();
@@ -956,6 +1088,15 @@ function mountGame(id) {
   mechanics.refresh?.();
  }
  listen($('#startGame'), 'click', start);
+ listen($('#gameLobbyButton'), 'click', () => openGame(id, { difficulty: settings.difficulty, stage: settings.stage }));
+ const lobby = $('#campaignLobby');
+ lobby.innerHTML = campaignLobbyHTML(id, settings);
+ listen(lobby, 'click', event => {
+  const difficulty = event.target.closest('[data-difficulty]');
+  const stage = event.target.closest('[data-stage]');
+  if (difficulty) openGame(id, { difficulty: difficulty.dataset.difficulty });
+  else if (stage && !stage.disabled) openGame(id, { difficulty: settings.difficulty, stage: Number(stage.dataset.stage) });
+ });
  listen($('#pause'), 'click', () => phase === 'paused' ? start() : pause());
  listen($('#soundToggle'), 'click', () => {
   sound.muted = !sound.muted;
@@ -980,6 +1121,9 @@ function mountGame(id) {
  const factories = { logica: createObby, 'html-css': createTycoon, javascript: createArena, eventos: createKiteDuel, 'drift-tag': createDriftTag };
  mechanics = factories[id](engine);
  $('#overlayText').textContent = mechanics.instructions;
+ lobby.insertAdjacentHTML('beforeend', '<details class="lobby-how"><summary>Como jogar?</summary><p>'+escapeHTML(mechanics.instructions)+' '+escapeHTML(mechanics.help)+'</p></details>');
+ $('#startGame').textContent = 'COMEÇAR FASE ' + settings.stage + ' ▶';
+ $('#overlayIcon').hidden = true; $('#gameOverlay').classList.add('showing-lobby');
  $('#gameHelp').textContent = mechanics.help;
  mechanics.reset(); mechanics.draw(); mechanics.refresh?.();
  const cleanup = () => { phase = 'closed'; cancelAnimationFrame(frame); controller.abort(); mechanics.save?.(); keys.clear(); mechanics.clearInput?.(); };
@@ -1001,20 +1145,13 @@ function setupResponsiveGame(redraw) {
  header.insertBefore(toolbar, header.querySelector('.close'));
  const controller = new AbortController();
  const { signal } = controller;
- let disposed = false, frame = 0, toastTimer;
- const toast = document.createElement('div');
- toast.className = 'fullscreen-toast'; toast.id = 'fullscreenToast';
- toast.setAttribute('role', 'status'); toast.hidden = true; viewport.append(toast);
- function showFullscreenToast(text) {
-  if (disposed) return;
-  clearTimeout(toastTimer); toast.textContent = text; toast.hidden = false;
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 2500);
- }
+ let disposed = false, frame = 0;
  const listen = (target, name, action) => target.addEventListener(name, action, { signal });
  function nativeActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
  function syncButton() {
   const active = nativeActive();
-  button.textContent = active ? '⛶ SAIR DA TELA CHEIA' : '⛶ TELA CHEIA';
+  button.textContent = '⛶';
+  button.setAttribute('aria-label', active ? 'Sair da tela cheia nativa' : 'Ativar tela cheia nativa');
   button.setAttribute('aria-pressed', String(active));
   schedule();
  }
@@ -1045,16 +1182,15 @@ function setupResponsiveGame(redraw) {
    if (document.fullscreenElement) await document.exitFullscreen();
    else if (document.webkitFullscreenElement) await document.webkitExitFullscreen?.();
   } catch (error) { /* O modal continua no fallback CSS de 100vw × 100dvh. */ }
-  if (!disposed) { syncButton(); showFullscreenToast('Tela cheia do navegador encerrada.'); }
+  if (!disposed) syncButton();
  }
  async function enterFullscreen() {
   try {
    if (root.requestFullscreen && document.fullscreenEnabled !== false) await root.requestFullscreen();
    else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
   } catch (error) { /* iOS/Safari: o fallback CSS já está ativo. */ }
-  if (disposed) { if (nativeActive()) await leaveFullscreen(); return; }
+  if (disposed) { if (nativeActive() && !dialog.open) await leaveFullscreen(); return; }
   syncButton();
-  showFullscreenToast(nativeActive() ? 'Tela cheia ativada.' : 'Tela inteira ativa. Controles livres para jogar!');
  }
  listen(button, 'click', () => { void (nativeActive() ? leaveFullscreen() : enterFullscreen()); });
  listen(window, 'resize', schedule);
@@ -1066,11 +1202,9 @@ function setupResponsiveGame(redraw) {
  observer?.observe(body);
  dialog.classList.add('css-fullscreen'); document.body.classList.add('game-fullscreen-open');
  layout(); schedule();
- // Executado na própria chamada de "Jogar Agora", ainda com a ativação do toque/clique.
- void enterFullscreen();
  return () => {
   disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); controller.abort();
-  clearTimeout(toastTimer); toast.remove(); toolbar.remove(); money.remove();
+  toolbar.remove(); money.remove();
   dialog.classList.remove('css-fullscreen'); document.body.classList.remove('game-fullscreen-open');
   void leaveFullscreen();
  };
@@ -1137,8 +1271,8 @@ function block(ctx, x, y, width, height, color) {
  ctx.fillStyle = '#ffffff35'; ctx.fillRect(x, y, width, Math.min(5, height));
  ctx.fillStyle = '#0002'; ctx.fillRect(x + width - 5, y + 5, 5, Math.max(0,height - 5));
 }
-function avatar(ctx, x, y, color, time = 0, facing = 1) {
- ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
+function avatar(ctx, x, y, color, time = 0, facing = 1, visualScale = 1) {
+ ctx.save(); ctx.translate(x, y); ctx.scale(facing * visualScale, visualScale);
  const stride = Math.sin(time * 15) * 4;
  block(ctx, -11, -34, 22, 19, '#ffe0ad');
  block(ctx, -13, -15, 26, 22, color);
@@ -1147,18 +1281,20 @@ function avatar(ctx, x, y, color, time = 0, facing = 1) {
  ctx.fillStyle = '#29233c'; ctx.fillRect(2, -28, 3, 3); ctx.fillRect(8, -28, 3, 3);ctx.fillRect(3,-21,7,2);
  ctx.restore();
 }
-function goldCoin(ctx, x, y, time) {
+function goldCoin(ctx, x, y, time, visualScale = 1) {
+ ctx.save();ctx.translate(x,y);ctx.scale(visualScale,visualScale);x=0;y=0;
  const width = Math.max(3, Math.abs(Math.cos(time * 4)) * 10);
  ctx.fillStyle = '#e6a91b'; ctx.beginPath(); ctx.ellipse(x, y, width + 2, 12, 0, 0, Math.PI * 2); ctx.fill();
  ctx.fillStyle = '#ffdc48'; ctx.beginPath(); ctx.ellipse(x, y, width, 10, 0, 0, Math.PI * 2); ctx.fill();
- ctx.fillStyle = '#fff6b4'; ctx.fillRect(x - 1, y - 5, 2, 10);
+ ctx.fillStyle = '#fff6b4'; ctx.fillRect(x - 1, y - 5, 2, 10);ctx.restore();
 }
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 // 1. MEGA OBBY NEON — percurso finito, salto duplo, plataformas e moedas.
 function createObby(e) {
  const { ctx, W, H, canvas, listen } = e;
- const FINISH = 4700, ground = 413;
+ const S = e.visualScale, foot = 25*S, half = 11*S;
+ const FINISH = e.settings.target, ground = 413;
  let player, obstacles, platforms, coins, camera, distance, time, won;
  let jumpBuffer = 0, coyote = 0;
  const controls = $('#gameControls');
@@ -1171,51 +1307,51 @@ function createObby(e) {
  listen($('#jump'), 'click', event => { if (event.detail === 0) jump(); });
  listen(canvas, 'pointerdown', event => { event.preventDefault(); jump(); });
  function reset() {
-  player = { x: 75, y: ground - 25, vy: 0, jumps: 0 };
+  player = { x: 75, y: ground - foot, vy: 0, jumps: 0 };
   camera = 0; distance = 0; time = 0; won = false; jumpBuffer = 0; coyote = .08;
   obstacles = []; platforms = []; coins = [];
   // Obstáculos espaçados para que os saltos sejam possíveis desde a partida inicial.
-  for (let x = 520, index = 0; x < FINISH - 250; x += 315, index++) {
-   const width = 48 + Math.min(38, index * 3);
-   obstacles.push({ x, width, height: 27 + (index % 3) * 9 });
-   if (index % 2 === 1) platforms.push({ x: x - 43, y: ground - 97, width: 155 });
-   coins.push({ x: x - 70, y: ground - 85, taken: false });
-   coins.push({ x: x + width / 2, y: ground - 147, taken: false });
+  for (let x = 520, index = 0; x < FINISH - 250; x += 440-(e.settings.stage-1)*10, index++) {
+   const width = (48 + Math.min(38, index * 3))*1.55;
+   obstacles.push({ x, width, height: (25 + (index % 3) * 8)*1.6 });
+   if (index % 2 === 1) platforms.push({ x: x - 43, y: ground - 133, width: 245 });
+   coins.push({ x: x - 70, y: ground - 100, taken: false });
+   coins.push({ x: x + width / 2, y: ground - 210, taken: false });
   }
-  for (let x = 240; x < FINISH; x += 315) coins.push({ x, y: ground - 41, taken: false });
+  for (let x = 240; x < FINISH; x += 315) coins.push({ x, y: ground - 60, taken: false });
  }
  function update(dt) {
   time += dt;
-  const speed = 178 + Math.min(68, player.x / 58);
+  const speed = (148 + Math.min(42, player.x / 120))*e.settings.pace;
   player.x += speed * dt; distance = Math.min(100, Math.floor(player.x / FINISH * 100));
   jumpBuffer -= dt; coyote -= dt;
   if (jumpBuffer > 0 && (player.jumps < 2 || coyote > 0)) {
-   player.vy = player.jumps === 0 ? -470 : -435;
+   player.vy = player.jumps === 0 ? -570 : -535;
    player.jumps++; jumpBuffer = 0; coyote = 0; sound.play('jump');
   }
-  const previousBottom = player.y + 25;
-  player.vy += 1160 * dt; player.y += player.vy * dt;
+  const previousBottom = player.y + foot;
+  player.vy += 1250 * dt; player.y += player.vy * dt;
   let landed = false;
   if (player.vy >= 0) {
    for (const platform of platforms) {
-    if (player.x + 12 > platform.x && player.x - 12 < platform.x + platform.width && previousBottom <= platform.y + 3 && player.y + 25 >= platform.y) {
-     player.y = platform.y - 25; player.vy = 0; player.jumps = 0; landed = true; break;
+    if (player.x + half > platform.x && player.x - half < platform.x + platform.width && previousBottom <= platform.y + 3 && player.y + foot >= platform.y) {
+     player.y = platform.y - foot; player.vy = 0; player.jumps = 0; landed = true; break;
     }
    }
-   if (player.y + 25 >= ground) { player.y = ground - 25; player.vy = 0; player.jumps = 0; landed = true; }
+   if (player.y + foot >= ground) { player.y = ground - foot; player.vy = 0; player.jumps = 0; landed = true; }
   }
   if (landed) coyote = .08;
   for (const rock of obstacles) {
-   if (player.x + 11 > rock.x && player.x - 11 < rock.x + rock.width && player.y + 22 > ground - rock.height && player.y - 30 < ground) {
+   if (player.x + half > rock.x && player.x - half < rock.x + rock.width && player.y + foot-3 > ground - rock.height && player.y - 33*S < ground) {
     e.finish(false, 'Tente um novo salto!', `Você chegou a ${distance}% do percurso. As moedas coletadas já estão no seu saldo.`); return;
    }
   }
   for (const coin of coins) {
-   if (!coin.taken && Math.hypot(player.x - coin.x, player.y - coin.y - 4) < 31) { coin.taken = true; e.reward(3); }
+   if (!coin.taken && Math.hypot(player.x - coin.x, player.y - coin.y - 4) < 31*S) { coin.taken = true; e.reward(3); }
   }
-  camera = Math.max(0, player.x - 110);
+  camera = Math.max(0, player.x - 135);
   e.stats(`Percurso ${distance}% · Salto ${player.jumps}/2`);
-  if (player.x >= FINISH && !won) { won = true; e.reward(50); e.finish(true, 'Checkpoint conquistado!', 'Você completou o parkour e recebeu 50 moedas de bônus!'); }
+  if (player.x >= FINISH && !won) { won = true; e.reward(50); e.finish(true, 'Bandeira da fase conquistada!', 'Você completou o parkour e recebeu 50 moedas de bônus!'); }
  }
  function draw() {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -1248,7 +1384,7 @@ function createObby(e) {
    for (let n = 0; n < obstacle.width - 8; n += 14) ctx.fillRect(x + n + 3, ground - obstacle.height + 6, 7, 4);
   }
   for (const coin of coins) {
-   if (!coin.taken && coin.x - camera > -20 && coin.x - camera < W + 20) goldCoin(ctx, coin.x - camera, coin.y, time);
+   if (!coin.taken && coin.x - camera > -20 && coin.x - camera < W + 20) goldCoin(ctx, coin.x - camera, coin.y, time, S);
   }
   const flagX = FINISH - camera;
   ctx.fillStyle = '#352b60'; ctx.fillRect(flagX, ground - 150, 7, 150);
@@ -1258,14 +1394,14 @@ function createObby(e) {
    ctx.save();
    ctx.fillStyle = '#55b8ff45'; ctx.strokeStyle = '#89e0ff'; ctx.lineWidth = 2;
    ctx.shadowColor = '#3ba7ff'; ctx.shadowBlur = 17;
-   ctx.beginPath(); ctx.ellipse(player.x - camera, player.y + 25, 31, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+   ctx.beginPath(); ctx.ellipse(player.x - camera, player.y + foot, 31*S, 9*S, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
    ctx.restore();
   }
-  avatar(ctx, player.x - camera, player.y, '#2979ff', time);
+  avatar(ctx, player.x - camera, player.y, '#2979ff', time, 1, S);
   ctx.fillStyle = '#181824'; ctx.fillRect(18, 103, W - 36, 12);
   ctx.fillStyle = '#d1b6ff'; ctx.fillRect(21, 106, (W - 42) * distance / 100, 6);
  }
- return { reset, update, draw, clearInput(){jumpBuffer=0;}, key(code){if(['Space','ArrowUp','KeyW'].includes(code))jump();}, instructions:'Corra até a bandeira! Toque para pular e toque de novo no ar para um salto duplo. Colete moedas e evite a lava neon.',help:'Toque na área ou em PULAR. Teclado: Espaço, W ou ↑. Vitória: percurso completo +50 moedas.' };
+ return { reset, update, draw, clearInput(){jumpBuffer=0;}, key(code){if(['Space','ArrowUp','KeyW'].includes(code))jump();}, instructions:'Corra até a bandeira! Toque para pular e toque de novo no ar para um salto duplo. Colete moedas e evite a lava neon.',help:'Toque na área ou em PULAR. Teclado: Espaço, W ou ↑. Complete a pista e conquiste a próxima fase.' };
 }
 
 // 2. TECH TYCOON — produção manual e automática com caixa próprio de melhorias.
@@ -1274,6 +1410,10 @@ function createObby(e) {
 function createTycoon(e) {
  const {ctx,W,H,canvas,listen}=e;
  const SAVE_KEY='codeplay.tycoon.v1';
+ const S=e.visualScale, target=e.settings.target;
+ const STAGE_KEY=campaignPrefix('html-css',e.settings.difficulty,e.settings.grade)+'.producao.'+e.settings.stage;
+ let phaseProduced=0, phaseWon=false;
+ try{const storedProduction=Number(localStorage.getItem(STAGE_KEY));phaseProduced=!e.settings.completed&&Number.isSafeInteger(storedProduction)&&storedProduction>=0?storedProduction:0;}catch(error){}
  const upgrades=[
   {name:'Esteira Rápida',base:20,rate:1,color:'#2979ff',icon:'⚙️'},
   {name:'Robô Minerador',base:60,rate:4,color:'#f261a2',icon:'🤖'},
@@ -1286,21 +1426,21 @@ function createTycoon(e) {
   if(stored&&Number.isSafeInteger(stored.cash)&&stored.cash>=0&&Number.isSafeInteger(stored.produced)&&stored.produced>=0&&Array.isArray(stored.levels)&&stored.levels.length===4&&stored.levels.every(n=>Number.isInteger(n)&&n>=0&&n<=20))factory={cash:stored.cash,produced:stored.produced,levels:stored.levels,won:stored.won===true};
  }catch(error){}
  function rate(){return factory.levels.reduce((sum,level,i)=>sum+level*upgrades[i].rate,0);}
- function cost(i){return Math.floor(upgrades[i].base*Math.pow(1.55,factory.levels[i]));}
- $('#gameControls').innerHTML='<button class="button green generator-button" id="generate" type="button">⚡ PISAR / GERAR $ · +2 MOEDAS</button><div class="upgrade-grid">'+upgrades.map((u,i)=>`<button class="upgrade" type="button" data-upgrade="${i}"><span>${u.icon} ${u.name}</span><small id="upgradeLabel${i}"></small></button>`).join('')+'</div>';
- function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(factory));}catch(error){storageUnavailable();}}
+ function cost(i){return Math.floor(upgrades[i].base*Math.pow(1.55,factory.levels[i])*(.85+e.settings.ritmo*.2));}
+ $('#gameControls').innerHTML='<button class="button green generator-button" id="generate" type="button">⚡ PISAR / GERAR $</button><div class="upgrade-grid">'+upgrades.map((u,i)=>`<button class="upgrade" type="button" data-upgrade="${i}"><span>${u.icon} ${u.name}</span><small id="upgradeLabel${i}"></small></button>`).join('')+'</div>';
+ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(factory));localStorage.setItem(STAGE_KEY,String(phaseProduced));}catch(error){storageUnavailable();}}
  function add(amount){
   if(amount<=0)return;
-  factory.cash+=amount;factory.produced+=amount;e.reward(amount);
+  factory.cash+=amount;factory.produced+=amount;phaseProduced+=amount;e.reward(amount);
   boxes.push({x:146,y:200,value:amount,age:0}); if(boxes.length>28)boxes.shift();
   save();refresh();
-  if(!factory.won&&factory.produced>=1000&&factory.levels.every(n=>n>0)){
-   factory.won=true;save();e.reward(100);e.finish(true,'Fábrica decolando!','Você construiu as quatro melhorias e produziu 1.000 moedas! Bônus de 100 moedas.');
+  if(!phaseWon&&phaseProduced>=target){
+   phaseWon=true;factory.won=true;save();e.reward(100);e.finish(true,'Meta da fábrica conquistada!',`Você produziu $ ${Math.floor(phaseProduced).toLocaleString('pt-BR')} nesta fase. Meta concluída!`);
   }
  }
- function generate(){if(!e.running()||cooldown>0)return;cooldown=.10;add(2);}
+ function generate(){if(!e.running()||cooldown>0)return;cooldown=.10;add(4+e.settings.stage*2);}
  listen($('#generate'),'click',generate);
- listen(canvas,'pointerdown',event=>{const p=e.point(event);if(Math.pow((p.x-240)/68,2)+Math.pow((p.y-360)/28,2)<=1)generate();});
+ listen(canvas,'pointerdown',event=>{const p=e.point(event);if(Math.pow((p.x-240)/84,2)+Math.pow((p.y-383)/32,2)<=1)generate();});
  const upgradeButtons=[...$('#gameControls').querySelectorAll('[data-upgrade]')];
  const shop = $('#gameControls .upgrade-grid');
  shop.classList.add('tycoon-shop');
@@ -1311,7 +1451,7 @@ function createTycoon(e) {
   e.announce(`${upgrades[i].name} nível ${factory.levels[i]}. Produção: ${rate()} moedas por segundo.`);
  }));
  function refresh(){
-  e.stats(`Caixa ${factory.cash} · ${rate()} moedas/s`);
+  e.stats(`Meta $ ${Math.floor(phaseProduced)} / ${target} · ${rate()} moedas/s`);
   $('#generate').disabled=!e.running();
   shop.hidden=!e.running();
   upgradeButtons.forEach((button,i)=>{
@@ -1326,18 +1466,19 @@ function createTycoon(e) {
   drawStudBlock(ctx, 20, 100, 440, 20, '#c2d1e7', { spacing: 22, depth: 6 });
   // Esteira inclinada com face frontal e roletes que acompanham a produção.
   ctx.save(); ctx.transform(1, .12, 0, 1, 0, -22);
-  drawStudBlock(ctx, 96, 285, 310, 48, '#47465e', { spacing: 24, depth: 12 });
+  drawStudBlock(ctx, 64, 285, 350, 65, '#47465e', { spacing: 24, depth: 12 });
   ctx.fillStyle = '#868b9f';
-  for (let i = 0; i < 16; i++) ctx.fillRect(101 + ((i * 22 + time * (40 + factory.levels[0] * 16)) % 294), 290, 7, 37);
+  for (let i = 0; i < 16; i++) ctx.fillRect(70 + ((i * 24 + time * (40 + factory.levels[0] * 16)) % 330), 290, 9, 52);
   ctx.restore();
   // Melhorias são máquinas físicas entre os painéis de compra laterais.
-  const positions = [{ x: 170, y: 132 }, { x: 264, y: 132 }, { x: 170, y: 213 }, { x: 264, y: 213 }];
-  positions.forEach((point, index) => {
+  const positions = [{ x: 83, y: 103 }, { x: 290, y: 103 }, { x: 83, y: 231 }, { x: 290, y: 231 }];
+  positions.forEach((anchor, index) => {
+   ctx.save();ctx.translate(anchor.x,anchor.y);ctx.scale(S,S);const point={x:0,y:0};
    drawStudBlock(ctx, point.x - 5, point.y + 40, 65, 16, '#b9c8e0', { depth: 5, spacing: 20 });
    if (!factory.levels[index]) {
     ctx.fillStyle = '#aebcd2'; ctx.font = 'bold 28px Fredoka,Arial'; ctx.textAlign = 'center';
     ctx.fillText('+', point.x + 27, point.y + 30);
-    return;
+    ctx.restore();return;
    }
    const bob = e.reducedMotion ? 0 : Math.sin(time * (4 + index)) * 2;
    drawStudBlock(ctx, point.x, point.y + bob, 53, 45, upgrades[index].color, { spacing: 18, depth: 7 });
@@ -1354,32 +1495,32 @@ function createTycoon(e) {
     ctx.fillStyle = '#b6fff0'; ctx.beginPath(); ctx.arc(point.x + 27, point.y + 22 + bob, 13 + Math.sin(time * 5) * 2, 0, Math.PI * 2); ctx.fill();
    }
    ctx.fillStyle = '#363650'; ctx.font = 'bold 10px Poppins,Arial'; ctx.textAlign = 'center';
-   ctx.fillText('Nv. ' + factory.levels[index], point.x + 27, point.y + 67);
+   ctx.fillText('Nv. ' + factory.levels[index], point.x + 27, point.y + 67);ctx.restore();
   });
   for (const box of boxes) {
-   drawStudBlock(ctx, box.x, box.y, 22, 22, '#7cf0d2', { spacing: 11, depth: 5 });
+   drawStudBlock(ctx, box.x, box.y, 22*S, 22*S, '#7cf0d2', { spacing: 11*S, depth: 5 });
   }
   // Botão no chão: o hitbox corresponde ao anel desenhado.
   ctx.save();
   ctx.shadowColor = '#63ffba'; ctx.shadowBlur = e.reducedMotion ? 0 : 16;
-  ctx.fillStyle = '#101a2d'; ctx.beginPath(); ctx.ellipse(240, 366, 68, 25, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#101a2d'; ctx.beginPath(); ctx.ellipse(240, 389, 84, 32, 0, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = '#56fb9f'; ctx.lineWidth = 6; ctx.stroke();
-  ctx.fillStyle = '#00c878'; ctx.beginPath(); ctx.ellipse(240, 359, 57, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#00c878'; ctx.beginPath(); ctx.ellipse(240, 382, 73, 27, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 13px Fredoka,Arial';
-  ctx.strokeStyle = '#18382c'; ctx.lineWidth = 3; ctx.strokeText('PISAR / GERAR $', 240, 364); ctx.fillText('PISAR / GERAR $', 240, 364);
+  ctx.strokeStyle = '#18382c'; ctx.lineWidth = 3; ctx.strokeText('PISAR / GERAR $', 240, 387); ctx.fillText('PISAR / GERAR $', 240, 387);
   ctx.fillStyle = '#e4eef9'; ctx.fillRect(24, 414, 432, 44);
   ctx.fillStyle = '#494168'; ctx.font = 'bold 11px Poppins,Arial'; ctx.textAlign = 'left';
-  ctx.fillText(factory.won ? 'META CONQUISTADA · Expanda sua base!' : 'META · 4 melhorias + 1.000 produzidas', 36, 431);
+  ctx.fillText('FASE '+e.settings.stage+' · PRODUZIR $ '+target.toLocaleString('pt-BR'), 36, 431);
   ctx.fillStyle = '#cbd5e5'; ctx.fillRect(36, 442, 408, 7);
-  ctx.fillStyle = '#8c52df'; ctx.fillRect(36, 442, 408 * Math.min(1, factory.produced / 1000), 7);
+  ctx.fillStyle = '#8c52df'; ctx.fillRect(36, 442, 408 * Math.min(1, phaseProduced / target), 7);
  }
  return{
-  instructions:'Toque no gerador para produzir. Compre melhorias com o caixa da fábrica e automatize seus ganhos. Construa as quatro e produza 1.000 para vencer!',
+  instructions:'Gere dinheiro, compre máquinas e automatize a produção! A meta da fase aparece no lobby e no placar. Melhorias e caixa continuam salvos ao avançar.',
   help:'Clique no gerador, use o botão ou Espaço. As melhorias gastam o caixa da fábrica; todo ganho também entra nas moedas do perfil. Produção somente com o jogo ativo.',
-  continueAfterWin:true,reset(){time=0;fraction=0;boxes=[];cooldown=0;refresh();},save,refresh,draw,
+  reset(){if(phaseWon){phaseProduced=0;phaseWon=false;}time=0;fraction=0;boxes=[];cooldown=0;refresh();},save,refresh,draw,
   key(code){if(code==='Space')generate();},
-  update(dt){time+=dt;cooldown=Math.max(0,cooldown-dt);fraction+=rate()*dt;const amount=Math.floor(fraction);if(amount){fraction-=amount;add(amount);}for(const box of boxes){box.age+=dt;if(box.age<.42){box.y=200+100*Math.pow(box.age/.42,2);}else{box.y=300;box.x+=95*dt;}}boxes=boxes.filter(box=>box.x<410);}
+  update(dt){time+=dt;cooldown=Math.max(0,cooldown-dt);fraction+=rate()*(1+(e.settings.stage-1)*.3)/(.75+e.settings.ritmo*.25)*dt;const amount=Math.floor(fraction);if(amount){fraction-=amount;add(amount);}for(const box of boxes){box.age+=dt;if(box.age<.42){box.y=200+100*Math.pow(box.age/.42,2);}else{box.y=300;box.x+=95*dt;}}boxes=boxes.filter(box=>box.x<410);}
  };
 }
 
@@ -1388,6 +1529,7 @@ function createTycoon(e) {
 // portanto as recargas também param quando o jogo é pausado.
 function createArena(e) {
  const { ctx, W, H, canvas, listen, keys } = e;
+ const S=e.visualScale, duration=e.settings.target, stage=e.settings.stage, pace=e.settings.pace;
  let player, enemies, bullets, crystals, time, spawnClock, fireClock;
  let level, xp, nextXP, invulnerable, kills, shockCooldown, speedCooldown, speedTime, shockWave;
  const stick = { active: false, id: null, x: 83, y: 390, dx: 0, dy: 0 };
@@ -1407,7 +1549,7 @@ function createArena(e) {
   shockCooldown = 8; shockWave = .5;
   for (const mob of enemies) {
    if (mob.hp > 0 && Math.hypot(mob.x - player.x, mob.y - player.y) <= 140) {
-    mob.hp -= 2;
+    mob.hp -= 3+Math.floor(stage/2);
     if (mob.hp <= 0) defeat(mob);
    }
   }
@@ -1433,7 +1575,7 @@ function createArena(e) {
    if (event.detail !== 0 || !e.running()) return;
    const x = code === 'ArrowLeft' ? -22 : code === 'ArrowRight' ? 22 : 0;
    const y = code === 'ArrowUp' ? -22 : code === 'ArrowDown' ? 22 : 0;
-   player.x = clamp(player.x + x, 20, W - 20); player.y = clamp(player.y + y, 35, H - 26);
+   player.x = clamp(player.x + x, 26*S, W - 26*S); player.y = clamp(player.y + y, 35, H - 26);
   });
  });
  function moveStick(event) {
@@ -1455,7 +1597,7 @@ function createArena(e) {
   listen(canvas, event, data => { if (data.pointerId === stick.id) clearInput(); });
  }
  function reset() {
-  player = { x: W / 2, y: H / 2, hp: 3 };
+  player = { x: W / 2, y: H / 2, hp: e.settings.resistencia };
   enemies = []; bullets = []; crystals = [];
   time = 0; spawnClock = 0; fireClock = 0; level = 1; xp = 0; nextXP = 4; invulnerable = 0; kills = 0;
   shockCooldown = 0; speedCooldown = 0; speedTime = 0; shockWave = 0;
@@ -1463,8 +1605,8 @@ function createArena(e) {
  }
  function enemy() {
   const side = Math.floor(Math.random() * 4), offset = 30 + Math.random() * (W - 60), purple = Math.random() < .32;
-  const health = purple ? 2 : 1;
-  enemies.push({ x: side === 0 ? -12 : side === 1 ? W + 12 : offset, y: side === 2 ? -12 : side === 3 ? H + 12 : offset, r: purple ? 16 : 13, hp: health, maxHp: health, speed: (purple ? 42 : 53) + Math.min(time * .65, 50), purple, defeated: false });
+  const health = (purple ? 2 : 1)+Math.floor((stage-1)/2)+(e.settings.difficulty==='dificil'?1:0);
+  enemies.push({ x: side === 0 ? -12 : side === 1 ? W + 12 : offset, y: side === 2 ? -12 : side === 3 ? H + 12 : offset, r: (purple ? 16 : 13)*S, hp: health, maxHp: health, speed: ((purple ? 27 : 33)+stage*3+Math.min(time*.25,20))*pace, purple, defeated: false });
  }
  function shoot() {
   const live = enemies.filter(mob => mob.hp > 0);
@@ -1489,10 +1631,10 @@ function createArena(e) {
   const length = Math.hypot(dx, dy);
   if (length > 1) { dx /= length; dy /= length; }
   const speed = (151 + (level >= 3 ? 30 : 0) + Math.max(0, level - 3) * 6) * (speedTime > 0 ? 1.65 : 1);
-  player.x = clamp(player.x + dx * speed * dt, 20, W - 20); player.y = clamp(player.y + dy * speed * dt, 37, H - 27);
+  player.x = clamp(player.x + dx * speed * dt, 26*S, W - 26*S); player.y = clamp(player.y + dy * speed * dt, 36*S, H - 28*S);
   spawnClock += dt; fireClock += dt;
-  if (spawnClock > Math.max(.38, 1.15 - time * .01) && enemies.length < 65) { spawnClock = 0; enemy(); }
-  if (fireClock > Math.max(.18, .48 - level * .02)) { fireClock = 0; shoot(); }
+  if (spawnClock > Math.max(.42,(1.45-stage*.12-time*.004)/pace) && enemies.length < 18) { spawnClock = 0; enemy(); }
+  if (fireClock > Math.max(.14, .37 - level * .025)) { fireClock = 0; shoot(); }
   for (const bullet of bullets) { bullet.x += bullet.vx * dt; bullet.y += bullet.vy * dt; bullet.life -= dt; }
   for (const mob of enemies) {
    if (mob.hp <= 0) continue;
@@ -1500,12 +1642,12 @@ function createArena(e) {
    mob.x += (player.x - mob.x) / distance * mob.speed * dt;
    mob.y += (player.y - mob.y) / distance * mob.speed * dt;
    for (const bullet of bullets) {
-    if (!bullet.dead && mob.hp > 0 && Math.hypot(bullet.x - mob.x, bullet.y - mob.y) < mob.r + 4) {
+    if (!bullet.dead && mob.hp > 0 && Math.hypot(bullet.x - mob.x, bullet.y - mob.y) < mob.r + 4*S) {
      bullet.dead = true; mob.hp--;
      if (mob.hp <= 0) { defeat(mob); break; }
     }
    }
-   if (mob.hp > 0 && invulnerable <= 0 && Math.hypot(player.x - mob.x, player.y - mob.y) < mob.r + 15) {
+   if (mob.hp > 0 && invulnerable <= 0 && Math.hypot(player.x - mob.x, player.y - mob.y) < mob.r + 13*S) {
     player.hp--; invulnerable = 1.5; sound.play('hit');
     mob.x -= (player.x - mob.x) / distance * 30; mob.y -= (player.y - mob.y) / distance * 30;
     e.announce(`Escudo atingido. ${player.hp} energias restantes.`);
@@ -1516,16 +1658,16 @@ function createArena(e) {
   bullets = bullets.filter(bullet => !bullet.dead && bullet.life > 0 && bullet.x > -20 && bullet.x < W + 20 && bullet.y > -20 && bullet.y < H + 20);
   crystals = crystals.filter(crystal => {
    const distance = Math.hypot(player.x - crystal.x, player.y - crystal.y);
-   if (distance < 25) { xp++; e.reward(3); return false; }
-   if (distance < 80) { crystal.x += (player.x - crystal.x) * dt * 5; crystal.y += (player.y - crystal.y) * dt * 5; }
+   if (distance < 25*S) { xp++; e.reward(3); return false; }
+   if (distance < 80*S) { crystal.x += (player.x - crystal.x) * dt * 5; crystal.y += (player.y - crystal.y) * dt * 5; }
    return true;
   });
   if (xp >= nextXP) {
    xp -= nextXP; level++; nextXP = 4 + level * 2; sound.play('upgrade');
    e.announce(level === 2 ? 'Nível 2! Tiro duplo liberado.' : level === 3 ? 'Nível 3! Velocidade extra liberada.' : `Nível ${level}! Sua velocidade e cadência aumentaram.`);
   }
-  e.stats(`♥ ${player.hp} · Nível ${level} · ${Math.max(0, 60 - Math.floor(time))}s`);
-  if (time >= 60) { e.reward(75); e.finish(true, 'Dono da arena!', `Você sobreviveu por 60 segundos e derrotou ${kills} cubos! Bônus de 75 moedas.`); }
+  e.stats(`♥ ${player.hp} · Nível ${level} · ${Math.max(0, duration - Math.floor(time))}s`);
+  if (time >= duration) { e.reward(75); e.finish(true, 'Dono da arena!', `Você sobreviveu por ${duration} segundos e derrotou ${kills} cubos! Bônus de 75 moedas.`); }
   refresh();
  }
  function draw() {
@@ -1533,20 +1675,20 @@ function createArena(e) {
   drawStudBlock(ctx, 10, 10, W - 27, H - 27, '#4a4d6f', { spacing: 27, depth: 9 });
   ctx.strokeStyle = '#90baff'; ctx.lineWidth = 4; ctx.strokeRect(13, 13, W - 33, H - 33);
   for (const crystal of crystals) {
-   ctx.fillStyle = '#4dd8ff'; ctx.beginPath(); ctx.moveTo(crystal.x, crystal.y - 10); ctx.lineTo(crystal.x + 7, crystal.y); ctx.lineTo(crystal.x, crystal.y + 10); ctx.lineTo(crystal.x - 7, crystal.y); ctx.closePath(); ctx.fill();
+   ctx.fillStyle = '#4dd8ff'; ctx.beginPath(); ctx.moveTo(crystal.x, crystal.y - 10*S); ctx.lineTo(crystal.x + 7*S, crystal.y); ctx.lineTo(crystal.x, crystal.y + 10*S); ctx.lineTo(crystal.x - 7*S, crystal.y); ctx.closePath(); ctx.fill();
   }
   for (const mob of enemies) {
    drawStudBlock(ctx, mob.x - mob.r, mob.y - mob.r, mob.r * 2, mob.r * 2, mob.purple ? '#ad62e4' : '#fa698b', { spacing: 13, depth: 4 });
    ctx.fillStyle = '#fff'; ctx.fillRect(mob.x - 7, mob.y - 4, 4, 4); ctx.fillRect(mob.x + 3, mob.y - 4, 4, 4);
-   ctx.fillStyle = '#181824'; ctx.fillRect(mob.x - 19, mob.y - mob.r - 13, 38, 8);
-   ctx.fillStyle = '#81f5a3'; ctx.fillRect(mob.x - 17, mob.y - mob.r - 11, 34 * Math.max(0, mob.hp / mob.maxHp), 4);
+   ctx.fillStyle = '#181824'; ctx.fillRect(mob.x - 19*S, mob.y - mob.r - 13, 38*S, 8);
+   ctx.fillStyle = '#81f5a3'; ctx.fillRect(mob.x - 17*S, mob.y - mob.r - 11, 34*S * Math.max(0, mob.hp / mob.maxHp), 4);
   }
   ctx.fillStyle = '#86fbea';
-  for (const bullet of bullets) { ctx.beginPath(); ctx.arc(bullet.x, bullet.y, 4, 0, Math.PI * 2); ctx.fill(); }
-  drawForceField(ctx, player.x, player.y - 3, speedTime > 0 ? 39 : 33, invulnerable > 0);
+  for (const bullet of bullets) { ctx.beginPath(); ctx.arc(bullet.x, bullet.y, 4*S, 0, Math.PI * 2); ctx.fill(); }
+  drawForceField(ctx, player.x, player.y - 3, (speedTime > 0 ? 39 : 33)*S, invulnerable > 0);
   ctx.save();
   if (invulnerable > 0) ctx.globalAlpha = e.reducedMotion ? .7 : .5 + .5 * Math.abs(Math.sin(time * 20));
-  avatar(ctx, player.x, player.y, '#00ceaa', time); ctx.restore();
+  avatar(ctx, player.x, player.y, '#00ceaa', time, 1, S); ctx.restore();
   if (shockWave > 0) {
    ctx.save(); ctx.strokeStyle = '#b3edff'; ctx.globalAlpha = shockWave * 2; ctx.lineWidth = 4;
    ctx.beginPath(); ctx.arc(player.x, player.y, 140 * (1 - shockWave / .5), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -1561,7 +1703,7 @@ function createArena(e) {
  return {
   reset, update, draw, clearInput, refresh,
   key(code) { if (code === 'KeyQ') shock(); if (code === 'KeyE') speedBoost(); },
-  instructions: 'Sobreviva por 60 segundos! Colete cristais para evoluir e use Choque e Velocidade para escapar dos cubos.',
+  instructions: `Sobreviva por ${duration} segundos! Colete cristais para evoluir e use Choque e Velocidade para escapar dos cubos.`,
   help: 'Arraste o joystick ou use WASD/setas. Q: Choque (8s de recarga). E: Velocidade por 3s (10s de recarga). As habilidades também têm botões à direita.'
  };
 }
@@ -1569,6 +1711,7 @@ function createArena(e) {
 // 4. REI DA RAPA — duelo de pipas com colisão das linhas desenhadas no céu.
 function createKiteDuel(e) {
  const { ctx, W, H, canvas, keys, listen } = e;
+ const S=e.visualScale, targetCuts=e.settings.target, pace=e.settings.pace;
  const base = { x: W / 2, y: H - 25 };
  const colors = ['#ff5c94', '#37cbb4', '#8a59ef', '#ffae36', '#2979ff'];
  let player, rivals, sparks, notices, elapsed, spawnClock, cuts, catches;
@@ -1639,7 +1782,7 @@ function createKiteDuel(e) {
  });
  function moveTarget(event) {
   const point = e.point(event);
-  target = { x: clamp(point.x, 27, W - 27), y: clamp(point.y, 55, H - 110) };
+  target = { x: clamp(point.x, 60, W - 60), y: clamp(point.y, 85, H - 175) };
  }
  listen(canvas, 'pointerdown', event => {
   if (!e.running() || dragId !== null) return;
@@ -1686,11 +1829,11 @@ function createKiteDuel(e) {
  }
  function reset() {
   elapsed = 0; spawnClock = 0; cuts = 0; catches = 0;
-  player = { x: W / 2, y: H * .61, cut: false };
+  player = { x: W / 2, y: H * .54, cut: false };
   rivals = []; sparks = []; notices = [];
   heading = { x: 0, y: -1 };
   clearInput();
-  for (let i = 0; i < 3; i++) spawnRival(i);
+  for (let i = 0; i < Math.min(5,2+Math.floor(e.settings.stage/2)+(e.settings.difficulty==='dificil'?1:0)); i++) spawnRival(i);
   e.stats('Cortes 0 · Aparadas 0');
   e.announce('Guie a pipa e segure PUXAR quando as linhas se cruzarem.');
  }
@@ -1766,8 +1909,8 @@ function createKiteDuel(e) {
    player.y += heading.y * 190 * dt;
    boost -= dt;
   }
-  player.x = clamp(player.x, 27, W - 27);
-  player.y = clamp(player.y, 55, H - 110);
+  player.x = clamp(player.x, 60, W - 60);
+  player.y = clamp(player.y, 85, H - 175);
   const playerLine = linePoints(player, base, pulling);
   for (const rival of rivals) {
    if (rival.caught) continue;
@@ -1777,39 +1920,40 @@ function createKiteDuel(e) {
     rival.x += Math.sin(elapsed * 2 + rival.phase) * 34 * dt;
     rival.y += (25 + Math.min(48, rival.fallTime * 6)) * dt;
     rival.angle += .85 * dt;
-    if (Math.hypot(player.x - rival.x, player.y - rival.y) < 41) {
+    if (Math.hypot(player.x - rival.x, player.y - rival.y) < 41*S) {
      rival.caught = true;
      catches++;
      e.reward(50);
      sound.play('upgrade');
      burst(rival, '#ffe368');
-     notices.push({ x: clamp(player.x, 115, W - 115), y: player.y - 35, life: 2, text: '+50 MOEDAS (APAROU!)' });
-     e.announce('+50 moedas! Você aparou uma pipa voada.');
+     notices.push({ x: clamp(player.x, 115, W - 115), y: player.y - 35, life: 2, text: '+'+(50*e.settings.moedas)+' MOEDAS (APAROU!)' });
+     e.announce('+'+(50*e.settings.moedas)+' moedas! Você aparou uma pipa voada.');
     }
     continue;
    }
-   const speed = .65 + Math.min(elapsed / 180, .6);
-   rival.x = clamp(rival.homeX + Math.sin(elapsed * speed + rival.phase) * 72, 25, W - 25);
-   rival.y = clamp(rival.homeY + Math.cos(elapsed * .75 + rival.phase) * 48, 65, H - 135);
-   const cycle = (elapsed + rival.phase) % 5.3;
-   rival.pull = cycle > 3.6;
-   rival.warn = cycle > 3.1 && !rival.pull;
+   const speed = (.48 + Math.min(elapsed / 180, .6))*pace;
+   rival.x = clamp(rival.homeX + Math.sin(elapsed * speed + rival.phase) * 72, 45, W - 45);
+   rival.y = clamp(rival.homeY + Math.cos(elapsed * .75*pace + rival.phase) * 48, 65, H - 135);
+   const period=6.3/pace,cycle=(elapsed+rival.phase)%period;
+   rival.pull=cycle>period*.73;
+   rival.warn=cycle>period*.6&&!rival.pull;
    if (elapsed < 2.3 || rival.age < 1.1) continue;
    const contact = crossing(playerLine, linePoints(rival, rival.anchor, rival.pull));
    if (!contact) continue;
    if (pulling) {
     rival.cut = true;
     rival.pull = false;
-    cuts++;
+    cuts++;e.reward(10);
     burst(contact, '#fff59a');
     sound.play('cut');
     notices.push({ x: clamp(contact.x, 75, W - 75), y: contact.y - 12, life: 1.1, text: 'CORTOU! ✦' });
-    e.announce('Cortou! Encoste na pipa voada para ganhar 50 moedas.');
+    e.announce('Cortou! Encoste na pipa voada para ganhar mais moedas.');
+    if(cuts>=targetCuts){e.reward(50);e.finish(true,'Rei do céu!',`Você cortou ${cuts} pipas e concluiu a meta da fase!`);return;}
    } else if (rival.pull) {
     player.cut = true;
     burst(contact, '#ff76a8');
     sound.play('cut');
-    e.stats(`Cortes ${cuts} · Aparadas ${catches}`);
+    e.stats(`Cortes ${cuts}/${targetCuts} · Aparadas ${catches}`);
     e.finish(false, 'Sua linha foi cortada!', `Você fez ${cuts} cortes e aparou ${catches} pipas. Suas moedas já estão no saldo.`);
     $('#startGame').textContent = 'JOGAR NOVAMENTE ▶';
     return;
@@ -1818,7 +1962,7 @@ function createKiteDuel(e) {
   rivals = rivals.filter(rival => !rival.caught && rival.y < H + 40);
   spawnClock += dt;
   const liveRivals = rivals.filter(rival => !rival.cut).length;
-  if (spawnClock > 1.8 && liveRivals < Math.min(5, 3 + Math.floor(elapsed / 40)) && rivals.length < 9) {
+  if (spawnClock > 1.8 && liveRivals < Math.min(6, 2+Math.floor(e.settings.stage/2)+(e.settings.difficulty==='dificil'?1:0)) && rivals.length < 9) {
    spawnRival(cuts + rivals.length);
    spawnClock = 0;
   }
@@ -1831,12 +1975,12 @@ function createKiteDuel(e) {
   sparks = sparks.filter(spark => spark.life > 0);
   for (const notice of notices) { notice.life -= dt; notice.y -= 22 * dt; }
   notices = notices.filter(notice => notice.life > 0);
-  e.stats(`Cortes ${cuts} · Aparadas ${catches}`);
+  e.stats(`Cortes ${cuts}/${targetCuts} · Aparadas ${catches}`);
  }
  function drawLine(points, taut, rival = false) {
   ctx.save();
   ctx.strokeStyle = taut ? (rival ? '#ffb3f4' : '#ffffff') : '#ffffffc9';
-  ctx.lineWidth = rival ? (taut ? 1.8 : .9) : (taut ? 3 : 1.6);
+  ctx.lineWidth = rival ? (taut ? 2.5 : 1.5) : (taut ? 4 : 2.5);
   if (taut && !e.reducedMotion) { ctx.shadowColor = rival ? '#ff47ae' : '#fff6c5'; ctx.shadowBlur = 10; }
   ctx.beginPath();
   points.forEach((point, index) => index === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y));
@@ -1845,18 +1989,18 @@ function createKiteDuel(e) {
  function drawKite(kite, style, color, own = false) {
   ctx.save(); ctx.translate(kite.x, kite.y);
   ctx.rotate(kite.cut ? kite.angle : Math.sin(elapsed * 2 + (kite.phase || 0)) * .11);
-  ctx.scale(own ? 1.13 : .66, own ? 1.13 : .66);
+  ctx.scale((own ? 1.13 : .66)*S, (own ? 1.13 : .66)*S);
   // A pipa em primeiro plano tem rabiola mais longa; as rivais parecem distantes.
   const tailLength = own ? 19 : 13;
   ctx.strokeStyle = own ? '#ecffb0' : '#fff9'; ctx.lineWidth = own ? 1.8 : 1.3;
   ctx.beginPath(); ctx.moveTo(0, 24);
   for (let i = 1; i <= tailLength; i++) {
    const x = Math.sin(elapsed * 3.3 - i * .44) * (3 + i * 1.1);
-   ctx.lineTo(x, 24 + i * 6);
+   ctx.lineTo(x, 24 + i * (own ? 3.1 : 4.2));
   }
   ctx.stroke();
   for (let i = 2; i <= tailLength; i += 2) {
-   const x = Math.sin(elapsed * 3.3 - i * .44) * (3 + i * 1.1), y = 24 + i * 6;
+   const x = Math.sin(elapsed * 3.3 - i * .44) * (3 + i * 1.1), y = 24 + i * (own ? 3.1 : 4.2);
    ctx.fillStyle = own ? (i % 4 ? '#d5ff48' : '#f331b8') : color;
    ctx.beginPath(); ctx.moveTo(x - 5, y - 3); ctx.lineTo(x + 5, y + 3); ctx.lineTo(x + 5, y - 3); ctx.lineTo(x - 5, y + 3); ctx.closePath(); ctx.fill();
   }
@@ -1941,7 +2085,7 @@ function createKiteDuel(e) {
  return {
   reset, update, draw, refresh, clearInput,
   key(code) { if (code === 'Space') kick(); },
-  instructions: 'Arraste para guiar. Segure PUXAR no cruzamento das linhas para cortar. Encoste na pipa voada para aparar e ganhar 50 moedas. Linha frouxa contra rival puxando? Cuidado!',
+  instructions: 'Corte a quantidade de pipas indicada na meta. Arraste para guiar; segure PUXAR quando as linhas se cruzarem. Apare as voadas para ganhar mais moedas. Use SOLTAR e TENTEAR para controlar a pipa.',
   help: 'Arraste ou use WASD/setas. Espaço: Puxar; Q: Soltar (subir com linha frouxa); E: Tentear (controle fino). Os quatro comandos ficam à direita. Pipa rival com linha rosa brilhante está tensionando.'
  };
 }
@@ -1949,7 +2093,8 @@ function createKiteDuel(e) {
 // 5. DRIFT TAG BLOX — arena original, drift com inércia e bomba por contato.
 function createDriftTag(e) {
  const { ctx, W, H, canvas, listen, keys } = e;
- const RADIUS = 14, ROUND_SECONDS = 15;
+ const S=e.visualScale, targetRounds=e.settings.target;
+ const RADIUS = 16*S, ROUND_SECONDS = 15;
  const barriers = [
   { x:111,y:119,w:76,h:27,color:'#a26ef3' },
   { x:293,y:334,w:76,h:27,color:'#fd65ab' },
@@ -2008,7 +2153,7 @@ function createDriftTag(e) {
   $('#driftBombOwner').textContent = transition > 0 ? 'NOVA BOMBA…' : holder === 0 ? '💣 BOMBA: VOCÊ!' : '💣 BOMBA: ' + (cars[holder]?.name || '—');
   $('#driftTimer').textContent = transition > 0 ? 'PREPARE-SE' : Math.max(0,clock).toFixed(1) + ' s';
   raceHUD.classList.toggle('danger', holder === 0 && clock <= 5 && transition <= 0);
-  $('#driftRound').textContent = `RODADA ${round} · ${live.length} CARROS`;
+  $('#driftRound').textContent = `META ${survived}/${targetRounds} · ${live.length} CARROS`;
   e.stats(`${live.length} carros · ${survived} rodadas · ${player?.alive ? (holder === 0 ? 'Passe a bomba!' : 'Desvie dos rivais!') : 'Assistindo à final'}`);
  }
  function clearInput() {
@@ -2054,7 +2199,7 @@ function createDriftTag(e) {
   const aheadX = car.x+Math.cos(car.angle)*46, aheadY = car.y+Math.sin(car.angle)*46;
   for (const wall of barriers) {
    const cx = wall.x+wall.w/2, cy = wall.y+wall.h/2;
-   if (aheadX > wall.x-23 && aheadX < wall.x+wall.w+23 && aheadY > wall.y-23 && aheadY < wall.y+wall.h+23) {
+   if (aheadX > wall.x-RADIUS-8 && aheadX < wall.x+wall.w+RADIUS+8 && aheadY > wall.y-RADIUS-8 && aheadY < wall.y+wall.h+RADIUS+8) {
     const norm = Math.hypot(car.x-cx,car.y-cy) || 1;
     tx += (car.x-cx)/norm*2.7; ty += (car.y-cy)/norm*2.7;
    }
@@ -2073,10 +2218,10 @@ function createDriftTag(e) {
   if (car.wasDrifting && !input.drift && car.charge > .12) {
    car.boost = .45+car.charge*.3; car.charge = 0;
    if (!car.id) sound.play('jump');
-   burst(car.x-Math.cos(car.angle)*15,car.y-Math.sin(car.angle)*15,'#67faff',5);
+   burst(car.x-Math.cos(car.angle)*18*S,car.y-Math.sin(car.angle)*18*S,'#67faff',5);
   }
   car.wasDrifting = input.drift;
-  const speed = input.speed + (car.boost > 0 ? 69 : 0);
+  const speed = (input.speed + (car.boost > 0 ? 69 : 0))*e.settings.pace*(.9+(e.settings.stage-1)*.04)*(car.id?1+(e.settings.stage-1)*.025:1);
   const grip = input.drift ? 1.65 : 6.8;
   const blend = 1-Math.exp(-grip*dt);
   car.vx += (Math.cos(car.angle)*speed-car.vx)*blend;
@@ -2093,7 +2238,7 @@ function createDriftTag(e) {
   car.trailClock += dt;
   if ((input.drift || car.boost > 0) && car.trailClock > .045) {
    car.trailClock = 0;
-   const px = car.x-Math.cos(car.angle)*12, py = car.y-Math.sin(car.angle)*12;
+   const px = car.x-Math.cos(car.angle)*18*S, py = car.y-Math.sin(car.angle)*18*S;
    if (input.drift) tracks.push({x:px,y:py,angle:car.angle,life:3.3});
    if (!e.reducedMotion || car.id === 0) particles.push({x:px,y:py,vx:-car.vx*.12,vy:-car.vy*.12,life:.45,max:.45,size:4,color:car.boost>0?'#68faff':car.color});
   }
@@ -2122,19 +2267,13 @@ function createDriftTag(e) {
   }
  }
  function eliminateHolder() {
-  const loser=cars[holder];if (!loser?.alive) return;
+  const loser=cars[holder];if(!loser?.alive)return;
   loser.alive=false;loser.vx=0;loser.vy=0;loser.boost=0;
   burst(loser.x,loser.y,'#ffb643',32);bursts.push({x:loser.x,y:loser.y,life:.65});sound.play('hit');
-  if (cars[0].alive) {survived++;e.reward(25);announce('RODADA SOBREVIVIDA! +25 moedas 🪙');}
-  else if (loser.id===0) {clearInput();announce('Seu carro foi eliminado. Assista à final!');}
-  const live=survivors();holder=-1;
-  if (live.length===1) {
-   finished=true;const won=live[0].id===0;
-   if (won) e.reward(100);
-   e.finish(won,won?'ÚLTIMO CARRO! 🏆':'Vitória de '+live[0].name,
-    won?`Você venceu o Drift Tag Blox! ${survived} rodadas sobrevividas e +100 moedas pela vitória.`:`Você sobreviveu a ${survived} rodada(s). Tente outra estratégia de drift na próxima!`);
-  } else {round++;transition=1.25;}
-  refresh();
+  if(!cars[0].alive){finished=true;clearInput();e.finish(false,'A bomba explodiu!',`Você sobreviveu a ${survived} de ${targetRounds} rodada(s). Tente passar a bomba mais cedo!`);refresh();return;}
+  survived++;e.reward(25);announce('RODADA SOBREVIVIDA! +25 moedas base');
+  if(survived>=targetRounds){finished=true;e.reward(75);e.finish(true,'META DA FASE CONQUISTADA!',`Você sobreviveu a ${survived} rodada(s) e concluiu o desafio da fase!`);refresh();return;}
+  holder=-1;round++;transition=1.25;refresh();
  }
  function update(dt) {
   if (finished) return;
@@ -2163,7 +2302,7 @@ function createDriftTag(e) {
   ctx.fillStyle=color;ctx.font=`600 ${size}px Fredoka, Arial, sans-serif`;ctx.textAlign='center';ctx.fillText(text,x,y);
  }
  function drawCar(car) {
-  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.angle+Math.PI/2);
+  ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.angle+Math.PI/2);ctx.scale(S,S);
   if(!car.alive){ctx.globalAlpha=.25;ctx.fillStyle='#181824';ctx.fillRect(-14,-18,28,36);ctx.restore();return;}
   if(car.id===0){ctx.strokeStyle='#82f7ff';ctx.lineWidth=2;ctx.shadowColor='#29e9ff';ctx.shadowBlur=9;ctx.strokeRect(-16,-22,32,44);ctx.shadowBlur=0;}
   if(car.boost>0){ctx.fillStyle='#5ff9ffa0';ctx.beginPath();ctx.moveTo(-8,16);ctx.lineTo(0,30+Math.sin(elapsed*34)*7);ctx.lineTo(8,16);ctx.closePath();ctx.fill();}
@@ -2173,12 +2312,12 @@ function createDriftTag(e) {
   ctx.fillStyle='#fff4a0';ctx.fillRect(-8,-17,5,3);ctx.fillRect(3,-17,5,3);ctx.fillStyle='#fc477c';ctx.fillRect(-8,14,5,3);ctx.fillRect(3,14,5,3);
   ctx.restore();
   if(holder===car.id){
-   ctx.save();ctx.translate(car.x,car.y-2);ctx.shadowColor='#ff6452';ctx.shadowBlur=14+Math.sin(elapsed*12)*5;
+   ctx.save();ctx.translate(car.x,car.y-2);ctx.scale(S,S);ctx.shadowColor='#ff6452';ctx.shadowBlur=14+Math.sin(elapsed*12)*5;
    ctx.fillStyle='#211c35';ctx.strokeStyle='#ffe34f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
    ctx.strokeStyle='#ffb745';ctx.beginPath();ctx.moveTo(4,-8);ctx.quadraticCurveTo(10,-19,15,-12);ctx.stroke();ctx.fillStyle='#fff16b';ctx.fillRect(13,-15,5,5);
    label(String(Math.ceil(clock)),0,4,'#ffffff',11);ctx.restore();
   }
-  label(car.name,car.x,car.y-27,car.id===0?'#123d59':'#3d3257',10);
+  label(car.name,car.x,car.y-27*S,car.id===0?'#123d59':'#3d3257',14);
  }
  function draw() {
   ctx.fillStyle='#283550';ctx.fillRect(0,0,W,H);
@@ -2194,7 +2333,7 @@ function createDriftTag(e) {
    for(let i=0;i<3;i++){const x=ramp.x+16+i*18;ctx.beginPath();ctx.moveTo(x-5,ramp.y+9);ctx.lineTo(x+3,ramp.y+15);ctx.lineTo(x-5,ramp.y+21);ctx.stroke();}
   }
   for(const mark of tracks){
-   ctx.save();ctx.translate(mark.x,mark.y);ctx.rotate(mark.angle);ctx.globalAlpha=Math.min(.45,mark.life/3.3*.45);ctx.strokeStyle='#181824';ctx.lineWidth=2.5;
+   ctx.save();ctx.translate(mark.x,mark.y);ctx.rotate(mark.angle);ctx.scale(S,S);ctx.globalAlpha=Math.min(.45,mark.life/3.3*.45);ctx.strokeStyle='#181824';ctx.lineWidth=2.5;
    ctx.beginPath();ctx.moveTo(-4,-9);ctx.lineTo(5,-9);ctx.moveTo(-4,9);ctx.lineTo(5,9);ctx.stroke();ctx.restore();
   }
   for(const wall of barriers){drawStudBlock(ctx,wall.x,wall.y,wall.w,wall.h,wall.color,{depth:7,spacing:15});}
@@ -2207,8 +2346,8 @@ function createDriftTag(e) {
  }
  return {
   reset,update,draw,refresh,clearInput,
-  instructions:'A bomba começa com você! Vire e encoste em um rival para passar antes dos 15 segundos. Segure DRIFT e solte para usar o nitro. O último carro vence: +25 moedas por rodada sobrevivida e +100 pela vitória!',
-  help:'Mobile: o carro acelera sozinho. ◀/▶ viram; segure DRIFT e solte para nitro. PC: A/D ou ←/→; W/↑ acelera, S/↓ freia; Espaço derrapa. Se eliminado, você pode assistir à final.'
+  instructions:'Sobreviva ao número de eliminações da meta. A bomba começa com você: vire e encoste em um rival antes dos 15 segundos! Segure DRIFT e solte para usar o nitro. Se explodir, tente de novo.',
+  help:'Mobile: o carro acelera sozinho. ◀/▶ viram; segure DRIFT e solte para nitro. PC: A/D ou ←/→; W/↑ acelera, S/↓ freia; Espaço derrapa.'
  };
 }
 
