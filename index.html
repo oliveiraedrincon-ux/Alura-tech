@@ -62,48 +62,57 @@ dialog{border:0;background:white;color:var(--ink);border-radius:24px;padding:0;w
 .access-card{background:white;border:1px solid #e8ddf1;border-radius:25px;padding:28px;box-shadow:0 12px 40px #65337f15}.access-card h2{font:600 28px 'Fredoka',Arial,sans-serif;margin:0 0 5px}.access-caption{font-size:12px;color:var(--muted);margin:0 0 22px}.access-tabs{display:grid;grid-template-columns:1.15fr 1fr;gap:5px;border-radius:13px;background:#f0eaf6;padding:5px;margin-bottom:19px}.access-tabs button{background:transparent;color:#796288;border-radius:9px;padding:11px 7px;font:600 11px 'Poppins',sans-serif;min-height:44px}.access-tabs button[aria-selected="true"]{color:white;background:var(--gradient);box-shadow:0 3px 7px #833ab42a}.access-card form>label:not(.consent-label){display:block;margin:13px 0 6px;font-size:12px;font-weight:600}.access-card input:not([type="checkbox"]){width:100%;border:2px solid #e4dced;background:#fbfaff;border-radius:11px;padding:12px;font:14px 'Poppins',Arial,sans-serif;min-height:46px;color:#2b223d}.access-card input::placeholder{color:#9b90a7;font-size:12px}.consent-label{display:flex;align-items:flex-start;gap:9px;margin:17px 0;font-size:10px;line-height:1.7;color:#736381;cursor:pointer}.consent-label input{flex-shrink:0;margin:3px 0 0;width:18px;height:18px;accent-color:#913fb7}.access-submit{width:100%;margin-top:10px;min-height:48px;padding:12px;border-radius:12px;background:linear-gradient(120deg,#08b765,#00c853);color:white;box-shadow:0 4px 0 #088248;font:600 16px 'Fredoka',Arial,sans-serif}.access-submit:active{transform:translateY(3px);box-shadow:none}.access-submit:disabled{opacity:.65;cursor:wait}.access-feedback{font-size:12px;line-height:1.6;color:#b02959;margin:14px 0 0;min-height:0}.access-feedback:empty{display:none}.access-local-note{font-size:10px;color:var(--muted);margin:18px 0 0;text-align:center}.access-details{margin-top:18px;padding-top:14px;border-top:1px solid #eee8f3;font-size:10px;color:#84718e}.access-details summary{cursor:pointer;font-weight:600}.access-details p{line-height:1.8}.logout-button{background:#f0e9f7;color:#7a4c91;font-size:10px;border-radius:8px;padding:5px 9px;min-height:29px;margin-top:4px}.profile-name{max-width:150px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.account-notice{width:min(1190px,calc(100% - 32px));margin:15px auto}
 @media(max-width:800px){.access-layout{grid-template-columns:1fr;max-width:450px;gap:23px}.access-intro .logo{font-size:30px}.access-art{display:none}.access-intro h1{font-size:35px;margin:22px 0 11px}.access-intro h1 br{display:none}.access-intro p{margin:0;font-size:12px}.access-perks{margin-top:15px}.access-perks span{font-size:10px}.access-card{padding:22px}.access-screen{padding:24px 18px}.access-intro h1 em{display:block}.profile-name{max-width:105px}.access-card h2{font-size:26px}}
 
-/* Janela de jogo responsiva. O mundo é quadrado e os controles usam o espaço
-   restante, incluindo layout lateral em celular deitado e telas widescreen. */
-#gameDialog{width:min(1100px,calc(100vw - 20px));max-width:none;max-height:none;height:auto;margin:auto;overflow:hidden;padding:0}
-#gameViewport{display:flex;flex-direction:column;height:var(--game-view-height,calc(100dvh - 20px));width:100%;min-height:0;overflow:hidden;background:white;--hud-scale:1}
-#gameViewport>.modal-header{flex-shrink:0;min-height:46px;padding:12px 53px 12px 16px}
-#gameViewport .modal-header h2{font-size:clamp(18px,2.5vw,25px);margin:0}
-#gameDialog #gameBody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:'toolbar' 'stage' 'controls' 'notes' 'help';gap:8px;padding:10px 12px 12px;overflow:hidden}
-#gameDialog #gameBody.game-wide{grid-template-columns:minmax(0,1fr) var(--controls-width,230px);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:'toolbar toolbar' 'stage controls' 'stage notes' 'stage help'}
-#gameDialog .play-toolbar{grid-area:toolbar;justify-content:flex-end;margin:0;min-height:34px;flex-shrink:0}
-#gameDialog .play-toolbar>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-#gameDialog #gameControls{grid-area:controls;min-width:0;min-height:0;display:flow-root;overflow:auto;padding:0 3px 5px}
-#gameDialog #gameControls>button{margin-top:0}
-#gameDialog #gameControls .arena-pad{margin:0}
-#gameDialog #gameAnnouncement{grid-area:notes;min-height:0;margin:0;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
-#gameDialog #gameHelp{grid-area:help;margin:0;max-width:none;font-size:10px;line-height:1.45}
-#gameDialog .canvas-shell{grid-area:stage;align-self:center;justify-self:center;width:var(--canvas-size,300px);height:var(--canvas-size,300px);max-height:none;max-width:none;aspect-ratio:1;margin:0;min-width:0;min-height:0}
-#gameDialog canvas{width:100%;height:100%;display:block}
-#gameDialog #fullscreenButton{background:linear-gradient(#aa69ed,#7f48c6);white-space:nowrap;font-size:11px;min-height:34px;padding:4px 10px}
-#gameDialog.css-fullscreen{position:fixed;inset:0;margin:0;width:100vw;width:100dvw;height:100vh;height:100dvh;border:0;border-radius:0;max-height:none;max-width:none;box-shadow:none}
-#gameDialog.css-fullscreen #gameViewport,#gameViewport:fullscreen{width:100vw;width:100dvw;height:var(--game-view-height,100dvh);border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#gameViewport:-webkit-full-screen{width:100vw;height:var(--game-view-height,100vh);background:white;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* Somente apresentação dos jogos: viewport completo e barra compacta. */
+#gameDialog,#gameDialog.css-fullscreen{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;z-index:9999;overflow:hidden;box-shadow:none}
+#gameViewport,#gameDialog.css-fullscreen #gameViewport{position:relative;display:flex;flex-direction:column;width:100%;height:var(--game-view-height,100dvh);min-height:0;overflow:hidden;padding:0;background:#15183c;--hud-scale:1}
+#gameViewport>.modal-header{position:relative;display:flex;align-items:center;gap:6px;flex:0 0 44px;height:44px;min-height:0;max-height:44px;padding:4px 45px 4px 8px;overflow:hidden}
+#gameViewport .modal-header h2{flex:1;min-width:0;margin:0;font-size:clamp(13px,2vw,21px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gameViewport .modal-header .close{top:5px;right:6px;width:30px;height:30px;font-size:21px}
+#gameViewport .play-toolbar{flex-shrink:0;display:flex;align-items:center;margin:0;min-height:0;gap:0}
+#gameViewport .play-toolbar>div{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
+#gameViewport .pause,#gameViewport #fullscreenButton{min-height:30px;height:30px;padding:2px 7px;font-size:11px;white-space:nowrap}
+#gameViewport #fullscreenButton{background:linear-gradient(#aa69ed,#7f48c6)}
+#gameViewport .modal-header .session-money{flex-shrink:0;min-width:0;gap:3px;padding:3px 6px;border-radius:10px;box-shadow:none}
+#gameViewport .modal-header .session-money>span{font-size:17px}
+#gameViewport .modal-header .session-money small{display:none}
+#gameViewport .modal-header .session-money strong{font-size:16px;line-height:1}
+#gameDialog #gameBody,#gameDialog #gameBody.game-wide{position:relative;flex:1;display:block;width:100%;height:calc(100dvh - 44px);min-height:0;min-width:0;margin:0;padding:0;overflow:hidden}
+#gameDialog .canvas-shell{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;margin:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+#gameDialog .canvas-shell:has(.game-overlay:not([hidden])){z-index:20}
+#gameDialog canvas{display:block;width:100%;height:100%;margin:0;border:0;touch-action:none}
+#gameDialog #gameControls{position:absolute;z-index:7;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:0;padding:0;pointer-events:none}
+#gameDialog #gameControls button{pointer-events:auto}
+#gameDialog #gameControls>button{width:min(360px,100%);margin:0}
+#gameDialog #gameControls .arena-pad{margin:0 auto 0 0;pointer-events:auto}
+#gameDialog #gameControls .kite-tip{max-width:min(340px,55%);margin:0 auto 0 0;padding:3px 6px;border-radius:6px;background:#ffffffdf;font-size:10px;line-height:1.3;text-align:left}
+#gameDialog #gameAnnouncement,#gameDialog #gameHelp{position:absolute;z-index:5;left:8px;right:8px;max-width:460px;max-height:30px;margin:0 auto;padding:2px 5px;border-radius:5px;background:#ffffffdf;font-size:10px;line-height:1.25;text-align:center;overflow:hidden;pointer-events:none}
+#gameDialog #gameAnnouncement{bottom:94px;min-height:0}
+#gameDialog #gameHelp{bottom:59px}
+#gameDialog #gameAnnouncement:empty,#gameDialog #gameHelp:empty{display:none}
+#gameDialog[data-game="javascript"] #gameAnnouncement,#gameDialog[data-game="javascript"] #gameHelp{left:190px;right:8px;margin:0;max-width:400px}
+#gameDialog[data-game="javascript"] #gameAnnouncement{bottom:43px}
+#gameDialog[data-game="javascript"] #gameHelp{bottom:8px}
+#gameDialog[data-game="eventos"] #gameAnnouncement,#gameDialog[data-game="eventos"] #gameHelp{left:8px;right:calc(145px * var(--hud-scale));margin:0;max-width:340px}
+#gameDialog[data-game="eventos"] #gameAnnouncement{bottom:77px}
+#gameDialog[data-game="eventos"] #gameHelp{bottom:42px}
+#gameViewport .game-hud{padding:9px}
+#gameViewport .mini-leaderboard{width:calc(132px * var(--hud-scale));margin-left:auto;padding:calc(7px * var(--hud-scale)) calc(9px * var(--hud-scale))}
+#gameViewport .mini-leaderboard>b{font-size:calc(9px * var(--hud-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gameViewport .mini-leaderboard>span{font-size:calc(10px * var(--hud-scale))}
+#gameViewport .arena-abilities{right:max(8px,env(safe-area-inset-right));width:calc(88px * var(--hud-scale));gap:calc(10px * var(--hud-scale))}
+#gameViewport .ability-button{min-height:calc(71px * var(--hud-scale))}
+#gameViewport .ability-button>span{font-size:calc(24px * var(--hud-scale))}
+#gameViewport .ability-button>b{font-size:calc(12px * var(--hud-scale))}
+#gameViewport .ability-button>small{font-size:calc(10px * var(--hud-scale))}
+#gameViewport .kite-tactics{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:calc(131px * var(--hud-scale));gap:calc(8px * var(--hud-scale))}
+#gameViewport .tactic-button{min-height:calc(40px * var(--hud-scale));font-size:calc(12px * var(--hud-scale));padding:calc(5px * var(--hud-scale))}
+#gameViewport .tactic-button span{font-size:calc(17px * var(--hud-scale))}
+#gameViewport .tycoon-shop{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));grid-template-columns:repeat(2,minmax(90px,150px));justify-content:space-between;column-gap:0;row-gap:12px}
+#gameViewport .tycoon-shop .upgrade{min-height:calc(64px * var(--hud-scale))}
+#gameViewport .tycoon-shop .upgrade span{font-size:calc(12px * var(--hud-scale))}
+#gameViewport .tycoon-shop .upgrade small{font-size:calc(9px * var(--hud-scale))}
 body.game-fullscreen-open{overflow:hidden;overscroll-behavior:none}
-#gameViewport .session-money{padding:calc(7px * var(--hud-scale)) calc(11px * var(--hud-scale));min-width:calc(99px * var(--hud-scale));gap:calc(7px * var(--hud-scale));border-radius:calc(18px * var(--hud-scale))}
-#gameViewport .session-money>span{font-size:calc(25px * var(--hud-scale))}#gameViewport .session-money small{font-size:calc(8px * var(--hud-scale))}#gameViewport .session-money strong{font-size:calc(21px * var(--hud-scale))}
-#gameViewport .mini-leaderboard{width:calc(132px * var(--hud-scale));padding:calc(7px * var(--hud-scale)) calc(9px * var(--hud-scale))}
-#gameViewport .mini-leaderboard>b{font-size:calc(9px * var(--hud-scale));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gameViewport .mini-leaderboard>span{font-size:calc(10px * var(--hud-scale))}
-#gameViewport .arena-abilities{width:calc(88px * var(--hud-scale));gap:calc(10px * var(--hud-scale))}#gameViewport .ability-button{min-height:calc(71px * var(--hud-scale))}#gameViewport .ability-button>span{font-size:calc(24px * var(--hud-scale))}#gameViewport .ability-button>b{font-size:calc(12px * var(--hud-scale))}#gameViewport .ability-button>small{font-size:calc(10px * var(--hud-scale))}
-#gameViewport .kite-tactics{width:calc(131px * var(--hud-scale));gap:calc(8px * var(--hud-scale))}#gameViewport .tactic-button{min-height:calc(40px * var(--hud-scale));font-size:calc(12px * var(--hud-scale));padding:calc(5px * var(--hud-scale))}#gameViewport .tactic-button span{font-size:calc(17px * var(--hud-scale))}
-#gameViewport .tycoon-shop .upgrade span{font-size:calc(12px * var(--hud-scale))}#gameViewport .tycoon-shop .upgrade small{font-size:calc(9px * var(--hud-scale))}#gameViewport .tycoon-shop .upgrade{min-height:calc(64px * var(--hud-scale))}
-#gameViewport.compact-hud #gameControls .kite-tactics,#gameViewport.compact-hud #gameControls .arena-abilities,#gameViewport.compact-hud #gameControls .tycoon-shop{position:static;inset:auto;width:100%;margin-top:8px;gap:8px;pointer-events:auto}
-#gameViewport.compact-hud #gameControls .tycoon-shop{grid-template-columns:1fr 1fr;column-gap:8px;row-gap:9px;display:grid}#gameViewport.compact-hud #gameControls .tycoon-shop[hidden]{display:none}
-#gameViewport.compact-hud .tycoon-shop .upgrade{min-height:58px}#gameViewport.compact-hud .tycoon-shop .upgrade span{font-size:11px}#gameViewport.compact-hud .tycoon-shop .upgrade small{font-size:9px}
-#gameViewport.compact-hud #gameControls .arena-abilities{display:grid;grid-template-columns:1fr 1fr}#gameViewport.compact-hud #gameControls .arena-abilities[hidden]{display:none}
-#gameViewport.compact-hud .ability-button{min-height:58px}#gameViewport.compact-hud .ability-button>span{font-size:20px}#gameViewport.compact-hud .ability-button>b{font-size:11px}#gameViewport.compact-hud .ability-button>small{font-size:10px}
-#gameViewport.compact-hud .tactic-button{min-height:35px;font-size:11px;padding:5px}#gameViewport.compact-hud .tactic-button span{font-size:15px}
-/* Em celular deitado, as instruções cedem espaço aos comandos de toque. */
-#gameViewport.compact-hud #gameHelp{max-height:22px;overflow:auto;line-height:1.25}
-#gameViewport.compact-hud #gameAnnouncement{max-height:28px;overflow:auto}
-#gameViewport.compact-hud .kite-tip{margin:0;font-size:10px;line-height:1.3}
-#gameViewport.compact-hud #gameControls .kite-tactics{gap:6px;margin-top:6px}
-#gameViewport.compact-hud .tactic-button{min-height:38px}
-@media(max-height:480px){#gameViewport>.modal-header{min-height:37px;padding-top:7px;padding-bottom:7px}#gameDialog #gameBody{gap:6px;padding:6px 8px}#gameDialog #gameHelp{font-size:9px}#gameDialog #gameAnnouncement{font-size:10px}#gameDialog .play-toolbar{min-height:30px}#gameDialog .pause,#gameDialog #fullscreenButton{min-height:30px;padding:2px 7px;font-size:10px}}
+@media(max-width:700px){#gameViewport>.modal-header{gap:4px;padding-left:5px;padding-right:39px}#gameViewport .modal-header h2{font-size:13px}#gameViewport .play-toolbar>div{gap:4px}#gameViewport #fullscreenButton,#gameViewport #soundToggle{width:30px;padding:0;font-size:0}#gameViewport #fullscreenButton:before{content:'⛶';font-size:19px}#gameViewport #soundToggle:before{content:'🔊';font-size:15px}#gameViewport #soundToggle[aria-pressed="true"]:before{content:'🔇'}#gameViewport #pause{font-size:10px;width:53px;padding:2px}#gameViewport .modal-header .session-money{padding:3px 4px}#gameViewport .modal-header .session-money>span{font-size:13px}#gameViewport .modal-header .session-money strong{font-size:13px}#gameDialog #gameHelp{font-size:9px}}
 
 </style>
 </head>
@@ -844,6 +853,12 @@ function mountGame(id) {
   running: () => phase === 'running',
   point(event) {
    const rect = canvas.getBoundingClientRect();
+   // Inverte apenas a transformação visual; ações e coordenadas do jogo continuam iguais.
+   const scale = Number(canvas.dataset.viewScale);
+   if (scale > 0) return {
+    x: ((event.clientX - rect.left) * canvas.width / rect.width - Number(canvas.dataset.viewX)) / scale,
+    y: ((event.clientY - rect.top) * canvas.height / rect.height - Number(canvas.dataset.viewY)) / scale
+   };
    return { x: (event.clientX - rect.left) / rect.width * W, y: (event.clientY - rect.top) / rect.height * H };
   },
   reward(amount) { runCoins += amount; grant(amount); $('#sessionMoney').textContent = '$ ' + runCoins.toLocaleString('pt-BR'); sound.play('coin'); },
@@ -919,107 +934,83 @@ function mountGame(id) {
  return cleanup;
 }
 
-// O mundo dos jogos permanece 480×480. O Canvas muda apenas sua resolução
-// física e escala, mantendo proporção, colisões e coordenadas de toque.
+// Somente o enquadramento muda: mundo 480×480, sem esticar os gráficos.
+// O buffer acompanha a área visível; as faixas restantes mantêm o fundo do modal.
 function setupResponsiveGame(redraw) {
  const dialog = $('#gameDialog'), viewport = $('#gameViewport'), body = $('#gameBody');
- const canvas = $('#arcade'), shell = body.querySelector('.canvas-shell');
- const button = $('#fullscreenButton');
- const floatingControls = body.querySelector('.kite-tactics, .arena-abilities, .tycoon-shop');
+ const canvas = $('#arcade');
+ const button = $('#fullscreenButton'), root = document.documentElement;
+ const header = viewport.querySelector('.modal-header');
+ const toolbar = body.querySelector('.play-toolbar');
+ const money = body.querySelector('.session-money');
+ // Consolida os mesmos elementos de HUD na barra de 44 px, sem duplicar controles.
+ header.insertBefore(money, header.querySelector('.close'));
+ header.insertBefore(toolbar, header.querySelector('.close'));
  const controller = new AbortController();
  const { signal } = controller;
  let disposed = false, frame = 0;
  const listen = (target, name, action) => target.addEventListener(name, action, { signal });
- function nativeActive() { return document.fullscreenElement === viewport || document.webkitFullscreenElement === viewport; }
- function expanded() { return nativeActive() || dialog.classList.contains('css-fullscreen'); }
+ function nativeActive() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
  function syncButton() {
-  const active = expanded();
+  const active = nativeActive();
   button.textContent = active ? '⛶ SAIR DA TELA CHEIA' : '⛶ TELA CHEIA';
-  button.setAttribute('aria-pressed', active);
-  document.body.classList.toggle('game-fullscreen-open', active);
+  button.setAttribute('aria-pressed', String(active));
   schedule();
  }
- function schedule() { if (!disposed) { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); } }
+ function schedule() {
+  if (!disposed) { cancelAnimationFrame(frame); frame = requestAnimationFrame(layout); }
+ }
  function layout() {
   if (disposed || !dialog.open) return;
   const height = window.visualViewport?.height || window.innerHeight;
-  const width = window.visualViewport?.width || window.innerWidth;
-  viewport.style.setProperty('--game-view-height', Math.max(180, height - (expanded() ? 0 : 20)) + 'px');
-  const availableWidth = Math.min(width, viewport.clientWidth || width);
-  const wide = availableWidth >= 660 && availableWidth > height * 1.05;
-  body.classList.toggle('game-wide', wide);
-  const side = clamp(availableWidth * .26, 170, 260);
-  body.style.setProperty('--controls-width', side + 'px');
-  const style = getComputedStyle(body);
-  const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-  const paddingY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-  const gap = parseFloat(style.rowGap) || 8;
-  const toolbar = body.querySelector('.play-toolbar').offsetHeight;
-  let roomWidth = body.clientWidth - paddingX;
-  let roomHeight = body.clientHeight - paddingY - toolbar - gap;
-  const compact = wide && roomHeight < 340;
-  viewport.classList.toggle('compact-hud', compact);
-  if (floatingControls) {
-   const parent = compact ? $('#gameControls') : shell;
-   if (floatingControls.parentElement !== parent) parent.append(floatingControls);
-  }
-  if (wide) roomWidth -= side + gap;
-  else {
-   for (const id of ['#gameControls','#gameAnnouncement','#gameHelp']) roomHeight -= $(id).offsetHeight + gap;
-  }
-  const size = Math.max(90, Math.floor(Math.min(roomWidth, roomHeight)));
-  const sizeValue = size + 'px';
-  if (shell.style.getPropertyValue('--canvas-size') !== sizeValue) shell.style.setProperty('--canvas-size', sizeValue);
-  viewport.style.setProperty('--hud-scale', clamp((size - 6) / 480, .65, 2.5));
-  const contentWidth = Math.max(1, canvas.getBoundingClientRect().width);
-  const resolution = Math.max(1, Math.round(contentWidth * Math.min(window.devicePixelRatio || 1, 2)));
-  if (canvas.width !== resolution || canvas.height !== resolution) {
-   canvas.width = resolution; canvas.height = resolution;
-   canvas.getContext('2d').setTransform(resolution / 480, 0, 0, resolution / 480, 0, 0);
+  viewport.style.setProperty('--game-view-height', Math.max(1, height) + 'px');
+  const width = Math.max(1, canvas.clientWidth), availableHeight = Math.max(1, canvas.clientHeight);
+  const scale = Math.min(width / 480, availableHeight / 480);
+  const offsetX = (width - 480 * scale) / 2, offsetY = (availableHeight - 480 * scale) / 2;
+  canvas.dataset.viewScale = String(scale);
+  canvas.dataset.viewX = String(offsetX); canvas.dataset.viewY = String(offsetY);
+  viewport.style.setProperty('--hud-scale', clamp(Math.min(width, availableHeight) / 480, .65, 1.35));
+  if (canvas.width !== width || canvas.height !== availableHeight) {
+   canvas.width = width; canvas.height = availableHeight;
+   const ctx = canvas.getContext('2d');
+   ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+   // Mantém objetos fora do mundo original invisíveis também nas faixas laterais.
+   ctx.beginPath(); ctx.rect(0, 0, 480, 480); ctx.clip();
   }
   redraw?.();
  }
  async function leaveFullscreen() {
-  dialog.classList.remove('css-fullscreen');
   try {
-   if (document.fullscreenElement === viewport) await document.exitFullscreen();
-   else if (document.webkitFullscreenElement === viewport) document.webkitExitFullscreen?.();
-  } catch (error) { /* Mantenha o botão sincronizado mesmo ao sair pelo sistema. */ }
-  syncButton();
+   if (document.fullscreenElement) await document.exitFullscreen();
+   else if (document.webkitFullscreenElement) await document.webkitExitFullscreen?.();
+  } catch (error) { /* O modal continua no fallback CSS de 100vw × 100dvh. */ }
+  if (!disposed) syncButton();
  }
- async function toggleFullscreen() {
-  if (expanded()) { await leaveFullscreen(); return; }
+ async function enterFullscreen() {
   try {
-   // O elemento solicitado é um DIV interno. <dialog> não é um alvo válido.
-   if (viewport.requestFullscreen && document.fullscreenEnabled !== false) await viewport.requestFullscreen();
-   else if (viewport.webkitRequestFullscreen) viewport.webkitRequestFullscreen();
-   else dialog.classList.add('css-fullscreen');
-  } catch (error) { if (!disposed) dialog.classList.add('css-fullscreen'); }
+   if (root.requestFullscreen && document.fullscreenEnabled !== false) await root.requestFullscreen();
+   else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
+  } catch (error) { /* iOS/Safari: o fallback CSS já está ativo. */ }
   if (disposed) { if (nativeActive()) await leaveFullscreen(); return; }
   syncButton();
  }
- listen(button, 'click', () => { void toggleFullscreen(); });
+ listen(button, 'click', () => { void (nativeActive() ? leaveFullscreen() : enterFullscreen()); });
  listen(window, 'resize', schedule);
  listen(window, 'orientationchange', schedule);
  if (window.visualViewport) listen(window.visualViewport, 'resize', schedule);
  listen(document, 'fullscreenchange', syncButton);
  listen(document, 'webkitfullscreenchange', syncButton);
- listen(dialog, 'cancel', event => {
-  if (!expanded()) return;
-  event.preventDefault(); void leaveFullscreen();
- });
  const observer = window.ResizeObserver ? new ResizeObserver(schedule) : null;
- observer?.observe(viewport);
+ observer?.observe(body);
+ dialog.classList.add('css-fullscreen'); document.body.classList.add('game-fullscreen-open');
  layout(); schedule();
+ // Executado na própria chamada de "Jogar Agora", ainda com a ativação do toque/clique.
+ void enterFullscreen();
  return () => {
   disposed = true; cancelAnimationFrame(frame); observer?.disconnect(); controller.abort();
+  toolbar.remove(); money.remove();
   dialog.classList.remove('css-fullscreen'); document.body.classList.remove('game-fullscreen-open');
-  if (nativeActive()) {
-   try {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else document.webkitExitFullscreen?.();
-   } catch (error) {}
-  }
+  void leaveFullscreen();
  };
 }
 
