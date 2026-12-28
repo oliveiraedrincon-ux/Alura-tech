@@ -510,6 +510,15 @@ const games = [
  { id: 'drift-tag', name: 'DRIFT TAG BLOX', tag: 'CORRIDA / BOMBA', cover: 'drift', emoji: '🏎️', secondary: '💣', small: '⚡', description: 'Derrape, passe a bomba e seja o último carro da arena! Sobreviva às rodadas e ganhe moedas.' }
 ];
 
+// Destinos relativos: publique os cinco arquivos 3D na mesma pasta deste index.
+const ARQUIVOS_3D = Object.freeze({
+ 'logica': 'obby3d.html',
+ 'html-css': 'tycoon3d.html',
+ 'javascript': 'arena3d.html',
+ 'eventos': 'pipa3d.html',
+ 'drift-tag': 'drift3d.html'
+});
+
 /* Acesso local de demonstração. A verificação acontece neste navegador.
    Para autenticação entre aparelhos, use um backend com sessão no servidor. */
 const AUTH_USERS_KEY = 'codeplay.auth.users.v1';
@@ -919,6 +928,58 @@ function earnedCoins() {
  return [...totals.values()].reduce((sum, value) => sum + value, 0);
 }
 function updateWallet() { $('#coins').textContent = quizCoins() + earnedCoins(); }
+
+// Os quatro jogos mais recentes já gravam no ledger acima, por conta.
+// A primeira versão do Drift usa um contador global em drifttag3d.v1.
+// Esta ponte atribui somente os ganhos posteriores à abertura pelo portal,
+// preserva a conta de origem e não repete créditos ao voltar/recarregar.
+const DRIFT_3D_SAVE_KEY = 'drifttag3d.v1';
+const DRIFT_3D_BRIDGE_KEY = 'drifttag3d.portal-bridge.v1';
+function readDrift3DCoins() {
+ const raw = readDeviceJSON(DRIFT_3D_SAVE_KEY, null);
+ if (raw === null) return deviceStore.getItem(DRIFT_3D_SAVE_KEY) === null ? 0 : null;
+ return Number.isSafeInteger(raw.coins) ? Math.max(0, Math.min(999999999, raw.coins)) : null;
+}
+function syncDrift3DRewards() {
+ const bridge = readDeviceJSON(DRIFT_3D_BRIDGE_KEY, null);
+ if (!bridge || bridge.version !== 1 || typeof bridge.ownerId !== 'string' ||
+     typeof bridge.token !== 'string' || !/^[a-zA-Z0-9-]{6,100}$/.test(bridge.token) ||
+     !['baseline', 'last', 'offset'].every(key => Number.isSafeInteger(bridge[key]) && bridge[key] >= 0) ||
+     !registeredUsers().some(player => player.id === bridge.ownerId)) return;
+ const counter = readDrift3DCoins();
+ if (counter === null) return;
+ const key = PROFILE_PREFIX + bridge.ownerId + '.' + WALLET_PREFIX + 'drift3d.portal.' + bridge.token;
+ const stored = Number(deviceStore.getItem(key));
+ const previous = Number.isSafeInteger(stored) && stored >= 0 ? stored : 0;
+ // Se o save do Drift for reiniciado, os créditos anteriores são mantidos.
+ if (counter < bridge.last) {
+  bridge.offset = Math.max(bridge.offset, previous);
+  bridge.baseline = counter;
+ }
+ const total = Math.min(Number.MAX_SAFE_INTEGER, bridge.offset + Math.max(0, counter - bridge.baseline));
+ if (total > previous) deviceStore.setItem(key, String(total));
+ if (bridge.last !== counter) {
+  bridge.last = counter;
+  deviceStore.setItem(DRIFT_3D_BRIDGE_KEY, JSON.stringify(bridge));
+ }
+}
+function prepareDrift3DSession() {
+ syncDrift3DRewards();
+ const baseline = readDrift3DCoins() ?? 0;
+ deviceStore.setItem(DRIFT_3D_BRIDGE_KEY, JSON.stringify({
+  version: 1, ownerId: currentPlayer.id, token: playerId(), baseline, last: baseline, offset: 0
+ }));
+}
+function refresh3DWallet() {
+ syncDrift3DRewards();
+ updateWallet();
+}
+// pageshow também cobre o retorno pelo histórico/cache do navegador.
+window.addEventListener('pageshow', refresh3DWallet);
+window.addEventListener('focus', refresh3DWallet);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh3DWallet(); });
+window.addEventListener('storage', event => { if (event.key === DRIFT_3D_SAVE_KEY) refresh3DWallet(); });
+
 function makeRewardSession() {
  const id = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
  const key = WALLET_PREFIX + id;
@@ -1035,22 +1096,12 @@ function campaignLobbyHTML(id,settings) {
 }
 
 
-function openGame(id, options = {}) {
+function openGame(id) {
  if (!currentPlayer || !validGrade(activeGrade) || !unlocked.has(id)) return;
- const game = games.find(item => item.id === id);
- if (!game) return;
- const settings = selectedCampaign(id, options);
- stopGame();
- $('#gameTitle').textContent = game.name + ' · F' + settings.stage;
- $('#gameDialog').dataset.game = id;
- $('#gameBody').innerHTML = `<span id="gameStat" class="sr-only">Preparando…</span><button id="pause" hidden type="button" disabled>Pausar</button>
- <div class="canvas-shell"><canvas id="arcade" width="480" height="480" tabindex="0" aria-label="${game.name}. As instruções e os controles ficam abaixo do jogo."></canvas><div class="game-hud" aria-label="Placar da partida"><div class="session-money"><span aria-hidden="true">💵</span><div><small>DINHEIRO</small><strong id="sessionMoney">$ 0</strong></div></div><div class="mini-leaderboard"><b>${escapeHTML(currentPlayer?.nome || "PLAYER 1")}</b><span id="hudMetric">Preparando…</span></div></div><div class="game-overlay" id="gameOverlay"><span class="icon" id="overlayIcon" aria-hidden="true">${game.emoji}</span><h3 id="overlayTitle">${game.name}</h3><p id="overlayText"></p><div id="campaignLobby" class="campaign-lobby"></div><button class="button green" id="startGame" type="button">COMEÇAR ▶</button></div></div>
- <div id="gameControls"></div><p id="gameAnnouncement" class="game-announcement" role="status"></p><p class="game-note" id="gameHelp"></p>`;
- sound.initialize();
- if (!$('#gameDialog').open) $('#gameDialog').showModal();
- const session = mountGame(id, settings);
- const cleanupViewport = setupResponsiveGame(session.redraw);
- stopGame = () => { session(); cleanupViewport(); };
+ const arquivo = ARQUIVOS_3D[id];
+ if (!arquivo) return;
+ if (id === 'drift-tag') prepareDrift3DSession();
+ window.location.href = arquivo;
 }
 
 // Infraestrutura compartilhada: um único loop, pausa automática, coordenadas
