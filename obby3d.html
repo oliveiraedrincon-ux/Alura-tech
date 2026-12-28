@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6753bd">
-<meta name="description" content="Mega Obby Neon 3D: parkour original nas nuvens, salto duplo e cinco checkpoints por fase.">
-<title>Mega Obby Neon 3D · Pule para o próximo nível</title>
+<meta name="description" content="Parkour original nas nuvens, salto duplo e cinco checkpoints por fase.">
+<title>Jogar</title>
 <style>
 /* Interface ocupa a área visível sem solicitar tela cheia ao navegador. */
 :root{color-scheme:dark;--navy:#1b2044;--panel:#20244bed;--cyan:#5aeaff;--lime:#caff69;--pink:#ff72ba;--purple:#b08aff;--gold:#ffe17a;font-family:"Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif}
@@ -105,7 +105,7 @@ window.ThreeBoot = (function () {
 <script id="three-primary" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer onload="ThreeBoot.loaded(0)" onerror="ThreeBoot.failed(0)"></script>
 </head>
 <body>
-<main id="game" data-view="lobby" aria-label="Mega Obby Neon 3D">
+<main id="game" data-view="lobby" aria-label="Jogo de parkour 3D">
   <canvas id="world" tabindex="0" aria-label="Pista 3D. Use WASD ou setas para andar. Espaço pula; pressione novamente no ar para o salto duplo."></canvas>
   <nav class="game-topbar" aria-label="Informações e ações da partida">
     <div class="top-hud-group top-hud-left">
@@ -132,7 +132,6 @@ window.ThreeBoot = (function () {
   </div>
   <section id="lobbyOverlay" class="overlay" aria-label="Escolher fase e dificuldade"><div class="panel">
     <div class="eyebrow"><span class="pill">PARKOUR</span>O PRÓXIMO NÍVEL É SEU</div>
-    <h1>MEGA OBBY<span>NEON<sup>3D</sup></span></h1>
     <p class="intro">Lá em cima, cada salto conta.<br><b>Caiu? O checkpoint te espera.</b> ⚡</p>
     <div class="section-label">ESCOLHA O DESAFIO<span id="completedLabel">0 / 5 fases</span></div>
     <div id="difficultyButtons" class="difficulty" role="group" aria-label="Dificuldade"><button class="diff-button" data-difficulty="easy" aria-pressed="true">🟢 FÁCIL<small>1× moedas</small></button><button class="diff-button" data-difficulty="medium" aria-pressed="false">🟡 MÉDIO<small>1,5× moedas</small></button><button class="diff-button" data-difficulty="hard" aria-pressed="false">🔴 DIFÍCIL<small>2× moedas</small></button></div>
@@ -142,17 +141,17 @@ window.ThreeBoot = (function () {
     <details class="settings"><summary>Ajustes da aventura</summary><div><label for="qualitySelect">Qualidade</label><select id="qualitySelect"><option value="auto">Automática</option><option value="low">Leve</option><option value="high">Alta</option></select></div><div><span>Som do jogo</span><button id="soundButton" class="icon-btn" type="button" aria-label="Ativar som" aria-pressed="false">♪</button></div></details>
     <p id="accountNote" class="account-note"></p><p id="loadState" class="load-state" role="status" aria-live="polite">Carregando o motor 3D…</p>
   </div></section>
-  <div id="sceneCaption" class="scene-caption"><b>UM SALTO. OUTRO NÍVEL.</b><span>5 pistas longas · salto duplo · checkpoints salvos</span></div>
+  <div id="sceneCaption" class="scene-caption" hidden aria-hidden="true"></div>
   <section id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="panel center"><div class="eyebrow">PIT STOP NAS NUVENS</div><h2 id="pauseTitle">Seu próximo salto<br>pode esperar.</h2><p>Partida pausada. Seu último checkpoint e suas moedas ficam guardados.</p><button id="resumeButton" class="primary">CONTINUAR A AVENTURA</button><button id="respawnButton" class="secondary">VOLTAR AO ÚLTIMO CHECKPOINT</button><button id="menuButton" class="secondary">ESCOLHER OUTRA FASE</button></div></section>
   <section id="resultOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden><div class="panel center"><div class="eyebrow">CÉU CONQUISTADO</div><div class="medal" aria-hidden="true">🏆</div><h2 id="resultTitle">Você chegou lá!</h2><p id="resultText"></p><div class="result-stats"><div><b id="resultTime">00:00</b><small>TEMPO</small></div><div><b id="resultDeaths">0</b><small>QUEDAS</small></div><div><b id="resultCoins">0</b><small>MOEDAS</small></div></div><button id="nextButton" class="primary">PRÓXIMA FASE</button><button id="retryButton" class="secondary">JOGAR NOVAMENTE</button><button id="resultMenuButton" class="secondary">ESCOLHER OUTRA FASE</button></div></section>
   <section id="errorOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="errorTitle" hidden><div class="panel center"><div class="eyebrow">PAUSA TÉCNICA</div><h2 id="errorTitle">Vamos ligar o 3D?</h2><p id="errorText"></p><button id="reloadButton" class="primary">TENTAR NOVAMENTE</button><button class="secondary" type="button" onclick="window.location.href='index.html'">VOLTAR AO LOBBY</button><p>Usa WebGL 1. Requer internet para carregar o Three.js e aceleração gráfica disponível no navegador.</p></div></section>
   <output id="diagnostics" aria-hidden="true"></output>
 </main>
-<noscript>Ative o JavaScript para jogar Mega Obby Neon 3D.</noscript>
+<noscript>Ative o JavaScript para jogar.</noscript>
 <script>
 'use strict';
 /* ================================================================
- * MEGA OBBY NEON 3D — jogo original em um único arquivo.
+ * Jogo original em um único arquivo.
  * Dependência única: Three.js r128, pelos três CDNs do cabeçalho.
  * Nenhum modelo, textura, fonte, imagem ou áudio precisa de download.
  * Ajuste os parâmetros abaixo para editar a dificuldade e as pistas.
@@ -503,7 +502,6 @@ class ObbyView{
       let portal=null;
       if(platform.checkpoint){portal=this.buildPortal(root,platform.checkpoint,0);this.portalModels.push(portal);}
       if(platform.finish){portal=this.buildPortal(root,6,0,true);portal.root.position.z=-3;this.portalModels.push(portal);}
-      if(platform.startPad){const texture=this.textTexture('MEGA OBBY','#8af1ff'),mesh=new T.Mesh(new T.PlaneGeometry(8.5,2.1),new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}));mesh.position.set(0,5.4,-6);root.add(mesh);mesh.userData.ownedGeometry=true;mesh.userData.ownedMaterial=true;mesh.userData.texture=texture;}
       this.platformModels.push({root,platform,rotor,portal});
     }
   }
@@ -625,7 +623,7 @@ class ObbyApp{
   }
   async boot(){
     try{T=await window.ThreeBoot.ready;if(!T)throw new Error('CDN_UNAVAILABLE');text('loadState','Montando avatar, pistas e portais…');this.view=new ObbyView($('world'));this.preview();this.view.update(this.sim,.016,true,true);this.view.renderer.compile(this.view.scene,this.view.camera);this.view.render();this.ready=true;this.mode='lobby';this.renderLobby();text('loadState',store.available?'Pista pronta. Seu checkpoint fica salvo neste navegador.':'Pista pronta. Armazenamento indisponível; o progresso vale nesta sessão.');const resize=()=>{this.input.reset();this.view.resize();};window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined'){this.observer=new ResizeObserver(resize);this.observer.observe($('game'));}$('world').addEventListener('webglcontextlost',e=>{e.preventDefault();this.saveRun();this.error('A aceleração gráfica foi interrompida. Recarregue o jogo para voltar ao checkpoint. As moedas já creditadas continuam salvas.');});requestAnimationFrame(this.frame);}
-    catch(error){console.error('Mega Obby Neon 3D:',error);this.error(error.message==='CDN_UNAVAILABLE'?'Não foi possível carregar o Three.js pelos três servidores. Confira a conexão e tente novamente.':'O navegador não disponibilizou o WebGL. Ative a aceleração gráfica ou teste em outro navegador atualizado. Este jogo não exige WebGL 2.');}
+    catch(error){console.error('Falha no jogo 3D:',error);this.error(error.message==='CDN_UNAVAILABLE'?'Não foi possível carregar o Three.js pelos três servidores. Confira a conexão e tente novamente.':'O navegador não disponibilizou o WebGL. Ative a aceleração gráfica ou teste em outro navegador atualizado. Este jogo não exige WebGL 2.');}
   }
   error(message){this.mode='error';this.input.enabled=false;this.input.reset();$('controls').hidden=true;$('hud').hidden=true;$('pauseButton').hidden=true;this.clearNotice();for(const id of ['lobbyOverlay','pauseOverlay','resultOverlay','sceneCaption'])$(id).hidden=true;text('errorText',message);$('errorOverlay').hidden=false;$('reloadButton').focus();}
   preview(){this.sim=new ObbySimulation(this.selectedDifficulty,this.selectedPhase);this.view.loadCourse(this.sim.course);this.view.clearEffects();}
