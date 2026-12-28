@@ -1838,11 +1838,13 @@ function createKiteDuel(e) {
  let player, rivals, sparks, notices, elapsed, spawnClock, cuts, catches;
  const run=runCheckpoint(e.settings);
  const CUT_RADIUS=45,PHASE_SECONDS=300;
- let shieldCooldown=0,won=false,quotaReached=false;
+ const RELO_SECONDS=.6;
+ let tempoRelo=0,reloDeadline=0,reloRival=null,reloPoint=null;
+ let lives=3,respawnGrace=0,phaseOver=false,won=false,quotaReached=false;
  let energy=100, overheated=false, integrity=100, nextBossAt=5, bossesPending=0, checkpoints=0;
- // Corte arcade: um contato é resolvido uma vez, nunca por sorteio a cada frame.
- // A fase mantém cinco minutos ativos; atingir a meta cedo libera mais duelos e moedas.
- function save(){if(!won&&!player?.cut)run.write({cuts:checkpoints*5,catches,checkpoints,nextBossAt,bossesPending,elapsed:Math.min(elapsed,PHASE_SECONDS)});}
+ // Sem corte passivo: cada duelo dá 0,6s para um comando explícito.
+ // Há uma única reação pendente, evitando perdas de reserva em cascata.
+ function save(){if(!won)run.write({cuts:checkpoints*5,catches,checkpoints,nextBossAt,bossesPending,elapsed:Math.min(elapsed,PHASE_SECONDS),lives});}
  let dragId=null, accessiblePull=false, accessibleRelease=false, boost=0;
  let heading={x:0,y:-1}, target={x:W/2,y:150}, hasTarget=false;
  let jolt=0, spinTime=0, joltCooldown=0, turnDirection=1, lastTacticMode=null;
@@ -1864,12 +1866,12 @@ function createKiteDuel(e) {
  // A energia visual nunca impede o corte solicitado pelo aluno.
  function isPulling(){return requestedPull();}
  const isTentearing=()=>held.tentear.size>0||jolt>0||spinTime>0||keys.has('KeyE');
- const cuttingActive=()=>held.pull.size>0||accessiblePull||keys.has('Space')||isTentearing();
+ const cuttingActive=()=>held.pull.size>0||accessiblePull||keys.has('Space')||held.tentear.size>0||keys.has('KeyE');
  function tacticMode(){return isPulling()?'pull':wantsRelease()?'release':isTentearing()?'tentear':'guide';}
  function face(angle){player.angle=Math.atan2(Math.sin(angle),Math.cos(angle));heading={x:Math.cos(player.angle),y:Math.sin(player.angle)};}
- function kick(){if(!e.running()||wantsRelease())return;boost=.22;sound.play('jump');}
+ function kick(){if(!e.running()||player?.cut)return;reactNow();if(wantsRelease())return;boost=.22;sound.play('jump');}
  function tentear(){
-  if(!e.running()||joltCooldown>0)return;
+  if(!e.running()||player?.cut)return;reactNow(true);if(joltCooldown>0)return;
   jolt=.16;spinTime=.22;joltCooldown=.12;hasTarget=false;
   face(player.angle+turnDirection*.2);sound.play('jump');
  }
@@ -1959,7 +1961,8 @@ function createKiteDuel(e) {
  function reset() {
   const stored=run.read();checkpoints=Number.isInteger(stored.checkpoints)?clamp(stored.checkpoints,0,2000):0;
   elapsed=Number.isFinite(stored.elapsed)?clamp(stored.elapsed,0,PHASE_SECONDS):0;spawnClock=0;cuts=checkpoints*5;catches=Number.isInteger(stored.catches)?Math.max(0,stored.catches):0;
-  shieldCooldown=0;won=false;quotaReached=cuts>=targetCuts;
+  lives=Number.isInteger(stored.lives)&&stored.lives>0?clamp(stored.lives,1,3):3;
+  tempoRelo=0;reloDeadline=0;reloRival=null;reloPoint=null;respawnGrace=0;phaseOver=false;won=false;quotaReached=cuts>=targetCuts;
   nextBossAt=(checkpoints+1)*5;bossesPending=checkpoints?1:0;energy=100;integrity=100;overheated=false;
   player = { x: W / 2, y: H * .54, cut: false, angle:-Math.PI/2,cutPower:0 };
   rivals = []; sparks = []; notices = [];
@@ -1967,7 +1970,7 @@ function createKiteDuel(e) {
   clearInput();
   for(let i=0;i<Math.min(4,2+Math.floor(e.settings.stage/2));i++)spawnRival(i);
   if(bossesPending){spawnRival(cuts,true);bossesPending--;}
-  e.stats('Cortes 0 · Aparadas 0');
+  e.stats(`Cortes ${cuts}/${targetCuts} · Pipas ${lives}/3`);
   e.announce('Guie a pipa e segure PUXAR quando as linhas se cruzarem.');
  }
 
@@ -2016,8 +2019,9 @@ function createKiteDuel(e) {
   const near=projectPoint(rival,middle,player),bodyRadius=23*(rival.boss?.9:.66)*S;
   return near.d2<=(CUT_RADIUS+bodyRadius)**2?{x:rival.x,y:rival.y,d2:near.d2}:null;
  }
- function cutRival(rival,contact){
-  if(rival.cut||rival.caught)return;
+ function cutRival(rival,contact,explicitCommand=false){
+  if(player.cut||rival.cut||rival.caught||(!explicitCommand&&!cuttingActive()))return;
+  if(reloRival===rival)clearRelo();
   rival.cut=true;rival.pull=false;rival.hp=0;rival.fallTime=0;
   cuts++;e.reward(rival.boss?35:10);
   if(cuts>=nextBossAt){bossesPending++;nextBossAt+=5;sound.play('upgrade');}
@@ -2029,6 +2033,53 @@ function createKiteDuel(e) {
   if(cuts>=targetCuts&&!quotaReached){quotaReached=true;e.announce('Meta de cortes atingida! Continue aparando e duelando até terminar os cinco minutos.');}
   else e.announce('Cortou! +1. Apare a pipa voada para ganhar mais moedas.');
  }
+ function clearRelo(){
+  tempoRelo=0;reloDeadline=0;reloRival=null;reloPoint=null;
+  notices=notices.filter(notice=>!notice.reloWarning);
+ }
+ function beginRelo(rival,point){
+  if(reloRival||player.cut||respawnGrace>0)return;
+  reloRival=rival;reloPoint={x:point.x,y:point.y};tempoRelo=RELO_SECONDS;reloDeadline=elapsed+RELO_SECONDS;
+  burst(point,'#ff3d49',14);
+  notices.push({x:clamp(point.x,115,W-115),y:clamp(point.y-18,65,H-80),life:RELO_SECONDS,text:'APERTE PUXAR!',large:true,color:'#ff7979',reloWarning:true});
+  if(notices.length>10)notices.shift();e.announce('APERTE PUXAR! Você tem 0,6 segundo para reverter o relo.');
+ }
+ // O evento resolve toques rápidos imediatamente, sem depender de haver um RAF
+ // entre pointerdown e pointerup. Impulsos e giros posteriores não cortam sozinhos.
+ function reactNow(explicitCommand=false){
+  if(!e.running()||phaseOver||player?.cut||(!explicitCommand&&!cuttingActive()))return;
+  if(reloRival&&tempoRelo>0){const rival=reloRival,point=reloPoint;cutRival(rival,point,explicitCommand);}
+  for(const rival of [...rivals]){
+   if(rival.cut||rival.caught)continue;const point=cutContact(rival);
+   if(point)cutRival(rival,point,explicitCommand);
+  }
+ }
+ function loseLine(){
+  if(player.cut||phaseOver)return;
+  const point=reloPoint||player;burst(point,'#ff3d49',20);clearRelo();
+  lives=Math.max(0,lives-1);integrity=0;player.cut=true;player.fallTime=0;player.fallSpeed=45;
+  player.fallVX=Math.cos(player.angle)*65;player.angle+=Math.PI/2;clearInput();save();sound.play('cut');
+  e.announce(lives>0?`Sua pipa foi cortada! Restam ${lives} pipas.`:'SUA PIPA FOI CORTADA!');
+ }
+ function updateEffects(dt){
+  for(const spark of sparks){spark.x+=spark.vx*dt;spark.y+=spark.vy*dt;spark.vy+=85*dt;spark.life-=dt;}
+  sparks=sparks.filter(spark=>spark.life>0);
+  for(const notice of notices){notice.life=notice.reloWarning&&reloRival?tempoRelo+.01:notice.life-dt;notice.y-=22*dt;}
+  notices=notices.filter(notice=>notice.life>0);
+ }
+ function falling(dt){
+  player.fallTime+=dt;player.fallSpeed+=185*dt;player.y+=player.fallSpeed*dt;
+  player.x=clamp(player.x+player.fallVX*dt,35,W-35);player.angle+=2.8*dt;
+  updateEffects(dt);e.stats(`Cortes ${cuts}/${targetCuts} · Pipas ${lives}/3`);
+  if(player.fallTime<1)return;
+  if(lives===0){
+   phaseOver=true;e.finish(false,'SUA PIPA FOI CORTADA!','Suas 3 pipas acabaram. Tente novamente a partir do checkpoint salvo.');
+   $('#startGame').textContent='Tentar Novamente';return;
+  }
+  Object.assign(player,{x:W/2,y:H*.54,cut:false,angle:-Math.PI/2,cutPower:0,fallTime:0});
+  heading={x:0,y:-1};target={x:player.x,y:player.y};hasTarget=false;boost=jolt=spinTime=joltCooldown=0;
+  integrity=100;energy=100;respawnGrace=1;lastTacticMode=null;updateTacticButtons();
+ }
  function burst(point,color,amount=15){
   for(let i=0;i<amount&&sparks.length<180;i++){
    const angle = Math.random() * Math.PI * 2;
@@ -2036,7 +2087,15 @@ function createKiteDuel(e) {
   }
  }
  function update(dt) {
-  elapsed+=dt;shieldCooldown=Math.max(0,shieldCooldown-dt);
+  if(phaseOver||won)return;
+  elapsed+=dt;
+  if(player.cut){falling(dt);return;}
+  respawnGrace=Math.max(0,respawnGrace-dt);
+  if(reloRival){
+   tempoRelo=Math.max(0,reloDeadline-elapsed);
+   if(tempoRelo<=1e-9){loseLine();updateEffects(dt);return;}
+   if(cuttingActive())cutRival(reloRival,reloPoint);
+  }
   if(!requestedPull())boost=0;
   if(overheated && energy>=60)overheated=false;
   if(requestedPull() && !overheated){energy=Math.max(0,energy-32*dt);if(energy<=0)overheated=true;}
@@ -2069,7 +2128,6 @@ function createKiteDuel(e) {
   if(boost>0){const step=Math.min(boost,dt);player.x+=heading.x*280*step;player.y+=heading.y*280*step;boost=Math.max(0,boost-dt);}
   player.cutPower=cuttingActive()?1:0;
   player.x=clamp(player.x,60,W-60);player.y=clamp(player.y,85,H-175);
-  let threat=false;
   for (const rival of rivals) {
    if (rival.caught) continue;
    rival.age+=dt;rival.contactCooldown=Math.max(0,(rival.contactCooldown||0)-dt);
@@ -2097,21 +2155,9 @@ function createKiteDuel(e) {
    rival.warn=cycle>period*.6&&!rival.pull;
    const contact=cutContact(rival);
    if(!contact){rival.contacting=false;continue;}
-   const aggressive=cuttingActive();
-   // Um comando ativo garante o corte, mesmo depois de um contato passivo ruim.
-   if(aggressive){rival.contacting=true;cutRival(rival,contact);continue;}
-   if(rival.contacting||rival.contactCooldown>0)continue;
-   rival.contacting=true;rival.contactCooldown=.6;
-   if(Math.random()<.7){cutRival(rival,contact);continue;}
-   // Os 30% restantes consomem escudo uma vez, sem dano por frame.
-   threat=true;
-   if(shieldCooldown<=0){
-    integrity=Math.max(0,integrity-20);shieldCooldown=.8;sound.play('hit');burst(contact,'#ff9760',8);
-    e.announce('Relo no escudo! Puxe ou tenteie para garantir o próximo corte.');
-    if(integrity<=0){player.cut=true;e.finish(false,'Seu escudo acabou!',`Você fez ${cuts} cortes. Retome do último checkpoint. As moedas estão salvas.`);return;}
-   }
+   if(cuttingActive()){cutRival(rival,contact);continue;}
+   beginRelo(rival,contact);
   }
-  if(!threat || mode==='release')integrity=Math.min(100,integrity+(mode==='release'?22:6)*dt);
   rivals = rivals.filter(rival => !rival.caught && rival.y < H + 40);
   spawnClock += dt;
   const liveRivals = rivals.filter(rival => !rival.cut).length;
@@ -2119,16 +2165,8 @@ function createKiteDuel(e) {
    spawnRival(cuts + rivals.length);
    spawnClock = 0;
   }
-  for (const spark of sparks) {
-   spark.x += spark.vx * dt;
-   spark.y += spark.vy * dt;
-   spark.vy += 85 * dt;
-   spark.life -= dt;
-  }
-  sparks = sparks.filter(spark => spark.life > 0);
-  for (const notice of notices) { notice.life -= dt; notice.y -= 22 * dt; }
-  notices = notices.filter(notice => notice.life > 0);
-  e.stats(`Cortes ${cuts}/${targetCuts} · ${elapsed<PHASE_SECONDS?clockLabel(PHASE_SECONDS-elapsed):'Meta de cortes pendente'} · Escudo ${Math.ceil(integrity)}%`);
+  updateEffects(dt);
+  e.stats(`Cortes ${cuts}/${targetCuts} · ${elapsed<PHASE_SECONDS?clockLabel(PHASE_SECONDS-elapsed):'Meta de cortes pendente'} · Pipas ${lives}/3`);
   if(elapsed>=PHASE_SECONDS&&cuts>=targetCuts&&!won){
    won=true;run.clear();e.reward(50);e.finish(true,'Rei do céu!',`Cinco minutos de duelo, ${cuts} cortes e ${catches} aparadas! Meta da fase concluída.`);
   }
@@ -2235,7 +2273,7 @@ function createKiteDuel(e) {
   ctx.textAlign = 'center';
   for (const notice of notices) {
    ctx.font=notice.large?'bold 28px Fredoka,Arial':'bold 15px Poppins,Arial';ctx.lineWidth=notice.large?6:4; ctx.strokeStyle = '#6b3d99';
-   ctx.strokeText(notice.text, notice.x, notice.y); ctx.fillStyle = '#fff7a2'; ctx.fillText(notice.text, notice.x, notice.y);
+   ctx.strokeText(notice.text, notice.x, notice.y); ctx.fillStyle=notice.color||'#fff7a2';ctx.fillText(notice.text,notice.x,notice.y);
   }
   ctx.textAlign = 'left';
   ctx.fillStyle = '#181824cc'; ctx.fillRect(12, H - 119, 177, 45);
@@ -2249,7 +2287,7 @@ function createKiteDuel(e) {
  return {
   reset,update,draw,refresh,clearInput,save,
   key(code) { if(code==='Space')kick();if(code==='KeyE')tentear(); },
-  instructions: 'Duele por cinco minutos e alcance a meta de cortes! A área de corte é ampla: PUXAR ou TENTEAR corta na hora, inclusive chefões. Sem comando de corte, cada novo contato tem 70% de chance de cortar e 30% de atingir o escudo. A cada 5 cortes há um checkpoint e um chefão. Depois de atingir a meta, continue jogando por moedas até terminar o tempo.',
+  instructions: 'Duele por cinco minutos e alcance a meta de cortes! Só PUXAR ou TENTEAR corta a rival. Ao encostar sem um desses comandos, você tem 0,6 segundo para reagir; se não reagir, perde uma das 3 pipas da fase. A cada 5 cortes há um checkpoint e um chefão. Depois de atingir a meta, continue jogando por moedas até terminar o tempo.',
   help: 'Arraste no céu para apontar e mover ou segure ◀ GIRAR / GIRAR ▶ à esquerda. Pode girar e puxar com dois dedos. PC: WASD/setas movem; Espaço puxa; Q solta; E dá um desbique. A linha rosa rival indica perigo.'
  };
 }
@@ -2327,6 +2365,7 @@ function createDriftTag(e) {
   cars = starts.map((start, id) => ({ id, name:id ? ['','Rosa','Roxo','Dourado'][id] : 'VOCÊ',
    x:start[0],y:start[1],angle:start[2],vx:0,vy:0,color:colors[id],alive:true,
    boost:0,charge:0,wasDrifting:false,rampCooldown:0,trailClock:0 }));
+  cars[0].speed=160*1.45; // Base do jogador +45%; bots permanecem iguais.
   clock=ROUND_SECONDS;survivalBonus=0;
  }
  function reset() {
@@ -2407,7 +2446,7 @@ function createDriftTag(e) {
   car.boost = Math.max(0,car.boost-dt); car.rampCooldown = Math.max(0,car.rampCooldown-dt);
   if(car.id===0){
    const moving=input.x!==0||input.y!==0;
-   const speed=160*e.settings.pace*(.9+(e.settings.stage-1)*.04)*(input.drift?1.55:1)*(car.boost>0?1.2:1);
+   const speed=car.speed*e.settings.pace*(.9+(e.settings.stage-1)*.04)*(input.drift?1.55:1)*(car.boost>0?1.2:1);
    car.vx=moving?input.x*speed:0;car.vy=moving?input.y*speed:0;
    if(moving)car.angle+=angleDelta(Math.atan2(car.vy,car.vx),car.angle)*(1-Math.exp(-18*dt));
    car.wasDrifting=moving&&input.drift;car.charge=0;
