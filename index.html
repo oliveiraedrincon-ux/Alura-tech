@@ -227,6 +227,14 @@ body.game-open{overflow:hidden;overscroll-behavior:none}
 #gameDialog[data-game="eventos"] #gameControls .kite-steering button,#gameDialog[data-game="drift-tag"] #gameControls .drift-steering button,#gameDialog[data-game="drift-tag"] #gameControls #driftNitro{z-index:100001;pointer-events:auto;touch-action:none}
 /* Fim dos controles táteis exclusivos. */
 
+
+/* Acesso e recuperação: estilos restritos aos novos formulários. */
+.access-card form[hidden],#emailCodeRow[hidden]{display:none!important}
+.auth-secondary{border:0;background:transparent;color:#6538bc;font:inherit;font-weight:700;padding:10px 4px;cursor:pointer;text-decoration:underline}
+.email-dialog{max-width:440px;padding:24px;border:0;border-radius:20px;background:#fff;color:#20203d}
+.email-dialog::backdrop{background:#181824aa}.email-dialog form{display:grid;gap:10px}.email-dialog h2{margin:0;font-size:22px}.email-dialog p{font-size:14px;line-height:1.5}
+.email-dialog label{font-weight:700;font-size:14px}.email-dialog input{width:100%;padding:12px;border:2px solid #dce0ee;border-radius:12px;font:inherit}
+#emailLinkFeedback{color:#6934b0}#emailAccountButton{margin-left:6px}
 </style>
 </head>
 <body>
@@ -241,7 +249,7 @@ body.game-open{overflow:hidden;overscroll-behavior:none}
   </div>
   <div class="access-card">
    <h2>Bora entrar no jogo?</h2>
-   <p class="access-caption">Crie sua conta ou continue sua aventura neste aparelho.</p>
+   <p class="access-caption">Crie sua conta ou entre com seu WhatsApp. Seu progresso continua salvo neste aparelho.</p>
    <div class="access-tabs" role="tablist" aria-label="Tipo de acesso">
     <button id="tabCreate" type="button" role="tab" aria-controls="registerForm" aria-selected="true">CRIAR CONTA (GRÁTIS)</button>
     <button id="tabLogin" type="button" role="tab" aria-controls="loginForm" aria-selected="false" tabindex="-1">JÁ TENHO CONTA</button>
@@ -251,8 +259,10 @@ body.game-open{overflow:hidden;overscroll-behavior:none}
     <input id="registerName" name="nome" required maxlength="40" autocomplete="nickname" placeholder="Como vamos chamar você?">
     <label for="registerPhone">WhatsApp com DDD</label>
     <input id="registerPhone" name="whatsapp" type="tel" required inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="(11) 99999-9999" pattern="\([0-9]{2}\) [0-9]{5}-[0-9]{4}" title="Use DDD e número com 11 dígitos.">
+    <label for="registerEmail">E-mail do aluno ou responsável</label>
+    <input id="registerEmail" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="E-mail para recuperar o acesso">
     <label for="registerPassword">Criar uma senha</label>
-    <input id="registerPassword" name="senha" type="password" required minlength="4" maxlength="128" autocomplete="new-password" placeholder="Pelo menos 4 caracteres">
+    <input id="registerPassword" name="senha" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Pelo menos 8 caracteres">
     <label class="consent-label" for="registerConsent"><input id="registerConsent" type="checkbox" required><span>Concordo com os termos de uso e autorizo o recebimento de novidades e desafios pelo WhatsApp (se menor de 18 anos, declaro ter autorização do responsável).</span></label>
     <button class="access-submit" type="submit">CRIAR CONTA E JOGAR ▶</button>
    </form>
@@ -260,22 +270,43 @@ body.game-open{overflow:hidden;overscroll-behavior:none}
     <label for="loginPhone">WhatsApp com DDD</label>
     <input id="loginPhone" name="whatsapp" type="tel" required inputmode="tel" autocomplete="username" maxlength="18" placeholder="(11) 99999-9999" pattern="\([0-9]{2}\) [0-9]{5}-[0-9]{4}">
     <label for="loginPassword">Sua senha</label>
-    <input id="loginPassword" name="senha" type="password" required minlength="4" maxlength="128" autocomplete="current-password" placeholder="A senha criada neste aparelho">
+    <input id="loginPassword" name="senha" type="password" required minlength="4" maxlength="128" autocomplete="current-password" placeholder="Sua senha de acesso">
     <button class="access-submit" type="submit">ENTRAR NO MEU PERFIL ▶</button>
-    <p class="access-local-note">Seu cadastro fica neste aparelho e navegador. Use o mesmo para continuar.</p>
+    <button id="forgotPasswordButton" class="auth-secondary" type="button">Esqueci minha senha</button>
+    <p class="access-local-note">O acesso é validado pela internet. Moedas e desbloqueios continuam neste aparelho.</p>
+   </form>
+   <form id="recoveryForm" hidden>
+    <h3>Recuperar acesso</h3><p class="access-local-note">Informe o e-mail ou WhatsApp cadastrado. O código será enviado ao e-mail da conta.</p>
+    <label for="recoveryContact">E-mail ou WhatsApp com DDD</label><input id="recoveryContact" required maxlength="254" autocomplete="username" placeholder="Seu contato cadastrado">
+    <button class="access-submit" type="submit">ENVIAR CÓDIGO</button><button id="backToLogin" class="auth-secondary" type="button">Voltar ao login</button>
+   </form>
+   <form id="resetForm" hidden>
+    <h3>Criar nova senha</h3><p class="access-local-note">O código tem seis números e expira em 10 minutos. Aguarde 60 segundos antes de solicitar outro.</p>
+    <label for="resetCode">Código recebido por e-mail</label><input id="resetCode" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+    <label for="resetPassword">Nova senha</label><input id="resetPassword" type="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="Pelo menos 8 caracteres">
+    <label for="resetConfirm">Repita a nova senha</label><input id="resetConfirm" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+    <button class="access-submit" type="submit">SALVAR NOVA SENHA</button><button id="resetBack" class="auth-secondary" type="button">Voltar e solicitar outro código</button>
    </form>
    <p class="access-feedback" id="accessFeedback" role="status"></p>
    <p class="notice" id="authStorageNotice" hidden>O armazenamento está indisponível. Sua conta e o progresso ficam somente nesta sessão.</p>
-   <details class="access-details"><summary>Como funciona meu cadastro?</summary><p>O perfil e a verificação da senha ficam neste navegador. Nome, WhatsApp e um verificador protegido da senha (PBKDF2 com salt) são enviados à planilha configurada pelo professor em cada cadastro ou login válido. A autorização fica registrada no perfil deste aparelho. A senha digitada não é enviada à planilha. Este acesso local é um protótipo e depende dos dados salvos no aparelho.</p></details>
+   <details class="access-details"><summary>Como funciona meu cadastro?</summary><p>O Apps Script valida o acesso e guarda um verificador protegido da senha. A senha digitada não é enviada à planilha. A recuperação usa um código no e-mail cadastrado para criar uma nova senha. Nome, e-mail, WhatsApp e a autorização ficam na planilha do projeto. Moedas, séries, fases e desbloqueios permanecem neste navegador; eles não são sincronizados entre aparelhos.</p></details>
   </div>
  </div>
 </section>
 
+<dialog id="recoveryEmailDialog" class="email-dialog" aria-labelledby="emailLinkTitle">
+ <form id="emailLinkForm"><h2 id="emailLinkTitle">E-mail de recuperação</h2><p>Confirme sua senha atual e valide o novo e-mail com o código recebido.</p>
+  <label for="emailLinkAddress">E-mail do aluno ou responsável</label><input id="emailLinkAddress" type="email" required maxlength="254" autocomplete="email">
+  <label for="emailLinkPassword">Senha atual</label><input id="emailLinkPassword" type="password" required minlength="4" maxlength="128" autocomplete="current-password">
+  <div id="emailCodeRow" hidden><label for="emailLinkCode">Código de seis números</label><input id="emailLinkCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></div>
+  <p id="emailLinkFeedback" role="status"></p><button id="emailLinkSubmit" class="access-submit" type="submit">ENVIAR CÓDIGO</button><button id="emailLinkCancel" class="auth-secondary" type="button">Fechar</button>
+ </form>
+</dialog>
 <div id="platform" hidden>
 <p class="notice account-notice" id="accountStorageNotice" hidden>Conta e progresso disponíveis somente nesta sessão: o navegador bloqueou o salvamento.</p>
 <header class="topbar"><div class="wrap top-inner">
 <div class="logo"><span class="logo-icon" aria-hidden="true">🎮</span>Code<span>Play</span></div>
-<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><button class="logout-button" id="logoutButton" type="button">Sair</button><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
+<div class="profile"><div class="avatar" aria-hidden="true">😎</div><div><strong class="profile-name">Player 1</strong><button class="logout-button" id="logoutButton" type="button">Sair</button><button class="logout-button" id="emailAccountButton" type="button">E-mail de recuperação</button><span class="profile-caption" id="profileGrade">Escolha sua turma</span></div></div>
 <div class="progress-area"><div class="progress-label"><span id="progressLabel">0 de 5 Jogos Desbloqueados</span><span id="progressPercent">0%</span></div><div class="track" id="progress" role="progressbar" aria-label="Jogos liberados" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div class="fill" id="progressFill"></div></div></div>
 <div class="coins" aria-label="Suas moedas"><span class="coin-icon" aria-hidden="true">★</span><div><strong id="coins" aria-live="polite">0</strong><small>MOEDAS</small></div></div>
 </div></header>
@@ -302,7 +333,8 @@ body.game-open{overflow:hidden;overscroll-behavior:none}
 <dialog id="gameDialog" class="game-dialog" aria-labelledby="gameTitle"><div id="gameViewport"><div class="modal-header"><h2 id="gameTitle" class="sr-only">Mega Obby Neon</h2><button class="exit-game" data-close type="button">⬅ SAIR DO JOGO</button></div><div class="modal-body" id="gameBody"></div></div></dialog>
 <script>
 'use strict';
-// Endpoint do projeto. O campo senha do POST contém um verificador PBKDF2 com salt.
+// Endpoint do projeto. Publique o Apps Script incluído antes de atualizar este arquivo.
+// A ponte POST/iframe lê respostas sem usar no-cors; a senha digitada não é transmitida.
 const URL_PLANILHA_GOOGLE = "https://script.google.com/macros/s/AKfycbyTWDcFWzaKa2VVl5mj9DL7FnxlDP30mAZlMe0IB0PhFQvPhHgrQh5GCwoIP1Z5RKTL/exec";
 /* ======================================================================
    ÁREA DO PROFESSOR — CONTEÚDO POR SÉRIE
@@ -519,8 +551,8 @@ const ARQUIVOS_3D = Object.freeze({
  'drift-tag': 'drift3d.html'
 });
 
-/* Acesso local de demonstração. A verificação acontece neste navegador.
-   Para autenticação entre aparelhos, use um backend com sessão no servidor. */
+/* Sessão validada pelo Apps Script. Perfis locais conservam os mesmos IDs para
+   preservar moedas, fases e desbloqueios. A senha digitada não sai do navegador. */
 const AUTH_USERS_KEY = 'codeplay.auth.users.v1';
 const AUTH_SESSION_KEY = 'codeplay.auth.session.v1';
 const AUTH_LEADS_KEY = 'codeplay.auth.leads.v1';
@@ -561,13 +593,14 @@ function readDeviceJSON(key, fallback) {
 }
 function registeredUsers() {
  const users = readDeviceJSON(AUTH_USERS_KEY, []);
- return Array.isArray(users) ? users.filter(user => user && typeof user.id === 'string' && typeof user.whatsapp === 'string' && typeof user.hash === 'string') : [];
+ return Array.isArray(users) ? users.filter(user => user && typeof user.id === 'string' && typeof user.whatsapp === 'string' && (typeof user.remoteId === 'string' || typeof user.hash === 'string')) : [];
 }
 function restoredPlayer() {
- const id = readDeviceJSON(AUTH_SESSION_KEY, null)?.id;
- return registeredUsers().find(user => user.id === id) || null;
+ const session = readDeviceJSON(AUTH_SESSION_KEY, null);
+ if (!session?.token || !Number.isFinite(session.expiraEm) || session.expiraEm <= Date.now()) return null;
+ return registeredUsers().find(user => user.id === session.id && user.remoteId === session.remoteId) || null;
 }
-let currentPlayer = restoredPlayer();
+let currentPlayer = null;
 // A aplicação continua usando os mesmos nomes lógicos de armazenamento.
 // Este adaptador acrescenta somente o namespace da conta, isolando os jogadores.
 const localStorage = {
@@ -623,59 +656,76 @@ async function passwordHash(password, salt, iterations = 600000) {
  return toBase64(new Uint8Array(bits));
 }
 function playerId() { return window.crypto.randomUUID?.() || Array.from(window.crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join(''); }
-let leadSyncActive = false;
-// A coluna senha recebe um verificador salgado, nunca a senha digitada.
-// O formato identifica algoritmo, iterações, salt e hash para uso no servidor.
+/* Autenticação central. A senha digitada nunca sai deste navegador. */
 function sheetPasswordVerifier(player) {
  return ['PBKDF2','SHA-256',player.iterations,player.salt,player.hash].join('$');
 }
-async function syncLeadQueue() {
- if (leadSyncActive || !URL_PLANILHA_GOOGLE || navigator.onLine === false) return;
- leadSyncActive = true;
+function trustedAuthOrigin(origin) {
  try {
-  // Releia a fila a cada envio: novos logins durante um POST não ficam esquecidos.
-  while (true) {
-   const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
-   if (!Array.isArray(queue)) return;
-   const entry = queue.find(item => item && !item.attempted && item.payload && ['nome','whatsapp','senha'].every(key => typeof item.payload[key] === 'string'));
-   if (!entry) return;
-   const abort = new AbortController();
-   const timer = setTimeout(() => abort.abort(), 12000);
-   try {
-    const { nome, whatsapp } = entry.payload;
-    const owner = registeredUsers().find(player => player.whatsapp === whatsapp);
-    const senha = entry.payload.senha === '[protegida no aparelho]' && owner?.salt && owner?.hash ? sheetPasswordVerifier(owner) : entry.payload.senha;
-    // JSON no corpo. Em no-cors, application/json não é um cabeçalho permitido.
-    // O doPost do Apps Script deve interpretar JSON.parse(e.postData.contents).
-    // Uma resposta opaca não confirma a gravação: registramos apenas a tentativa.
-    await fetch(URL_PLANILHA_GOOGLE, {
-     method: 'POST', mode: 'no-cors',
-     headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-     body: JSON.stringify({ nome, whatsapp, senha }), signal: abort.signal, keepalive: true
-    });
-    const latest = readDeviceJSON(AUTH_LEADS_KEY, []);
-    if (Array.isArray(latest)) {
-     const record = latest.find(item => item.id === entry.id);
-     if (record) { record.attempted = true; record.attemptedAt = new Date().toISOString(); }
-     deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify(latest));
-    }
-   } catch (error) { return; /* Retome na próxima conexão, login ou abertura. */ }
-   finally { clearTimeout(timer); }
-  }
- } finally { leadSyncActive = false; }
+  const url = new URL(origin);
+  return url.protocol === 'https:' && (url.hostname === 'script.google.com' || url.hostname === 'script.googleusercontent.com' || /^[a-z0-9-]+-script\.googleusercontent\.com$/.test(url.hostname));
+ } catch { return false; }
 }
-function queueLead(player, event = 'cadastro') {
- const queue = readDeviceJSON(AUTH_LEADS_KEY, []);
- const entries = Array.isArray(queue) ? queue.filter(entry => entry && typeof entry.id === 'string') : [];
- // Mantém as pendências e um histórico pequeno das últimas tentativas enviadas.
- const pending = entries.filter(entry => !entry.attempted);
- const history = entries.filter(entry => entry.attempted).slice(-49);
- pending.push({
-  id: playerId(), playerId: player.id, event, createdAt: new Date().toISOString(),
-  consentimentoEm: player.acceptedAt, attempted: false,
-  payload: { nome: player.nome, whatsapp: player.whatsapp, senha: sheetPasswordVerifier(player) }
+function authSourceBelongsToFrame(source, frame) {
+ try {
+  for (let i = 0; source && i < 8; i++) {
+   if (source === frame.contentWindow) return true;
+   if (source === window || source.parent === source) return false;
+   source = source.parent;
+  }
+ } catch { return false; }
+ return false;
+}
+function authRequest(action, fields = {}) {
+ if (navigator.onLine === false) return Promise.reject(new Error('Conecte-se à internet para acessar sua conta.'));
+ if (!/^https?:$/.test(location.protocol) || location.origin === 'null') return Promise.reject(new Error('Abra pelo GitHub Pages ou por um servidor local autorizado; o login não funciona diretamente em file://.'));
+ const request = playerId();
+ return new Promise((resolve, reject) => {
+  const frame = document.createElement('iframe');
+  frame.name = 'codeplay_auth_' + request.replace(/-/g, '');
+  frame.hidden = true; frame.setAttribute('aria-hidden', 'true'); frame.referrerPolicy = 'no-referrer';
+  const form = document.createElement('form');
+  form.hidden = true; form.method = 'POST'; form.action = URL_PLANILHA_GOOGLE; form.target = frame.name; form.acceptCharset = 'UTF-8';
+  const input = document.createElement('input'); input.type = 'hidden'; input.name = 'dados';
+  input.value = JSON.stringify({ ...fields, acao: action, transporte: 'iframe', pedido: request, origem: location.origin }); form.append(input);
+  let finished = false;
+  const cleanup = () => { clearTimeout(timer); window.removeEventListener('message', receive); form.remove(); frame.remove(); input.value = ''; };
+  const finish = (error, value) => { if (finished) return; finished = true; cleanup(); error ? reject(error) : resolve(value); };
+  const receive = event => {
+   const message = event.data;
+   if (!message || message.tipo !== 'codeplay:auth:resposta' || message.pedido !== request || !trustedAuthOrigin(event.origin) || !authSourceBelongsToFrame(event.source, frame)) return;
+   const result = message.resultado;
+   if (!result || typeof result !== 'object') return;
+   if (result.status === 'ok') finish(null, result);
+   else { const error = new Error(result.mensagem || 'Não foi possível concluir o acesso.'); error.code = result.codigo; finish(error); }
+  };
+  const timer = setTimeout(() => finish(new Error('O serviço não respondeu. Confira a conexão e a publicação da nova versão do Apps Script.')), 45000);
+  window.addEventListener('message', receive);
+  document.body.append(frame, form);
+  try { form.submit(); } catch { finish(new Error('Não foi possível contatar o serviço de acesso.')); }
  });
- deviceStore.setItem(AUTH_LEADS_KEY, JSON.stringify([...history, ...pending]));
+}
+function validEmail(value) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 254; }
+async function verifierForPassword(password, contact) {
+ const challenge = await authRequest('desafio', { contato: contact });
+ if (!Number.isInteger(challenge.iteracoes) || challenge.iteracoes < 100000 || challenge.iteracoes > 2000000 || !/^[A-Za-z0-9+/]{22}==$/.test(challenge.salt)) throw new Error('Resposta inválida do serviço de acesso.');
+ const hash = await passwordHash(password, fromBase64(challenge.salt), challenge.iteracoes);
+ return sheetPasswordVerifier({ salt: challenge.salt, hash, iterations: challenge.iteracoes });
+}
+async function newPasswordVerifier(password) {
+ const salt = window.crypto.getRandomValues(new Uint8Array(16));
+ return sheetPasswordVerifier({ salt: toBase64(salt), hash: await passwordHash(password, salt), iterations: 600000 });
+}
+function sessionData() { return readDeviceJSON(AUTH_SESSION_KEY, null); }
+function persistCloudProfile(result) {
+ const user = result.usuario;
+ if (!user || typeof user.id !== 'string' || !/^[a-zA-Z0-9_-]{8,100}$/.test(user.id) || normalizePhone(String(user.whatsapp || '')).length !== 11 || typeof user.nome !== 'string') throw new Error('O perfil retornado pelo servidor é inválido.');
+ const users = registeredUsers(), previous = users.find(item => item.whatsapp === user.whatsapp || item.remoteId === user.id);
+ const player = { id: previous?.id || user.id, remoteId: user.id, nome: user.nome, email: user.email || '', whatsapp: user.whatsapp, acceptedAt: previous?.acceptedAt || new Date().toISOString() };
+ deviceStore.setItem(AUTH_USERS_KEY, JSON.stringify([...users.filter(item => item.id !== player.id), player]));
+ // A fila antiga não é mais enviada; verificadores pendentes não ficam armazenados.
+ deviceStore.removeItem(AUTH_LEADS_KEY);
+ return player;
 }
 
 const $ = selector => document.querySelector(selector);
@@ -2694,10 +2744,14 @@ unlocked = readProgress();
 render();
 
 // FORMULÁRIOS DE ACESSO. Apenas o contato consentido entra na fila da planilha.
+let accessBusy = false;
+let pendingLocalMigration = null;
+let recoveryContact = '';
+let emailCodeRequested = false;
+let authRestoreEpoch = 0;
 function authTab(mode) {
  const create = mode === 'create';
- $('#registerForm').hidden = !create;
- $('#loginForm').hidden = create;
+ for (const [id, visible] of [['registerForm', create], ['loginForm', mode === 'login'], ['recoveryForm', mode === 'recover'], ['resetForm', mode === 'reset']]) $('#' + id).hidden = !visible;
  $('#tabCreate').setAttribute('aria-selected', create);
  $('#tabLogin').setAttribute('aria-selected', !create);
  $('#tabCreate').tabIndex = create ? 0 : -1;
@@ -2706,122 +2760,171 @@ function authTab(mode) {
 }
 function updateAccountView() {
  const signedIn = !!currentPlayer;
- $('#accessScreen').hidden = signedIn;
- $('#platform').hidden = !signedIn;
+ $('#accessScreen').hidden = signedIn; $('#platform').hidden = !signedIn;
  $('.profile-name').textContent = currentPlayer?.nome || 'Player 1';
  const name = document.querySelector('.mini-leaderboard>b');
  if (name) name.textContent = currentPlayer?.nome || 'PLAYER 1';
- $('#authStorageNotice').hidden = persistentStorage;
- $('#accountStorageNotice').hidden = persistentStorage;
+ $('#authStorageNotice').hidden = persistentStorage; $('#accountStorageNotice').hidden = persistentStorage;
 }
-function activatePlayer(player) {
+function activatePlayer(player, session = sessionData()) {
+ if (!session?.token || !Number.isFinite(session.expiraEm) || session.expiraEm <= Date.now()) throw new Error('A sessão retornada pelo servidor é inválida.');
+ authRestoreEpoch++;
  stopGame(); stopGame = () => {};
  if ($('#gameDialog').open) $('#gameDialog').close();
  if ($('#quizDialog').open) $('#quizDialog').close();
  currentPlayer = player;
- deviceStore.setItem(AUTH_SESSION_KEY, JSON.stringify({ id: player.id }));
+ deviceStore.setItem(AUTH_SESSION_KEY, JSON.stringify({ id: player.id, remoteId: player.remoteId, token: session.token, expiraEm: session.expiraEm }));
  importPreviousProgress(player);
  gradeMemory.clear(); walletMemory.clear(); currentQuiz = null; returnFocus = null;
  legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
  activeGrade = readGradeSetting(SERIE_KEY);
  if (activeGrade) migrateLegacy(activeGrade);
- unlocked = readProgress();
- sound.muted = localStorage.getItem('codeplay.muted') === 'true';
+ unlocked = readProgress(); sound.muted = localStorage.getItem('codeplay.muted') === 'true';
  render(); updateAccountView();
- $('#registerForm').reset(); $('#loginForm').reset();
+ $('#registerForm').reset(); $('#loginForm').reset(); pendingLocalMigration = null;
  $('#gradeTitle').focus();
 }
-function logoutPlayer() {
+function logoutPlayer(revoke = true) {
+ const previous = sessionData(); authRestoreEpoch++;
  stopGame(); stopGame = () => {};
  if ($('#gameDialog').open) $('#gameDialog').close();
  if ($('#quizDialog').open) $('#quizDialog').close();
+ if ($('#recoveryEmailDialog').open) $('#recoveryEmailDialog').close();
  deviceStore.removeItem(AUTH_SESSION_KEY);
  currentPlayer = null; activeGrade = null; legacyGrade = null; legacyUnlocked = new Set();
  currentQuiz = null; unlocked = new Set(); returnFocus = null;
  gradeMemory.clear(); walletMemory.clear();
- render(); updateAccountView(); authTab('login');
- $('#loginForm').reset(); $('#loginPhone').focus();
+ render(); updateAccountView(); authTab('login'); $('#loginForm').reset(); $('#loginPhone').focus();
+ if (revoke && previous?.token) void authRequest('sair', { token: previous.token }).catch(() => {});
 }
-let accessBusy = false;
-async function accessSubmit(event, create) {
- event.preventDefault();
+async function restoreServerSession() {
  if (accessBusy) return;
- const form = event.currentTarget;
- if (!form.reportValidity()) return;
- const name = create ? $('#registerName').value.trim() : '';
- const phone = normalizePhone((create ? $('#registerPhone') : $('#loginPhone')).value);
- const input = create ? $('#registerPassword') : $('#loginPassword');
- const password = input.value;
- const feedback = $('#accessFeedback');
- if (phone.length !== 11) { feedback.textContent = 'Digite um WhatsApp com DDD e 11 dígitos.'; return; }
- if (password.length < 4) { feedback.textContent = 'A senha precisa ter pelo menos 4 caracteres.'; return; }
- if (create && (!name || !$('#registerConsent').checked)) { feedback.textContent = 'Preencha seu nome e confirme a autorização para continuar.'; return; }
- const button = form.querySelector('button[type="submit"]');
- const originalText = button.textContent;
- accessBusy = true; button.disabled = true; button.textContent = create ? 'CRIANDO SUA CONTA…' : 'ENTRANDO…';
- feedback.textContent = '';
+ const previous = sessionData(), cached = restoredPlayer(), epoch = ++authRestoreEpoch;
+ if (!cached || !previous?.token) { if (currentPlayer) logoutPlayer(false); return; }
  try {
-  if (!window.crypto?.subtle) throw new Error('Abra o site em HTTPS, como no GitHub Pages, ou use um navegador atualizado para acessar a conta.');
-  const users = registeredUsers();
-  const existing = users.find(user => user.whatsapp === phone);
-  let player;
+  const result = await authRequest('sessao', { token: previous.token });
+  if (epoch !== authRestoreEpoch || sessionData()?.token !== previous.token) return;
+  if (result.usuario.id !== cached.remoteId) throw new Error('A sessão pertence a outro perfil.');
+  const player = persistCloudProfile(result);
+  if (currentPlayer?.id === player.id) { currentPlayer = player; updateAccountView(); return; }
+  activatePlayer(player, { token: previous.token, expiraEm: result.expiraEm });
+ } catch (error) {
+  if (epoch !== authRestoreEpoch) return;
+  if (error.code === 'SESSAO_INVALIDA') { logoutPlayer(false); $('#accessFeedback').textContent = 'Sua sessão terminou. Entre novamente.'; }
+  else $('#accessFeedback').textContent = error.message;
+ }
+}
+async function accessSubmit(event, create) {
+ event.preventDefault(); if (accessBusy) return;
+ const form = event.currentTarget; if (!form.reportValidity()) return;
+ const phone = normalizePhone((create ? $('#registerPhone') : $('#loginPhone')).value);
+ const input = create ? $('#registerPassword') : $('#loginPassword'), password = input.value;
+ const feedback = $('#accessFeedback'), name = create ? $('#registerName').value.trim() : '', email = create ? $('#registerEmail').value.trim().toLowerCase() : '';
+ if (phone.length !== 11) { feedback.textContent = 'Digite o WhatsApp com DDD e 11 dígitos.'; return; }
+ if (password.length < (create ? 8 : 4)) { feedback.textContent = create ? 'A nova senha precisa ter pelo menos 8 caracteres.' : 'Confira sua senha.'; return; }
+ if (create && (!name || !validEmail(email) || !$('#registerConsent').checked)) { feedback.textContent = 'Preencha nome, e-mail e confirme a autorização.'; return; }
+ const button = form.querySelector('button[type="submit"]'), original = button.textContent;
+ accessBusy = true; authRestoreEpoch++; button.disabled = true; button.textContent = create ? 'CRIANDO SUA CONTA…' : 'ENTRANDO…'; feedback.textContent = '';
+ try {
+  const existing = registeredUsers().find(user => user.whatsapp === phone);
+  let result;
   if (create) {
-   if (existing) throw new Error('Já existe uma conta neste aparelho com esse WhatsApp. Use a aba JÁ TENHO CONTA.');
-   const salt = window.crypto.getRandomValues(new Uint8Array(16));
-   const hash = await passwordHash(password, salt);
-   const latest = registeredUsers();
-   if (latest.some(user => user.whatsapp === phone)) throw new Error('Esse WhatsApp acabou de ser cadastrado. Entre pela aba JÁ TENHO CONTA.');
-   player = { id: playerId(), nome: name, whatsapp: phone, salt: toBase64(salt), hash, iterations: 600000, acceptedAt: new Date().toISOString() };
-   latest.push(player);
-   deviceStore.setItem(AUTH_USERS_KEY, JSON.stringify(latest));
+   if (existing?.hash && !existing.remoteId && pendingLocalMigration?.id !== existing.id) {
+    const same = await passwordHash(password, fromBase64(existing.salt), existing.iterations);
+    if (same !== existing.hash) throw new Error('Para preservar o perfil antigo, entre primeiro com a senha antiga em JÁ TENHO CONTA.');
+   }
+   const verifier = await newPasswordVerifier(password);
+   result = await authRequest('cadastrar', { nome: name, email, whatsapp: phone, senha: verifier, consentimento: true });
   } else {
-   if (!existing) throw new Error('Conta não encontrada neste aparelho. Crie sua conta neste navegador para começar.');
-   if (!Number.isInteger(existing.iterations) || existing.iterations < 100000 || existing.iterations > 2000000) throw new Error('Os dados desta conta precisam ser revisados neste aparelho.');
-   const hash = await passwordHash(password, fromBase64(existing.salt), existing.iterations);
-   if (hash !== existing.hash) throw new Error('WhatsApp ou senha incorretos. Confira e tente novamente.');
-   player = existing;
+   try { result = await authRequest('entrar', { contato: phone, senha: await verifierForPassword(password, phone) }); }
+   catch (error) {
+    if (error.code === 'CREDENCIAIS_INVALIDAS' && existing?.hash && !existing.remoteId && Number.isInteger(existing.iterations) && existing.iterations >= 100000 && existing.iterations <= 2000000) {
+     const same = await passwordHash(password, fromBase64(existing.salt), existing.iterations);
+     if (same === existing.hash) {
+      pendingLocalMigration = existing; authTab('create'); $('#registerName').value = existing.nome; $('#registerPhone').value = phoneMask(phone); $('#registerPassword').value = '';
+      feedback.textContent = 'Sua conta antiga existe neste aparelho. Complete o cadastro central com esse mesmo WhatsApp, e-mail e uma nova senha de 8 caracteres. Seu progresso local será mantido.'; return;
+     }
+    }
+    throw error;
+   }
   }
-  queueLead(player, create ? 'cadastro' : 'login');
-  void syncLeadQueue();
-  input.value = '';
-  activatePlayer(player);
+  input.value = ''; activatePlayer(persistCloudProfile(result), result.sessao);
  } catch (error) { feedback.textContent = error.message || 'Não foi possível entrar. Tente novamente.'; }
- finally { accessBusy = false; button.disabled = false; button.textContent = originalText; updateAccountView(); }
+ finally { accessBusy = false; button.disabled = false; button.textContent = original; updateAccountView(); }
+}
+async function requestRecovery(event) {
+ event?.preventDefault(); if (accessBusy) return;
+ const form = $('#recoveryForm'), input = $('#recoveryContact');
+ if (!form.reportValidity()) return;
+ const value = input.value.trim(), contact = value.includes('@') ? value.toLowerCase() : normalizePhone(value);
+ if (!(validEmail(contact) || /^\d{11}$/.test(contact))) { $('#accessFeedback').textContent = 'Informe um e-mail válido ou WhatsApp com DDD.'; return; }
+ accessBusy = true; const button = form.querySelector('button[type="submit"]'); button.disabled = true;
+ try {
+  const result = await authRequest('recuperar', { contato: contact }); recoveryContact = contact; authTab('reset'); $('#accessFeedback').textContent = result.mensagem; $('#resetCode').focus();
+ } catch (error) { $('#accessFeedback').textContent = error.message; }
+ finally { accessBusy = false; button.disabled = false; }
+}
+async function finishRecovery(event) {
+ event.preventDefault(); if (accessBusy || !$('#resetForm').reportValidity()) return;
+ const password = $('#resetPassword').value;
+ if (password.length < 8 || password !== $('#resetConfirm').value) { $('#accessFeedback').textContent = 'Use uma senha de pelo menos 8 caracteres e confirme a mesma senha.'; return; }
+ accessBusy = true; const button = $('#resetForm button[type="submit"]'); button.disabled = true;
+ try {
+  const result = await authRequest('redefinir', { contato: recoveryContact, codigo: $('#resetCode').value.trim(), senha: await newPasswordVerifier(password) });
+  $('#resetForm').reset(); authTab('login'); $('#accessFeedback').textContent = result.mensagem; $('#loginPhone').focus();
+ } catch (error) { $('#accessFeedback').textContent = error.message; }
+ finally { accessBusy = false; button.disabled = false; }
+}
+function openRecoveryEmail() {
+ if (!currentPlayer) return;
+ emailCodeRequested = false; $('#emailLinkForm').reset(); $('#emailLinkAddress').value = currentPlayer.email || '';
+ $('#emailLinkCode').required = false;
+ $('#emailCodeRow').hidden = true; $('#emailLinkSubmit').textContent = 'ENVIAR CÓDIGO'; $('#emailLinkFeedback').textContent = '';
+ $('#recoveryEmailDialog').showModal(); $('#emailLinkAddress').focus();
+}
+async function submitRecoveryEmail(event) {
+ event.preventDefault(); if (accessBusy || !currentPlayer || !$('#emailLinkForm').reportValidity()) return;
+ const session = sessionData(), owner = currentPlayer.id, feedback = $('#emailLinkFeedback'), button = $('#emailLinkSubmit');
+ accessBusy = true; button.disabled = true;
+ try {
+  if (!emailCodeRequested) {
+   const result = await authRequest('solicitar_email', { token: session.token, email: $('#emailLinkAddress').value.trim().toLowerCase(), senha: await verifierForPassword($('#emailLinkPassword').value, currentPlayer.whatsapp) });
+   if (sessionData()?.token !== session.token || currentPlayer?.id !== owner) return;
+   emailCodeRequested = true; $('#emailCodeRow').hidden = false; $('#emailLinkPassword').value = ''; $('#emailLinkPassword').required = false; $('#emailLinkAddress').readOnly = true;
+   $('#emailLinkCode').required = true;
+   $('#emailLinkSubmit').textContent = 'CONFIRMAR E-MAIL'; feedback.textContent = result.mensagem; $('#emailLinkCode').focus();
+  } else {
+   const result = await authRequest('confirmar_email', { token: session.token, codigo: $('#emailLinkCode').value.trim() });
+   if (sessionData()?.token !== session.token || currentPlayer?.id !== owner) return;
+   currentPlayer = persistCloudProfile(result); updateAccountView(); feedback.textContent = 'E-mail confirmado! Ele poderá ser usado para recuperar sua conta.'; $('#emailLinkForm').reset(); $('#recoveryEmailDialog').close();
+  }
+ } catch (error) { feedback.textContent = error.message; }
+ finally { accessBusy = false; button.disabled = false; }
 }
 $('#tabCreate').addEventListener('click', () => authTab('create'));
 $('#tabLogin').addEventListener('click', () => authTab('login'));
-for (const button of [$('#tabCreate'), $('#tabLogin')]) {
- button.addEventListener('keydown', event => {
-  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  const next = button.id === 'tabCreate' ? 'login' : 'create';
-  authTab(next); $(next === 'create' ? '#tabCreate' : '#tabLogin').focus();
- });
-}
-for (const input of [$('#registerPhone'), $('#loginPhone')]) {
- input.addEventListener('input', () => { input.value = phoneMask(input.value); });
-}
+for (const button of [$('#tabCreate'), $('#tabLogin')]) button.addEventListener('keydown', event => {
+ if (!['ArrowLeft','ArrowRight'].includes(event.key)) return; event.preventDefault(); const next = button.id === 'tabCreate' ? 'login' : 'create'; authTab(next); $(next === 'create' ? '#tabCreate' : '#tabLogin').focus();
+});
+for (const input of [$('#registerPhone'), $('#loginPhone')]) input.addEventListener('input', () => { input.value = phoneMask(input.value); });
 $('#registerForm').addEventListener('submit', event => { void accessSubmit(event, true); });
 $('#loginForm').addEventListener('submit', event => { void accessSubmit(event, false); });
-$('#logoutButton').addEventListener('click', logoutPlayer);
-window.addEventListener('online', () => { void syncLeadQueue(); });
-window.addEventListener('storage', event => {
- if (![AUTH_SESSION_KEY, AUTH_USERS_KEY, null].includes(event.key)) return;
- const player = restoredPlayer();
- if (player?.id === currentPlayer?.id) return;
- if (player) activatePlayer(player);
- else logoutPlayer();
-});
+$('#forgotPasswordButton').addEventListener('click', () => { authTab('recover'); $('#recoveryContact').focus(); });
+$('#backToLogin').addEventListener('click', () => authTab('login'));
+$('#resetBack').addEventListener('click', () => authTab('recover'));
+$('#recoveryForm').addEventListener('submit', event => { void requestRecovery(event); });
+$('#resetForm').addEventListener('submit', event => { void finishRecovery(event); });
+$('#logoutButton').addEventListener('click', () => logoutPlayer());
+$('#emailAccountButton').addEventListener('click', openRecoveryEmail);
+$('#emailLinkForm').addEventListener('submit', event => { void submitRecoveryEmail(event); });
+$('#emailLinkCancel').addEventListener('click', () => $('#recoveryEmailDialog').close());
+$('#recoveryEmailDialog').addEventListener('close', () => { $('#emailLinkForm').reset(); $('#emailLinkPassword').required = true; $('#emailLinkAddress').readOnly = false; $('#emailLinkCode').required = false; $('#emailCodeRow').hidden = true; emailCodeRequested = false; });
+window.addEventListener('online', () => { void restoreServerSession(); });
+window.addEventListener('storage', event => { if ([AUTH_SESSION_KEY, AUTH_USERS_KEY, null].includes(event.key)) void restoreServerSession(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && currentPlayer) void restoreServerSession(); });
 updateAccountView();
-if (currentPlayer) {
- importPreviousProgress(currentPlayer);
- gradeMemory.clear();
- legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY);
- activeGrade = readGradeSetting(SERIE_KEY);
- if (activeGrade) migrateLegacy(activeGrade);
- unlocked = readProgress(); render();
- void syncLeadQueue();
-}
+void restoreServerSession();
+
 
 </script>
 </body>
