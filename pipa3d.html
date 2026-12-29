@@ -113,7 +113,7 @@ window.ThreeBoot = (function () {
       <span id="phaseLabel" class="hud-chip phase-chip">FASE 1 · FÁCIL</span>
       <span id="cutValue" class="hud-chip">0 / 15 cortes</span>
       <span id="livesValue" class="hud-chip lives-chip" aria-label="3 pipas restantes">◆ ◆ ◆</span>
-      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo restante">05:00</span>
+      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span>
       <div id="combatHUD" class="combat-hud" role="status" aria-live="assertive" hidden><strong>APERTE PUXAR!</strong><small>Reaja antes de sua linha romper.</small><div class="reaction-track"><i id="reactionFill"></i></div></div>
       <div hidden aria-hidden="true"><span id="timeLabel">TEMPO DA FASE</span><span id="bossValue">0 / 1 chefão</span><span id="runCoins">+0 moedas</span><span id="waveValue">ONDA 1 / 5</span><i id="waveFill"></i><span id="waveNext">Próxima rajada em 60s</span><span id="flightMode">PEGANDO VENTO</span><span id="flightHint">Arraste para apontar</span></div>
     </div>
@@ -133,7 +133,7 @@ window.ThreeBoot = (function () {
       <p class="intro">Pega o vento. Entra no relo.<br><b>O corte está na sua mão.</b> 🪁</p>
       <div class="section-label">ESCOLHA O RITMO<span id="completedLabel">0 / 5 fases</span></div>
       <div id="difficultyButtons" class="difficulty" role="group" aria-label="Dificuldade"><button class="diff-btn" data-difficulty="easy" aria-pressed="true">🟢 FÁCIL<small>1× moedas</small></button><button class="diff-btn" data-difficulty="medium" aria-pressed="false">🟡 MÉDIO<small>1,5× moedas</small></button><button class="diff-btn" data-difficulty="hard" aria-pressed="false">🔴 DIFÍCIL<small>2× moedas</small></button></div>
-      <div class="section-label">SEU CAMINHO NO CÉU<span>5 ondas · cerca de 5 min</span></div>
+      <div class="section-label">SEU CAMINHO NO CÉU<span>15 cortes por fase</span></div>
       <div id="phaseButtons" class="phases" role="group" aria-label="Fases"></div>
       <div id="phaseDescription" class="phase-description"></div>
       <button id="startButton" class="primary" disabled>PREPARANDO O CÉU…</button>
@@ -158,21 +158,21 @@ window.ThreeBoot = (function () {
  * Para compartilhar o saldo, hospede junto do index.html na mesma origem.
  * ================================================================ */
 const DIFFICULTIES = {
-  easy:   { name:'Fácil',   speed:.83, spawn:1.12, rivals:3, reward:1 },
-  medium: { name:'Médio',   speed:1,   spawn:1,    rivals:4, reward:1.5 },
-  hard:   { name:'Difícil', speed:1.20,spawn:.86,  rivals:5, reward:2 }
+  easy:   { name:'Fácil',   speed:.83, spawn:1.12, rivals:5, reward:1 },
+  medium: { name:'Médio',   speed:1,   spawn:1,    rivals:6, reward:1.5 },
+  hard:   { name:'Difícil', speed:1.20,spawn:.86,  rivals:7, reward:2 }
 };
 const PHASES = [
-  { name:'Vento de Quintal', target:15, bosses:1, duration:300, spawn:16, wind:.85 },
-  { name:'Duelo nas Lajes',  target:20, bosses:2, duration:300, spawn:13, wind:1 },
-  { name:'Rajada Neon',     target:26, bosses:2, duration:300, spawn:10, wind:1.15 },
-  { name:'Céu dos Chefões', target:32, bosses:3, duration:300, spawn:8,  wind:1.3 },
-  { name:'Coroa da Rapa',   target:40, bosses:3, duration:300, spawn:6,  wind:1.45 }
+  { name:'Vento de Quintal', target:15, spawn:1.45, wind:.85 },
+  { name:'Duelo nas Lajes',  target:15, spawn:1.25, wind:1 },
+  { name:'Rajada Neon',     target:15, spawn:1.05, wind:1.15 },
+  { name:'Céu dos Chefões', target:15, spawn:.90, wind:1.3 },
+  { name:'Coroa da Rapa',   target:15, spawn:.75, wind:1.45 }
 ];
 const GAME_IDS = ['logica','html-css','javascript','eventos','drift-tag'];
 const GRADES = ['6ano','7ano','8ano','9ano'];
 const REACTION_TIME = .6;
-const MAX_RIVALS = 12;
+const MAX_RIVALS = 24; // Reserva para voadas: reposição não espera a queda terminar.
 const $ = id => document.getElementById(id);
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 const damp = (a,b,speed,dt) => a+(b-a)*(1-Math.exp(-speed*dt));
@@ -362,7 +362,7 @@ const FLIGHT_LIMITS=Object.freeze({minX:-120,maxX:120,minY:4,maxY:105});
 class KiteSimulation {
   constructor(difficulty='easy',phase=1,random=Math.random) {
     this.difficulty=difficulty;this.config=DIFFICULTIES[difficulty];this.phase=clamp(phase,1,5);this.level=PHASES[this.phase-1];this.random=random;
-    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=3;this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
+    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=.45;this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
     this.player={x:0,y:31,z:-17,vx:0,vy:0,vz:0,heading:0,fallTime:0,invincible:2.8,tugTime:0,cutting:false,loose:false,alive:true};
     this.anchor={x:0,y:2,z:18};
     this.rivals=Array.from({length:MAX_RIVALS},(_,slot)=>({slot,state:'inactive',id:0,x:0,y:0,z:0,heading:0,boss:false,age:0,fallTime:0,vx:0,vy:0,vz:0,anchor:{x:0,y:2,z:16},attack:0,attackClock:0,seed:0,side:1}));
@@ -484,14 +484,17 @@ class KiteSimulation {
     const wave=Math.min(5,Math.floor(this.time/60)+1);
     if(wave>this.wave) { this.wave=wave;this.bossQueue++;this.award(20,'wave');this.emit('wave',{wave}); }
     for(const enemy of this.rivals) this.updateRival(enemy,dt);
+    // Reposição curta mantém o céu ativo, inclusive após um corte em grupo.
+    const active=this.rivals.filter(r=>r.state==='flying');
+    const max=Math.min(11,this.config.rivals+Math.floor((this.phase-1)/2)+Math.floor((this.wave-1)/2));
+    if(active.length<3)this.spawnTimer=Math.min(this.spawnTimer,.65);
     this.spawnTimer-=dt;
     if(this.spawnTimer<=0) {
-      const active=this.rivals.filter(r=>r.state==='flying'),max=this.config.rivals+Math.floor((this.wave-1)/2);
       const boss=this.bossQueue>0&&!active.some(r=>r.boss);
       if(active.length<max||boss) {
         if(this.spawn(boss)&&boss)this.bossQueue--;
         this.spawnTimer=this.level.spawn*this.config.spawn*(.85+this.random()*.25);
-      } else this.spawnTimer=1;
+      }else this.spawnTimer=.25;
     }
     const p=this.player;
     if(p.alive) {
@@ -503,7 +506,10 @@ class KiteSimulation {
           if(enemy.state==='flying'&&enemy.id===this.pendingDuel.id)this.cut(enemy);
           else this.pendingDuel=null;
         }
-        for(const enemy of this.rivals)if(enemy.state==='flying'&&this.contact(enemy))this.cut(enemy);
+        for(const enemy of this.rivals) {
+          if(this.cuts>=this.level.target)break;
+          if(enemy.state==='flying'&&this.contact(enemy))this.cut(enemy);
+        }
       } else if(p.invincible<=0) {
         if(this.pendingDuel) {
           const enemy=this.rivals[this.pendingDuel.slot];
@@ -521,7 +527,7 @@ class KiteSimulation {
         }
       }
     }
-    if(this.time>=this.level.duration&&this.cuts>=this.level.target&&this.bossCuts>=this.level.bosses&&p.alive) {
+    if(this.cuts>=this.level.target&&p.alive) {
       this.state='won';this.award(150+this.phase*25,'finish');this.emit('finish',{won:true});
     }
   }
@@ -573,7 +579,7 @@ class SkyView {
     this.scene.add(new T.HemisphereLight(0xffffff,0xffffff,.72));
     const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(-250,500,180);this.scene.add(sun);
     this.clock=0;this.shake=0;this.look=new T.Vector3();this.wantLook=new T.Vector3();this.wantPosition=new T.Vector3();this.vector=new T.Vector3();this.direction=new T.Vector3();this.quaternion=new T.Quaternion();this.up=new T.Vector3(0,1,0);this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.shared={spars:new T.MeshPhongMaterial({color:0xffea00,shininess:25}),edge:new T.LineBasicMaterial({color:new T.Color(0x12121c).convertSRGBToLinear()}),whiteLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,linewidth:2}),goldLine:new T.LineBasicMaterial({color:new T.Color(0xffd600).convertSRGBToLinear(),linewidth:2}),looseLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.70}),redLine:new T.LineBasicMaterial({color:0xff1744}),city:new T.MeshLambertMaterial({vertexColors:true})};
+    this.shared={spars:new T.MeshPhongMaterial({color:0xffe6b3,shininess:25}),bridle:new T.MeshBasicMaterial({color:0xffffff}),edge:new T.LineBasicMaterial({color:new T.Color(0x12121c).convertSRGBToLinear()}),whiteLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,linewidth:2}),goldLine:new T.LineBasicMaterial({color:new T.Color(0xffd600).convertSRGBToLinear(),linewidth:2}),looseLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.70}),redLine:new T.LineBasicMaterial({color:0xff1744}),city:new T.MeshLambertMaterial({vertexColors:true})};
     this.buildSky();this.buildCity();this.buildKites();this.buildSpool();this.buildParticles();
     this.currentQuality='auto';this.pixelRatio=Math.min(1.35,window.devicePixelRatio||1);this.setQuality(progress.quality);this.resize();
   }
@@ -706,28 +712,70 @@ class SkyView {
     this.scene.add(new T.LineSegments(wireGeometry,new T.LineBasicMaterial({color:0x12121c,transparent:true,opacity:.7})));
   }
   kiteOutline(kind) {
-    if(kind==='star')return Array.from({length:10},(_,i)=>{const a=i/10*Math.PI*2,r=i%2?1.35:2.7;return [Math.sin(a)*r,Math.cos(a)*r,0];});
-    if(kind==='ray')return [[0,2.6,0],[2.8,.5,0],[1.55,-.7,0],[0,-2.3,0],[-1.55,-.7,0],[-2.8,.5,0]];
-    if(kind==='fish')return [[0,2.6,0],[1.75,1.1,0],[1.3,-.7,0],[2,-2.3,0],[0,-1.6,0],[-2,-2.3,0],[-1.3,-.7,0],[-1.75,1.1,0]];
-    return [[0,3.0,0],[2.1,.1,0],[0,-2.45,0],[-2.1,.1,0]];
+    // Referência fornecida: triângulo superior vazado, papel só no corpo inferior.
+    // As variações mantêm o mesmo tipo de armação, com ombros e larguras diferentes.
+    if(kind==='ray')return [[0,3,0],[2.35,.95,0],[1.85,-1.05,0],[0,-2.45,0],[-1.85,-1.05,0],[-2.35,.95,0]];
+    if(kind==='fish')return [[0,3,0],[2.05,1.1,0],[1.5,-1.1,0],[0,-2.45,0],[-1.5,-1.1,0],[-2.05,1.1,0]];
+    if(kind==='star')return [[0,3,0],[2.45,1.15,0],[2,-.65,0],[0,-2.45,0],[-2,-.65,0],[-2.45,1.15,0]];
+    return [[0,3,0],[2.2,.8,0],[1.65,-.8,0],[0,-2.45,0],[-1.65,-.8,0],[-2.2,.8,0]];
+  }
+  kiteMaterial(kind,palette,player) {
+    this.kiteMaterials??=new Map();
+    const key=[kind,player,...palette].join(':');
+    if(this.kiteMaterials.has(key))return this.kiteMaterials.get(key);
+    const texture=this.texture(256,(g,s)=>{
+      const colors=palette.map(value=>'#'+value.toString(16).padStart(6,'0'));
+      const polygon=(points,fill,stroke=null,width=0)=>{
+        g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x*s,y*s):g.moveTo(x*s,y*s));g.closePath();g.fillStyle=fill;g.fill();
+        if(stroke){g.lineWidth=width*s;g.strokeStyle=stroke;g.stroke();}
+      };
+      g.fillStyle=colors[0];g.fillRect(0,0,s,s);
+      polygon([[0,0],[.5,.5],[1,0]],colors[1%colors.length]);
+      polygon([[1,0],[.5,.5],[1,1]],colors[2%colors.length]);
+      polygon([[1,1],[.5,.5],[0,1]],colors[3%colors.length]);
+      const stripe=(points,color,width)=>{
+        g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x*s,y*s):g.moveTo(x*s,y*s));g.lineJoin='round';g.lineCap='round';g.lineWidth=(width+.045)*s;g.strokeStyle='#12121c';g.stroke();g.lineWidth=width*s;g.strokeStyle=color;g.stroke();
+      };
+      if(kind==='ray') {
+        stripe([[-.1,.15],[.5,.68],[1.1,.15]],colors[2%colors.length],.105);
+        stripe([[-.1,.42],[.5,.95],[1.1,.42]],'#ffffff',.035);
+      }else if(kind==='fish') {
+        for(let i=0;i<3;i++)stripe([[-.12,.04+i*.28],[.5,.39+i*.28],[1.12,.04+i*.28]],colors[(i+1)%colors.length],.075);
+      }else if(kind==='star') {
+        polygon([[.47,.08],[.77,.47],[.58,.47],[.62,.91],[.25,.46],[.44,.46]],'#ffea00','#12121c',.035);
+        stripe([[.23,.17],[.13,.72]],'#ffffff',.026);
+        stripe([[.84,.32],[.74,.83]],colors[1%colors.length],.028);
+      }else {
+        stripe([[-.1,-.1],[1.1,1.1]],colors[2%colors.length],.08);
+        stripe([[1.1,-.1],[-.1,1.1]],'#ffffff',.035);
+        g.beginPath();g.arc(s*.5,s*.5,s*.085,0,Math.PI*2);g.fillStyle='#ffea00';g.fill();g.lineWidth=s*.022;g.strokeStyle='#12121c';g.stroke();
+      }
+      // Uma dobra clara e uma escura dão volume sem novas texturas por frame.
+      g.globalAlpha=.13;polygon([[.5,0],[.5,1],[.54,1],[.54,0]],'#ffffff');g.globalAlpha=1;
+    });
+    const material=new T.MeshPhongMaterial({map:texture,side:T.DoubleSide,shininess:45,specular:0x111111});
+    this.kiteMaterials.set(key,material);return material;
   }
   makeKite(kind,palette,player=false) {
-    const root=new T.Group(),outline=this.kiteOutline(kind),positions=[],colors=[],color=new T.Color();
+    const root=new T.Group(),frameOutline=this.kiteOutline(kind),outline=frameOutline.slice(1),positions=[],colors=[],uv=[],color=new T.Color();
     for(let i=0;i<outline.length;i++) {
       const a=outline[i],b=outline[(i+1)%outline.length];positions.push(0,.15,.34,...b,...a);
       color.set(palette[i%palette.length]).convertSRGBToLinear();for(let k=0;k<3;k++)colors.push(color.r,color.g,color.b);
     }
-    const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();
-    const sail=new T.Mesh(geometry,new T.MeshPhongMaterial({vertexColors:true,side:T.DoubleSide,shininess:45,specular:0x111111}));root.add(sail);
-    const frame=[];for(let i=0;i<outline.length;i++)frame.push(...outline[i],...outline[(i+1)%outline.length]);
+    const sailTop=Math.max(...outline.map(point=>point[1]));
+    for(let i=0;i<positions.length;i+=3)uv.push((positions[i]+2.5)/5,(positions[i+1]+2.45)/(sailTop+2.45));
+    const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.computeVertexNormals();
+    const sail=new T.Mesh(geometry,this.kiteMaterial(kind,palette,player));root.add(sail);
+    const frame=[];for(let i=0;i<frameOutline.length;i++)frame.push(...frameOutline[i],...frameOutline[(i+1)%frameOutline.length]);
     const edge=new T.BufferGeometry();edge.setAttribute('position',new T.Float32BufferAttribute(frame,3));root.add(new T.LineSegments(edge,this.shared.edge));
     const spars=new T.Group();root.add(spars);
-    const addSpar=(a,b,radius)=>{
-      const start=new T.Vector3(...a),end=new T.Vector3(...b),delta=end.clone().sub(start),mesh=new T.Mesh(new T.CylinderGeometry(radius,radius,delta.length(),5),this.shared.spars);
+    const addSpar=(a,b,radius,material=this.shared.spars)=>{
+      const start=new T.Vector3(...a),end=new T.Vector3(...b),delta=end.clone().sub(start),mesh=new T.Mesh(new T.CylinderGeometry(radius,radius,delta.length(),5),material);
       mesh.position.copy(start).add(end).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(this.up,delta.normalize());spars.add(mesh);
     };
-    addSpar([0,kind==='diamond'?3:2.65,.04],[0,-2.45,.04],.027);addSpar([-2.05,.1,.06],[2.05,.1,.06],.027);
-    addSpar([0,.15,.35],[0,-1,.08],.018);
+    const shoulder=outline.reduce((best,point)=>Math.abs(point[0])>Math.abs(best[0])?point:best,outline[0]);
+    addSpar([0,Math.max(...frameOutline.map(point=>point[1])),.04],[0,-2.45,.04],.027);addSpar([-Math.abs(shoulder[0]),shoulder[1],.06],[Math.abs(shoulder[0]),shoulder[1],.06],.027);
+    addSpar([0,shoulder[1],.07],[0,.15,.42],.012,this.shared.bridle);addSpar([0,.15,.42],[0,-1.8,.07],.012,this.shared.bridle);
     const tailCount=player?32:27,tailGeometry=new T.BufferGeometry(),tailPositions=new Float32Array((tailCount+1)*2*3),tailIndices=[];
     for(let i=0;i<tailCount;i++) { const a=i*2;tailIndices.push(a,a+1,a+2,a+1,a+3,a+2); }
     tailGeometry.setAttribute('position',new T.BufferAttribute(tailPositions,3).setUsage(T.DynamicDrawUsage));tailGeometry.setIndex(tailIndices);
@@ -742,8 +790,8 @@ class SkyView {
     return {root,sail,spars,line,linePositions,tail,tailPositions,tailCount,bows,bowPositions,bowCount,palette,kind,player};
   }
   buildKites() {
-    this.playerModel=this.makeKite('diamond',[0xff007f,0xffea00,0x00ffff,0xffea00],true);
-    const palettes=[[0xff1744,0xffea00,0xff6d00],[0xff6d00,0xffea00,0xaa00ff],[0xaa00ff,0x76ff03,0xff007f],[0x76ff03,0xff1744,0xffea00]];
+    this.playerModel=this.makeKite('ray',[0xff007f,0xffea00,0x00ffff,0xffffff],true);
+    const palettes=[[0xff1744,0xffea00,0x00ffff],[0xaa00ff,0x00e5ff,0x76ff03],[0xff6d00,0xff007f,0xffea00],[0x76ff03,0x2979ff,0xffffff],[0x00e5ff,0xff007f,0xffffff],[0xffea00,0xaa00ff,0xff9100]];
     this.rivalModels=Array.from({length:MAX_RIVALS},(_,i)=>this.makeKite(['ray','fish','star','diamond'][i%4],palettes[i%palettes.length]));
     // Chefões recebem uma coroa original de blocos, além de escala maior.
     for(const model of this.rivalModels) {
@@ -1035,7 +1083,7 @@ class KiteApp {
     $('phaseButtons').replaceChildren(...PHASES.map((phase,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.phase=index+1;button.className='phase'+(done.includes(index+1)?' done':'');button.disabled=index+1>unlocked;button.textContent=button.disabled?'🔒':index+1;button.setAttribute('aria-pressed',String(index+1===this.selectedPhase));button.setAttribute('aria-label',`Fase ${index+1}: ${phase.name}${button.disabled?', bloqueada':''}`);return button;
     }));
-    const phase=PHASES[this.selectedPhase-1],description=document.createElement('span');description.textContent=`${phase.target} cortes · ${phase.bosses} ${phase.bosses===1?'chefão':'chefões'} · 5 ondas de 1 minuto.`;
+    const phase=PHASES[this.selectedPhase-1],description=document.createElement('span');description.textContent=`${phase.target} cortes para avançar automaticamente · chefões a cada 5 cortes.`;
     $('phaseDescription').replaceChildren(document.createTextNode(`${this.selectedPhase.toString().padStart(2,'0')} / ${phase.name}`),description);
     if(this.ready){$('startButton').textContent='EMPINAR E ENTRAR NO DUELO';$('startButton').disabled=this.accountChanged;}
   }
@@ -1065,9 +1113,9 @@ class KiteApp {
     this.sim.player.x=4;this.sim.player.y=31;this.sim.player.invincible=0;this.view.clearEffects();
   }
   overlays(active) { for(const id of ['lobbyOverlay','pauseOverlay','resultOverlay'])$(id).hidden=id!==active;$('sceneCaption').hidden=active!=='lobbyOverlay'; }
-  start() {
+  start(keepInput=false) {
     if(!this.ready||this.accountChanged||!wallet.sameOwner()||this.selectedPhase>Math.min(5,progress.done[this.selectedDifficulty].length+1))return;
-    sounds.unlock();this.input.reset();this.sim=new KiteSimulation(this.selectedDifficulty,this.selectedPhase);this.sim.start();this.view.clearEffects();
+    sounds.unlock();if(!keepInput)this.input.reset();this.sim=new KiteSimulation(this.selectedDifficulty,this.selectedPhase);this.sim.start();this.view.clearEffects();
     this.mode='play';this.finishHandled=false;this.accumulator=0;this.previousTime=0;this.fpsFrames=0;this.fpsElapsed=0;this.overlays(null);$('hud').hidden=false;$('controls').hidden=false;$('pauseButton').hidden=false;this.input.enabled=true;
     this.view.update(this.sim,.016,false,true);this.updateHUD();$('sky').focus({preventScroll:true});
   }
@@ -1075,7 +1123,8 @@ class KiteApp {
   pause(focus=true) { if(this.mode!=='play')return;this.mode='pause';this.input.enabled=false;this.input.reset();this.overlays('pauseOverlay');$('controls').hidden=true;$('pauseButton').hidden=true;$('combatHUD').hidden=true;if(focus)$('resumeButton').focus({preventScroll:true}); }
   resume() { if(this.mode!=='pause'||this.accountChanged)return;this.mode='play';this.overlays(null);this.input.reset();this.input.enabled=true;$('controls').hidden=false;$('pauseButton').hidden=false;this.previousTime=0;this.accumulator=0;sounds.unlock();$('sky').focus({preventScroll:true}); }
   handleEvents() {
-    for(const event of this.sim.events) {
+    const events=this.sim.events;
+    for(const event of events) {
       if(event.type==='coins') { wallet.credit(event.amount);this.paintWallet(); }
       else if(event.type==='cut') {
         this.view.sparks(event.x,event.y,event.z,false,event.boss?45:28);this.view.text('CORTOU! +1',event.x,event.y,event.z);sounds.play('cut');
@@ -1084,22 +1133,26 @@ class KiteApp {
       else if(event.type==='tug') sounds.play('tug');
       else if(event.type==='lostKite') { this.view.sparks(event.x,event.y,event.z,true,36);this.view.text('LINHA CORTADA!',event.x,event.y,event.z,'#ffaaa3');this.view.shake=.45;sounds.play('lost'); }
       else if(event.type==='finish') this.finish(event.won);
-    }this.sim.events.length=0;
+    }events.length=0;
   }
   finish(won) {
-    if(this.finishHandled)return;this.finishHandled=true;this.mode='result';this.input.enabled=false;this.input.reset();this.overlays('resultOverlay');$('controls').hidden=true;$('pauseButton').hidden=true;$('combatHUD').hidden=true;
-    if(won){const done=progress.done[this.selectedDifficulty];if(!done.includes(this.selectedPhase))done.push(this.selectedPhase);saveProgress();sounds.play('win');}
+    if(this.finishHandled)return;this.finishHandled=true;
+    if(won){
+      const done=progress.done[this.selectedDifficulty];if(!done.includes(this.selectedPhase))done.push(this.selectedPhase);saveProgress();sounds.play('win');
+      if(this.selectedPhase<5){this.selectedPhase++;this.start(true);return;}
+    }
+    this.mode='result';this.input.enabled=false;this.input.reset();this.overlays('resultOverlay');$('controls').hidden=true;$('pauseButton').hidden=true;$('combatHUD').hidden=true;
     $('resultEyebrow').textContent=won?'CÉU CONQUISTADO':'O VENTO CONTINUA';$('resultMedal').textContent=won?'👑':'🪁';$('resultTitle').textContent=won?(this.selectedPhase===5?'Rei da Rapa!':'Dono do céu!'):'SUA PIPA FOI CORTADA!';
-    $('resultText').textContent=won?(this.selectedPhase===5?`Cinco fases concluídas no ${DIFFICULTIES[this.selectedDifficulty].name.toLowerCase()}. Experimente outro ritmo no lobby!`:'Você venceu as cinco ondas e cumpriu as metas. A próxima fase já está liberada. As moedas foram creditadas ao saldo.'):'Suas três pipas acabaram. Segure PUXAR ou TENTEAR antes do contato; se o alerta aparecer, reaja em 0,6 segundo. As moedas que você ganhou continuam no saldo.';
+    $('resultText').textContent=won?(this.selectedPhase===5?`Cinco fases concluídas no ${DIFFICULTIES[this.selectedDifficulty].name.toLowerCase()}. Experimente outro ritmo no lobby!`:'Você completou os 15 cortes. A próxima fase já está liberada. As moedas foram creditadas ao saldo.'):'Suas três pipas acabaram. Segure PUXAR ou TENTEAR antes do contato; se o alerta aparecer, reaja em 0,6 segundo. As moedas que você ganhou continuam no saldo.';
     $('resultCuts').textContent=this.sim.cuts;$('resultCaught').textContent=this.sim.caught;$('resultCoins').textContent=this.sim.coins;$('nextButton').hidden=!won||this.selectedPhase===5;$('retryButton').className=won&&this.selectedPhase<5?'secondary':'primary';
     (won&&this.selectedPhase<5?$('nextButton'):$('retryButton')).focus({preventScroll:true});
   }
   updateHUD() {
-    const sim=this.sim,remaining=Math.max(0,Math.ceil(sim.level.duration-sim.time)),p=sim.player;
-    $('timeValue').textContent=`${Math.floor(remaining/60).toString().padStart(2,'0')}:${(remaining%60).toString().padStart(2,'0')}`;$('timeLabel').textContent=remaining?'TEMPO DA FASE':'COMPLETE AS METAS';
-    $('phaseLabel').textContent=`FASE ${sim.phase} · ${sim.config.name.toUpperCase()}`;$('cutValue').textContent=`${sim.cuts} / ${sim.level.target} cortes`;$('bossValue').textContent=`${sim.bossCuts} / ${sim.level.bosses} ${sim.level.bosses===1?'chefão':'chefões'}`;
+    const sim=this.sim,elapsed=Math.floor(sim.time),p=sim.player;
+    $('timeValue').textContent=`${Math.floor(elapsed/60).toString().padStart(2,'0')}:${(elapsed%60).toString().padStart(2,'0')}`;$('timeLabel').textContent='TEMPO DA FASE';
+    $('phaseLabel').textContent=`FASE ${sim.phase} · ${sim.config.name.toUpperCase()}`;$('cutValue').textContent=`${sim.cuts} / ${sim.level.target} cortes`;$('bossValue').textContent=`${sim.bossCuts} chefões cortados`;
     $('livesValue').textContent=Array.from({length:3},(_,i)=>i<sim.lives?'◆':'◇').join(' ');$('livesValue').setAttribute('aria-label',`${sim.lives} pipas restantes`);$('runCoins').textContent=`+${sim.coins} moedas`;
-    $('waveValue').textContent=`ONDA ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.time/300*100,0,100)+'%';$('waveNext').textContent=sim.time<240?`Próxima rajada em ${Math.ceil(60-sim.time%60)}s`:sim.time<300?'Última rajada. Mão firme!':'Tempo cumprido. Feche suas metas.';
+    $('waveValue').textContent=`RITMO ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.cuts/sim.level.target*100,0,100)+'%';$('waveNext').textContent=`Faltam ${Math.max(0,sim.level.target-sim.cuts)} cortes para avançar.`;
     $('combatHUD').hidden=!sim.pendingDuel||this.mode!=='play';$('reactionFill').style.width=(sim.pendingDuel?sim.pendingDuel.remaining/REACTION_TIME*100:0)+'%';
     $('flightMode').textContent=!p.alive?'PREPARANDO NOVA PIPA':p.cutting?'LINHA TENSIONADA':p.loose?'SOLTANDO LINHA':'PEGANDO VENTO';$('flightHint').textContent=p.invincible>0?`Proteção: ${Math.ceil(p.invincible)}s`:p.cutting?'Corte manual ativo':p.loose?'Vá buscar uma voada':'Arraste para apontar';
     $('diagnostics').value=JSON.stringify({state:this.mode,webgl:1,three:T?.REVISION,fps:this.fps,drawCalls:this.view?.renderer.info.render.calls,triangles:this.view?.renderer.info.render.triangles,pixelRatio:this.view?.pixelRatio,time:+sim.time.toFixed(2),phase:sim.phase,difficulty:sim.difficulty,cuts:sim.cuts,bosses:sim.bossCuts,lives:sim.lives,coins:sim.coins,reaction:sim.pendingDuel?.remaining??null,player:{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),cutting:p.cutting},rivals:sim.rivals.filter(r=>r.state!=='inactive').length});
@@ -1113,7 +1166,11 @@ class KiteApp {
     if(this.mode==='play') {
       this.sim.contactProjection=this.view.combatProjection();
       const input=this.input.read(this.view,this.sim);this.accumulator=Math.min(.12,this.accumulator+dt);const step=1/120;
-      while(this.accumulator>=step){this.sim.step(step,input);this.handleEvents();this.accumulator-=step;if(this.mode!=='play'){this.accumulator=0;break;}}
+      while(this.accumulator>=step){
+        const current=this.sim;current.step(step,input);this.handleEvents();
+        if(this.sim!==current||this.mode!=='play'){this.accumulator=0;break;}
+        this.accumulator-=step;
+      }
     }
     this.view.update(this.sim,dt,this.mode==='lobby');this.view.render();
     // A reação é desenhada a cada frame; os textos só precisam de 10 atualizações/s.
