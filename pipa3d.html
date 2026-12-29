@@ -278,8 +278,8 @@ let progress=cleanProgress(store.json(PROGRESS_KEY,null));
 function saveProgress() { if(wallet.sameOwner()) store.set(PROGRESS_KEY,JSON.stringify(progress)); }
 
 /* ================= MOTOR DE COMBATE PURO, SEM THREE.JS ============
- * Segmentos em 3D e hitbox tolerante, restritos ao alto das linhas:
- * impede duelos falsos onde todas as linhas convergem perto do chão.
+ * Corte manual com hitbox na projeção visível; a geometria 3D continua
+ * disponível para simulações sem câmera. A base comum não dispara duelos.
  * ================================================================ */
 function pointSegmentDistance(point,a,b) {
   const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,length=dx*dx+dy*dy+dz*dz;
@@ -300,11 +300,69 @@ function segmentDistance(a,b,c,d) {
   return Math.hypot(wx+ux*s-vx*t,wy+uy*s-vy*t,wz+uz*s-vz*t);
 }
 function linePoint(a,b,t) { return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t}; }
+/* Colisão em pixels CSS, na mesma projeção usada para desenhar o céu.
+ * A profundidade continua no cenário; não exige que duas linhas visivelmente
+ * cruzadas ocupem exatamente o mesmo Z. O raio não depende do pixel ratio.
+ */
+const CUT_RADIUS_PX=45;
+function combatClipPoint(point,projection) {
+  const m=projection.matrix,x=point.x,y=point.y,z=point.z;
+  return {x:m[0]*x+m[4]*y+m[8]*z+m[12],y:m[1]*x+m[5]*y+m[9]*z+m[13],z:m[2]*x+m[6]*y+m[10]*z+m[14],w:m[3]*x+m[7]*y+m[11]*z+m[15]};
+}
+function combatScreenPoint(clip,projection) {
+  return {x:(clip.x/clip.w+1)*projection.width*.5,y:(1-clip.y/clip.w)*projection.height*.5,z:0};
+}
+function projectCombatPoint(point,projection) {
+  const clip=combatClipPoint(point,projection);
+  if(clip.w<=1e-6||clip.z < -clip.w||clip.z > clip.w)return null;
+  return combatScreenPoint(clip,projection);
+}
+function projectCombatSegment(a,b,projection) {
+  const start=combatClipPoint(a,projection),end=combatClipPoint(b,projection);
+  // Recorta antes da divisão por W: a carretilha pode estar atrás da câmera.
+  // Isso evita linhas espelhadas e contatos falsos na borda/início da linha.
+  const first=[start.w+start.x,start.w-start.x,start.w+start.y,start.w-start.y,start.w+start.z,start.w-start.z,start.w-1e-6];
+  const last=[end.w+end.x,end.w-end.x,end.w+end.y,end.w-end.y,end.w+end.z,end.w-end.z,end.w-1e-6];
+  let low=0,high=1;
+  for(let i=0;i<first.length;i++) {
+    const from=first[i],to=last[i];
+    if(from<0&&to<0)return null;
+    if(from<0)low=Math.max(low,from/(from-to));
+    else if(to<0)high=Math.min(high,from/(from-to));
+    if(low>high)return null;
+  }
+  const at=t=>combatScreenPoint({x:start.x+(end.x-start.x)*t,y:start.y+(end.y-start.y)*t,w:start.w+(end.w-start.w)*t},projection);
+  return {a:at(low),b:at(high)};
+}
+function combatBodyRadius(kite,scale,projection) {
+  const center=projectCombatPoint(kite,projection);if(!center)return 0;
+  let radius=0;
+  for(const [dx,dy] of [[3.2*scale,0],[-3.2*scale,0],[0,3.2*scale],[0,-3.2*scale]]) {
+    const edge=projectCombatPoint({x:kite.x+dx,y:kite.y+dy,z:kite.z},projection);
+    if(edge)radius=Math.max(radius,Math.hypot(edge.x-center.x,edge.y-center.y));
+  }
+  return radius;
+}
+function projectedKiteContact(player,anchor,enemy,projection) {
+  const p=projectCombatPoint(player,projection),r=projectCombatPoint(enemy,projection);
+  const ownLine=projectCombatSegment(linePoint(anchor,player,.54),player,projection);
+  // Toda a parte visível da linha rival pode ser cortada, não só sua metade alta.
+  const rivalLine=projectCombatSegment(enemy.anchor,enemy,projection);
+  const playerRadius=Math.max(CUT_RADIUS_PX,combatBodyRadius(player,.96,projection));
+  const rivalRadius=combatBodyRadius(enemy,(enemy.boss?1.28:.73)*.96,projection);
+  return !!(
+    (ownLine&&rivalLine&&segmentDistance(ownLine.a,ownLine.b,rivalLine.a,rivalLine.b)<=CUT_RADIUS_PX)||
+    (p&&rivalLine&&pointSegmentDistance(p,rivalLine.a,rivalLine.b)<=playerRadius)||
+    (r&&ownLine&&pointSegmentDistance(r,ownLine.a,ownLine.b)<=CUT_RADIUS_PX+rivalRadius)||
+    (p&&r&&Math.hypot(p.x-r.x,p.y-r.y)<=playerRadius+rivalRadius)
+  );
+}
+
 const FLIGHT_LIMITS=Object.freeze({minX:-120,maxX:120,minY:4,maxY:105});
 class KiteSimulation {
   constructor(difficulty='easy',phase=1,random=Math.random) {
     this.difficulty=difficulty;this.config=DIFFICULTIES[difficulty];this.phase=clamp(phase,1,5);this.level=PHASES[this.phase-1];this.random=random;
-    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=3;this.pendingDuel=null;this.nextId=1;this.lastTug=false;
+    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=3;this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
     this.player={x:0,y:31,z:-17,vx:0,vy:0,vz:0,heading:0,fallTime:0,invincible:2.8,tugTime:0,cutting:false,loose:false,alive:true};
     this.anchor={x:0,y:2,z:18};
     this.rivals=Array.from({length:MAX_RIVALS},(_,slot)=>({slot,state:'inactive',id:0,x:0,y:0,z:0,heading:0,boss:false,age:0,fallTime:0,vx:0,vy:0,vz:0,anchor:{x:0,y:2,z:16},attack:0,attackClock:0,seed:0,side:1}));
@@ -331,10 +389,12 @@ class KiteSimulation {
     this.emit('spawn',{slot:enemy.slot,boss});return true;
   }
   contact(enemy) {
+    if(enemy.state!=='flying')return false;
     const p=this.player;
-    const a=linePoint(this.anchor,p,.54),b=linePoint(enemy.anchor,enemy,.50);
+    if(this.contactProjection)return projectedKiteContact(p,this.anchor,enemy,this.contactProjection);
+    const a=linePoint(this.anchor,p,.54);
     const radius=enemy.boss?2.65:2.05;
-    return segmentDistance(a,p,b,enemy)<=radius || pointSegmentDistance(p,b,enemy)<=radius+1.0 || pointSegmentDistance(enemy,a,p)<=radius+1.0;
+    return segmentDistance(a,p,enemy.anchor,enemy)<=radius || pointSegmentDistance(p,enemy.anchor,enemy)<=radius+1.0 || pointSegmentDistance(enemy,a,p)<=radius+1.0;
   }
   cut(enemy) {
     if(enemy.state!=='flying') return;
@@ -434,21 +494,30 @@ class KiteSimulation {
       } else this.spawnTimer=1;
     }
     const p=this.player;
-    if(p.alive&&p.invincible<=0) {
-      if(this.pendingDuel) {
-        const enemy=this.rivals[this.pendingDuel.slot];
-        if(enemy.state!=='flying'||enemy.id!==this.pendingDuel.id) this.pendingDuel=null;
-        else if(p.cutting) this.cut(enemy);
-        else {
-          this.pendingDuel.remaining-=dt;
-          if(this.pendingDuel.remaining<=1e-8) this.loseKite();
+    if(p.alive) {
+      if(p.cutting) {
+        // A proteção de renascimento bloqueia dano, nunca o corte manual.
+        // Reverte primeiro o relo aberto e depois resolve TODOS os contatos.
+        if(this.pendingDuel) {
+          const enemy=this.rivals[this.pendingDuel.slot];
+          if(enemy.state==='flying'&&enemy.id===this.pendingDuel.id)this.cut(enemy);
+          else this.pendingDuel=null;
         }
-      } else {
-        let contact=null,nearest=Infinity;
-        for(const enemy of this.rivals) if(enemy.state==='flying'&&this.contact(enemy)) { const dist=distance(p,enemy);if(dist<nearest){nearest=dist;contact=enemy;} }
-        if(contact) {
-          if(p.cutting) this.cut(contact);
-          else { this.pendingDuel={slot:contact.slot,id:contact.id,remaining:REACTION_TIME};this.emit('relo',{x:p.x,y:p.y-1,z:p.z}); }
+        for(const enemy of this.rivals)if(enemy.state==='flying'&&this.contact(enemy))this.cut(enemy);
+      } else if(p.invincible<=0) {
+        if(this.pendingDuel) {
+          const enemy=this.rivals[this.pendingDuel.slot];
+          if(enemy.state!=='flying'||enemy.id!==this.pendingDuel.id)this.pendingDuel=null;
+          else {
+            this.pendingDuel.remaining-=dt;
+            if(this.pendingDuel.remaining<=1e-8)this.loseKite();
+          }
+        } else {
+          let contact=null,nearest=Infinity;
+          for(const enemy of this.rivals)if(enemy.state==='flying'&&this.contact(enemy)) {
+            const dist=distance(p,enemy);if(dist<nearest){nearest=dist;contact=enemy;}
+          }
+          if(contact){this.pendingDuel={slot:contact.slot,id:contact.id,remaining:REACTION_TIME};this.emit('relo',{x:p.x,y:p.y-1,z:p.z});}
         }
       }
     }
@@ -779,6 +848,11 @@ class SkyView {
     for(let i=0;i<this.clouds.length;i++){const cloud=this.clouds[i];cloud.position.x+=dt*cloud.userData.speed*sim.level.wind;if(cloud.position.x>cloud.userData.wrap)cloud.position.x=-cloud.userData.wrap;}
     this.shake=Math.max(0,this.shake-dt*1.8);
   }
+  combatProjection() {
+    this.combatMatrix??=new T.Matrix4();
+    this.combatMatrix.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse);
+    return {matrix:this.combatMatrix.elements,width:this.width,height:this.height};
+  }
   pointAtNDC(x,y,depth) {
     this.vector.set(x,y,.5).unproject(this.camera);this.direction.copy(this.vector).sub(this.camera.position).normalize();
     if(Math.abs(this.direction.z)<.0001)return null;const t=(depth-this.camera.position.z)/this.direction.z;
@@ -1037,6 +1111,7 @@ class KiteApp {
     if(this.lastRender&&elapsed<interval-.5)return;this.lastRender=timestamp-(elapsed%interval);
     const dt=this.previousTime?clamp((timestamp-this.previousTime)/1000,0,.1):1/60;this.previousTime=timestamp;
     if(this.mode==='play') {
+      this.sim.contactProjection=this.view.combatProjection();
       const input=this.input.read(this.view,this.sim);this.accumulator=Math.min(.12,this.accumulator+dt);const step=1/120;
       while(this.accumulator>=step){this.sim.step(step,input);this.handleEvents();this.accumulator-=step;if(this.mode!=='play'){this.accumulator=0;break;}}
     }
