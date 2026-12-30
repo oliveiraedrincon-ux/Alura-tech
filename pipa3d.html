@@ -113,7 +113,7 @@ window.ThreeBoot = (function () {
       <span id="phaseLabel" class="hud-chip phase-chip">FASE 1 · FÁCIL</span>
       <span id="cutValue" class="hud-chip">0 / 15 cortes</span>
       <span id="livesValue" class="hud-chip lives-chip" aria-label="3 pipas restantes">◆ ◆ ◆</span>
-      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span>
+      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span><span id="arrivalValue" class="hud-chip" aria-label="Próxima rival">Próxima rival</span>
       <div id="combatHUD" class="combat-hud" role="status" aria-live="assertive" hidden><strong>APERTE PUXAR!</strong><small>Reaja antes de sua linha romper.</small><div class="reaction-track"><i id="reactionFill"></i></div></div>
       <div hidden aria-hidden="true"><span id="timeLabel">TEMPO DA FASE</span><span id="bossValue">0 / 1 chefão</span><span id="runCoins">+0 moedas</span><span id="waveValue">ONDA 1 / 5</span><i id="waveFill"></i><span id="waveNext">Próxima rajada em 60s</span><span id="flightMode">PEGANDO VENTO</span><span id="flightHint">Arraste para apontar</span></div>
     </div>
@@ -133,7 +133,7 @@ window.ThreeBoot = (function () {
       <p class="intro">Pega o vento. Entra no relo.<br><b>O corte está na sua mão.</b> 🪁</p>
       <div class="section-label">ESCOLHA O RITMO<span id="completedLabel">0 / 5 fases</span></div>
       <div id="difficultyButtons" class="difficulty" role="group" aria-label="Dificuldade"><button class="diff-btn" data-difficulty="easy" aria-pressed="true">🟢 FÁCIL<small>1× moedas</small></button><button class="diff-btn" data-difficulty="medium" aria-pressed="false">🟡 MÉDIO<small>1,5× moedas</small></button><button class="diff-btn" data-difficulty="hard" aria-pressed="false">🔴 DIFÍCIL<small>2× moedas</small></button></div>
-      <div class="section-label">SEU CAMINHO NO CÉU<span>15 cortes por fase</span></div>
+      <div class="section-label">SEU CAMINHO NO CÉU<span>5 lugares · 15 cortes por fase</span></div>
       <div id="phaseButtons" class="phases" role="group" aria-label="Fases"></div>
       <div id="phaseDescription" class="phase-description"></div>
       <button id="startButton" class="primary" disabled>PREPARANDO O CÉU…</button>
@@ -157,18 +157,55 @@ window.ThreeBoot = (function () {
  * Nenhuma alteração é necessária no login, quizzes ou jogos do portal.
  * Para compartilhar o saldo, hospede junto do index.html na mesma origem.
  * ================================================================ */
+/* Campanhas independentes: cinco lugares e ritmos por dificuldade.
+ * A conclusão continua em 15 cortes; o intervalo entre chegadas prolonga
+ * os duelos sem congelar o jogo ao alcançar a meta.
+ */
 const DIFFICULTIES = {
-  easy:   { name:'Fácil',   speed:.83, spawn:1.12, rivals:5, reward:1 },
-  medium: { name:'Médio',   speed:1,   spawn:1,    rivals:6, reward:1.5 },
-  hard:   { name:'Difícil', speed:1.20,spawn:.86,  rivals:7, reward:2 }
+  easy:   { name:'Fácil',   speed:.83, spawn:1.10, rivals:1, reward:1 },
+  medium: { name:'Médio',   speed:1,   spawn:1,    rivals:1, reward:1.5 },
+  hard:   { name:'Difícil', speed:1.20,spawn:.95,  rivals:2, reward:2 }
 };
-const PHASES = [
-  { name:'Vento de Quintal', target:15, spawn:1.45, wind:.85 },
-  { name:'Duelo nas Lajes',  target:15, spawn:1.25, wind:1 },
-  { name:'Rajada Neon',     target:15, spawn:1.05, wind:1.15 },
-  { name:'Céu dos Chefões', target:15, spawn:.90, wind:1.3 },
-  { name:'Coroa da Rapa',   target:15, spawn:.75, wind:1.45 }
-];
+const CAMPAIGN_PACE='long'; // Preferência do usuário: cerca de 4–5 minutos por fase.
+const PACE_PRESETS={short:90,balanced:150,long:270};
+function rivalInterval(level,config) {
+  const flavor=1+(level.spawn*config.spawn-10.5)*.015;
+  return PACE_PRESETS[CAMPAIGN_PACE]*flavor/Math.max(1,level.target-level.initial);
+}
+const SCENE_THEMES={
+  tropical:{top:0x0066ff,horizon:0x00e5ff,grass:0x00c853,lightGrass:0x76ff03,earth:0xff6d00,water:0x00b8e8,sun:0xffd600,fog:1600,night:false},
+  dawn:{top:0x6553e8,horizon:0xffc58d,grass:0x19bf70,lightGrass:0xc4f24c,earth:0xd87930,water:0x23cbe8,sun:0xffe46b,fog:1650,night:false},
+  sunset:{top:0x5741d9,horizon:0xffa449,grass:0x00b777,lightGrass:0x84e45c,earth:0xe97d3d,water:0x209dcf,sun:0xff9e24,fog:1750,night:false},
+  mist:{top:0x537ce0,horizon:0xb9ecff,grass:0x13ad84,lightGrass:0x6ee9a1,earth:0x9c6d58,water:0x54bde3,sun:0xfff0b3,fog:1100,night:false},
+  neon:{top:0x292c8b,horizon:0x8f65de,grass:0x008e76,lightGrass:0x00dca5,earth:0x79518e,water:0x2354c7,sun:0xdaf5ff,fog:1700,night:true}
+};
+function campaignStage(id,name,family,theme,feature,spawn,wind,glide,seed,initial,maxRivals){
+  return Object.freeze({id,name,family,theme,feature,spawn,wind,glide,seed,initial,maxRivals,target:15});
+}
+const PHASES={
+  easy:[
+    campaignStage('easy-1','Morro do Sol','hill','tropical','lookout',12.5,.55,.68,11,1,2),
+    campaignStage('easy-2','Vale das Águas','valley','tropical','bridge',12,.65,.71,23,1,2),
+    campaignStage('easy-3','Laje do Bairro','rooftop','dawn','laundry',11.5,.70,.74,37,1,2),
+    campaignStage('easy-4','Mirante do Lago','lake','tropical','gazebo',11,.75,.77,49,1,2),
+    campaignStage('easy-5','Encosta Colorida','hill','sunset','terraces',10.5,.80,.80,61,1,2)
+  ],
+  medium:[
+    campaignStage('medium-1','Vale dos Ventos','valley','mist','bridge',11.5,.85,.79,73,1,2),
+    campaignStage('medium-2','Lajes em Festa','rooftop','tropical','flags',11,.90,.83,89,1,3),
+    campaignStage('medium-3','Morro do Farol','hill','dawn','lighthouse',10.5,.95,.87,101,1,3),
+    campaignStage('medium-4','Ponte do Cânion','canyon','sunset','bridge',10,1,.91,113,1,3),
+    campaignStage('medium-5','Mirante Dourado','ridge','sunset','towers',9.5,1.05,.95,127,1,3)
+  ],
+  hard:[
+    campaignStage('hard-1','Laje dos Arranha-céus','rooftop','sunset','skyline',10.5,1.05,.88,139,2,3),
+    campaignStage('hard-2','Vale da Neblina','valley','mist','forest',10,1.1,.92,151,2,3),
+    campaignStage('hard-3','Crista da Serra','ridge','dawn','towers',9.5,1.15,.96,167,2,3),
+    campaignStage('hard-4','Morro das Luzes','hill','neon','terraces',9,1.2,1,181,2,3),
+    campaignStage('hard-5','Cobertura do Rei','rooftop','neon','crown',8.5,1.25,1.04,197,2,3)
+  ]
+};
+
 const GAME_IDS = ['logica','html-css','javascript','eventos','drift-tag'];
 const GRADES = ['6ano','7ano','8ano','9ano'];
 const REACTION_TIME = .6;
@@ -361,14 +398,14 @@ function projectedKiteContact(player,anchor,enemy,projection) {
 const FLIGHT_LIMITS=Object.freeze({minX:-120,maxX:120,minY:4,maxY:105});
 class KiteSimulation {
   constructor(difficulty='easy',phase=1,random=Math.random) {
-    this.difficulty=difficulty;this.config=DIFFICULTIES[difficulty];this.phase=clamp(phase,1,5);this.level=PHASES[this.phase-1];this.random=random;
-    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=.45;this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
+    this.difficulty=difficulty;this.config=DIFFICULTIES[difficulty];this.phase=clamp(phase,1,5);this.level=PHASES[difficulty][this.phase-1];this.random=random;
+    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=rivalInterval(this.level,this.config);this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
     this.player={x:0,y:31,z:-17,vx:0,vy:0,vz:0,heading:0,fallTime:0,invincible:2.8,tugTime:0,cutting:false,loose:false,alive:true};
     this.anchor={x:0,y:2,z:18};
     this.rivals=Array.from({length:MAX_RIVALS},(_,slot)=>({slot,state:'inactive',id:0,x:0,y:0,z:0,heading:0,boss:false,age:0,fallTime:0,vx:0,vy:0,vz:0,anchor:{x:0,y:2,z:16},attack:0,attackClock:0,seed:0,side:1}));
   }
   emit(type,data={}) { this.events.push({type,...data}); }
-  start() { if(this.state!=='ready') return; this.state='playing'; for(let i=0;i<this.config.rivals;i++) this.spawn(false,i); }
+  start() { if(this.state!=='ready') return; this.state='playing'; for(let i=0;i<this.level.initial;i++) this.spawn(false,i); }
   award(base,kind='cut',flat=false) {
     let amount;
     if(flat) amount=base;
@@ -377,14 +414,14 @@ class KiteSimulation {
   }
   spawn(boss=false,initial=-1) {
     const enemy=this.rivals.find(r=>r.state==='inactive'); if(!enemy) return false;
-    const p=this.player,a=initial<0?this.random()*Math.PI*2:(initial+.4)/this.config.rivals*Math.PI*2;
+    const p=this.player,a=initial<0?this.random()*Math.PI*2:(initial+.4)/this.level.initial*Math.PI*2;
     enemy.id=this.nextId++;enemy.state='flying';enemy.boss=boss;enemy.age=0;enemy.fallTime=0;
     enemy.x=clamp(p.x+Math.cos(a)*(8+this.random()*10),-29,29);
     enemy.y=clamp(p.y+Math.sin(a)*6+this.random()*4,18,48);
     enemy.z=clamp(p.z-6-this.random()*14,-45,-11);
     enemy.vx=enemy.vy=enemy.vz=0;enemy.heading=(this.random()-.5)*.5;
     enemy.seed=this.random()*10;enemy.side=this.random()<.5?-1:1;
-    enemy.attack=0;enemy.attackClock=(initial>=0?9+initial*4:10+this.random()*9)/this.config.speed;
+    enemy.attack=0;enemy.attackClock=(initial>=0?8+initial*4:9+this.random()*7)/this.config.speed;
     enemy.anchor={x:clamp(enemy.x*.65+enemy.side*10,-31,31),y:2,z:15+this.random()*8};
     this.emit('spawn',{slot:enemy.slot,boss});return true;
   }
@@ -463,7 +500,7 @@ class KiteSimulation {
     }
     enemy.attackClock-=dt;
     if(enemy.attackClock<=0&&enemy.attack<=0) { enemy.attack=4.5/this.config.speed;enemy.attackClock=(17+this.random()*7)/this.config.speed; }
-    const p=this.player,t=this.time*.45*this.config.speed+enemy.seed;
+    const p=this.player,t=this.time*.45*this.config.speed*this.level.glide+enemy.seed;
     let tx=clamp(p.x+Math.sin(t)*(9+enemy.slot%3*2),-28,28),ty=clamp(p.y+Math.cos(t*.9)*5.7+2,18,48),tz=clamp(p.z-7-(enemy.slot%3)*4,-45,-15);
     if(enemy.attack>0&&p.alive) {
       enemy.attack-=dt;
@@ -472,7 +509,7 @@ class KiteSimulation {
       // Chefões mudam de lado, sem imunidade ou corte aleatório.
       if(enemy.boss) { tx+=Math.sin(enemy.age*2.3)*2.2;ty+=1.4; }
     }
-    const responsiveness=(enemy.boss?.92:.68)*this.config.speed*(1+(this.phase-1)*.07);
+    const responsiveness=(enemy.boss?.92:.68)*this.config.speed*this.level.glide;
     enemy.vx=clamp((tx-enemy.x)*responsiveness,-9,9);enemy.vy=clamp((ty-enemy.y)*responsiveness,-7,7);enemy.vz=clamp((tz-enemy.z)*responsiveness,-9,9);
     enemy.x+=enemy.vx*dt;enemy.y+=enemy.vy*dt;enemy.z+=enemy.vz*dt;
     enemy.heading=damp(enemy.heading,clamp(enemy.vx*.09,-.8,.8),5,dt);
@@ -484,17 +521,15 @@ class KiteSimulation {
     const wave=Math.min(5,Math.floor(this.time/60)+1);
     if(wave>this.wave) { this.wave=wave;this.bossQueue++;this.award(20,'wave');this.emit('wave',{wave}); }
     for(const enemy of this.rivals) this.updateRival(enemy,dt);
-    // Reposição curta mantém o céu ativo, inclusive após um corte em grupo.
-    const active=this.rivals.filter(r=>r.state==='flying');
-    const max=Math.min(11,this.config.rivals+Math.floor((this.phase-1)/2)+Math.floor((this.wave-1)/2));
-    if(active.length<3)this.spawnTimer=Math.min(this.spawnTimer,.65);
-    this.spawnTimer-=dt;
-    if(this.spawnTimer<=0) {
+    // Uma chegada por intervalo: sem rajada de reposição ao esvaziar o céu.
+    const active=this.rivals.filter(r=>r.state==='flying'),max=this.level.maxRivals;
+    this.spawnTimer=Math.max(0,this.spawnTimer-dt);
+    if(this.spawnTimer<=0&&active.length<max) {
       const boss=this.bossQueue>0&&!active.some(r=>r.boss);
-      if(active.length<max||boss) {
-        if(this.spawn(boss)&&boss)this.bossQueue--;
-        this.spawnTimer=this.level.spawn*this.config.spawn*(.85+this.random()*.25);
-      }else this.spawnTimer=.25;
+      if(this.spawn(boss)) {
+        if(boss)this.bossQueue--;
+        this.spawnTimer=rivalInterval(this.level,this.config)*(.90+this.random()*.20);
+      }else this.spawnTimer=1;
     }
     const p=this.player;
     if(p.alive) {
@@ -577,10 +612,11 @@ class SkyView {
     this.scene=new T.Scene();this.scene.fog=new T.Fog(new T.Color(0x00e5ff).convertSRGBToLinear(),320,1550);
     this.camera=new T.PerspectiveCamera(60,1,.12,2400);this.scene.add(this.camera);
     this.scene.add(new T.HemisphereLight(0xffffff,0xffffff,.72));
-    const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(-250,500,180);this.scene.add(sun);
+    const sun=new T.DirectionalLight(0xffffff,1.05);sun.position.set(-250,500,180);this.scene.add(sun);this.sunLight=sun;
     this.clock=0;this.shake=0;this.look=new T.Vector3();this.wantLook=new T.Vector3();this.wantPosition=new T.Vector3();this.vector=new T.Vector3();this.direction=new T.Vector3();this.quaternion=new T.Quaternion();this.up=new T.Vector3(0,1,0);this.reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.shared={spars:new T.MeshPhongMaterial({color:0xffe6b3,shininess:25}),bridle:new T.MeshBasicMaterial({color:0xffffff}),edge:new T.LineBasicMaterial({color:new T.Color(0x12121c).convertSRGBToLinear()}),whiteLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1,linewidth:2}),goldLine:new T.LineBasicMaterial({color:new T.Color(0xffd600).convertSRGBToLinear(),linewidth:2}),looseLine:new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.70}),redLine:new T.LineBasicMaterial({color:0xff1744}),city:new T.MeshLambertMaterial({vertexColors:true})};
-    this.buildSky();this.buildCity();this.buildKites();this.buildSpool();this.buildParticles();
+    this.stageRoot=new T.Group();this.scene.add(this.stageRoot);this.stageId=null;
+    this.buildSky();this.buildKites();this.buildSpool();this.buildParticles();
     this.currentQuality='auto';this.pixelRatio=Math.min(1.35,window.devicePixelRatio||1);this.setQuality(progress.quality);this.resize();
   }
   texture(size,paint) {
@@ -607,11 +643,11 @@ class SkyView {
     const colors=new Float32Array(attribute.count*3),horizon=new T.Color(0x00e5ff).convertSRGBToLinear(),blue=new T.Color(0x0066ff).convertSRGBToLinear(),color=new T.Color();
     for(let i=0;i<attribute.count;i++)color.copy(horizon).lerp(blue,clamp((attribute.getY(i)+110)/1150,0,1)).toArray(colors,i*3);
     geometry.setAttribute('color',new T.BufferAttribute(colors,3));
-    this.scene.add(new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,depthWrite:false,fog:false})));
+    this.skyDome=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,depthWrite:false,fog:false}));this.scene.add(this.skyDome);
     const disc=new T.Mesh(new T.SphereGeometry(25,16,12),new T.MeshBasicMaterial({color:new T.Color(0xffd600).convertSRGBToLinear(),fog:false}));
-    disc.position.set(-650,580,-1450);this.scene.add(disc);
+    disc.position.set(-650,580,-1450);this.scene.add(disc);this.sunDisc=disc;
     const haloTexture=this.texture(64,(g,size)=>{const gradient=g.createRadialGradient(size/2,size/2,1,size/2,size/2,size/2);gradient.addColorStop(0,'#ffd600cc');gradient.addColorStop(.25,'#ffea0055');gradient.addColorStop(1,'#ffd60000');g.fillStyle=gradient;g.fillRect(0,0,size,size);});
-    const halo=new T.Sprite(new T.SpriteMaterial({map:haloTexture,transparent:true,depthWrite:false,fog:false}));halo.scale.set(155,155,1);halo.position.copy(disc.position);this.scene.add(halo);
+    const halo=new T.Sprite(new T.SpriteMaterial({map:haloTexture,transparent:true,depthWrite:false,fog:false}));halo.scale.set(155,155,1);halo.position.copy(disc.position);this.scene.add(halo);this.sunHalo=halo;
     this.clouds=[];const material=new T.MeshLambertMaterial({vertexColors:true,fog:false});
     for(let layer=0;layer<3;layer++)for(let i=0;i<8;i++) {
       const parts=[];for(let j=0;j<6;j++)parts.push({x:(j-2.5)*3.7,y:(j%3)*1.3,z:(j%2)*2,w:5.8+(j%2),h:3.3+(j%3)*.5,d:5.6,color:j%2?0xffffff:0xffffff});
@@ -621,95 +657,169 @@ class SkyView {
       this.scene.add(cloud);this.clouds.push(cloud);
     }
   }
+  clearStage() {
+    // Descarte só do cenário anterior. Pipas, controles e materiais comuns ficam.
+    const keep=new Set(Object.values(this.shared)),geometries=new Set(),materials=new Set(),textures=new Set();
+    this.stageRoot.traverse(object=>{
+      if(object.geometry)geometries.add(object.geometry);
+      for(const material of Array.isArray(object.material)?object.material:[object.material])if(material&&!keep.has(material))materials.add(material);
+    });
+    for(const material of materials){if(material.map)textures.add(material.map);material.dispose();}
+    for(const geometry of geometries)geometry.dispose();
+    for(const texture of textures)texture.dispose();
+    this.stageRoot.clear();
+  }
+  setStage(level) {
+    if(this.stageId===level.id)return;
+    this.clearStage();this.stageId=level.id;this.stageProfile=level;this.stageTheme=SCENE_THEMES[level.theme];
+    const theme=this.stageTheme,top=new T.Color(theme.top).convertSRGBToLinear(),horizon=new T.Color(theme.horizon).convertSRGBToLinear();
+    this.scene.fog.color.copy(horizon);this.scene.fog.far=theme.fog;
+    if(this.skyDome){
+      const geometry=this.skyDome.geometry,positions=geometry.attributes.position,colors=geometry.attributes.color,color=new T.Color();
+      for(let i=0;i<positions.count;i++){color.copy(horizon).lerp(top,clamp((positions.getY(i)+110)/1150,0,1));colors.setXYZ(i,color.r,color.g,color.b);}colors.needsUpdate=true;
+    }
+    if(this.sunDisc){this.sunDisc.material.color.set(theme.sun).convertSRGBToLinear();this.sunDisc.position.set(theme.night?420:-650,theme.night?430:level.theme==='sunset'?190:580,-1450);}
+    if(this.sunHalo){this.sunHalo.position.copy(this.sunDisc.position);this.sunHalo.material.color.set(theme.night?0xaaccff:0xffffff);}
+    if(this.sunLight){this.sunLight.color.set(theme.night?0xd4d8ff:level.theme==='sunset'?0xffe1bd:0xffffff);this.sunLight.intensity=theme.night?.92:1.05;}
+    this.buildCity();this.stageRoot.userData={id:level.id,family:level.family,feature:level.feature,seed:level.seed};
+  }
   buildCity() {
+    const profile=this.stageProfile,theme=this.stageTheme,root=this.stageRoot;
     const studs=this.texture(64,(g,size)=>{
       g.fillStyle='#ffffff';g.fillRect(0,0,size,size);
       for(let y=0;y<64;y+=16)for(let x=0;x<64;x+=16){g.fillStyle='#c6d4e0';g.fillRect(x,y,15,15);g.fillStyle='#edf5f8';g.beginPath();g.arc(x+7,y+6,3.8,0,Math.PI*2);g.fill();g.fillStyle='#a3b4c5';g.beginPath();g.arc(x+7,y+8,3.7,0,Math.PI);g.fill();}
     });
     this.sceneryMaterial=new T.MeshLambertMaterial({map:studs,vertexColors:true});
     const bodies=[],details=[],roads=[],trees=[],palette=[0xff1744,0xffea00,0xd500f9,0x00e5ff,0xff9100];
-    const valley=-174;
-    const ground=new T.Mesh(new T.PlaneGeometry(1700,1600),new T.MeshLambertMaterial({color:0x00c853}));ground.rotation.x=-Math.PI/2;ground.position.set(0,valley-1,-850);this.scene.add(ground);
-    // A cidade fica centenas de metros abaixo e à frente do mirante.
-    for(let row=0;row<17;row++)for(let col=0;col<25;col++) {
-      const seed=row*37+col*17,x=(col-12)*26,z=-355-row*30;
-      if(seed%19===0) {
-        for(let k=0;k<3;k++){const tx=x-5+k*5,tz=z+(k%2)*4;trees.push({x:tx,y:valley+2,z:tz,w:.9,h:4,d:.9,color:0x704122},{x:tx,y:valley+6,z:tz,w:5,h:5,d:5,color:k%2?0x00c853:0x76ff03});}
-        continue;
-      }
-      const tower=seed%11===0,height=tower?19+seed%5*4:4+seed%7,w=tower?10:9+seed%4,d=10+seed%3;
-      bodies.push({x,y:valley+height/2,z,w,h:height,d,color:palette[(row*2+col)%palette.length]});
-      details.push({x,y:valley+height+.25,z,w:w+.5,h:.5,d:d+.5,color:palette[(row*2+col+2)%palette.length]});
-      if(seed%4===0)details.push({x:x+2,y:valley+height+1.15,z:z-2,w:2.3,h:1.8,d:2.3,color:0x00b0ff});
-      for(let floor=0;floor<(tower?4:1);floor++) {
-        const y=valley+2+floor*5;
-        details.push({x:x-2.3,y,z:z+d/2+.04,w:1.6,h:1.6,d:.1,color:0x12121c},{x:x+2.3,y,z:z+d/2+.04,w:1.6,h:1.6,d:.1,color:0x203666});
+    const floor=-174,rooftop=profile.family==='rooftop',lake=profile.family==='lake';
+    const ground=new T.Mesh(new T.PlaneGeometry(1800,1700),new T.MeshLambertMaterial({color:theme.grass}));ground.rotation.x=-Math.PI/2;ground.position.set(0,floor-1,-850);root.add(ground);
+    for(let row=0;row<13;row++)for(let col=0;col<21;col++){
+      const seed=row*37+col*17+profile.seed,x=(col-10)*31,z=-330-row*39;
+      if(lake&&Math.hypot(x/290,(z+620)/230)<1.10)continue;
+      if(seed%7===0){trees.push({x,y:floor+3,z,w:1.2,h:6,d:1.2,color:0x704122},{x,y:floor+9,z,w:8,h:9,d:8,color:seed%2?theme.grass:theme.lightGrass});continue;}
+      const tower=rooftop?seed%3===0:seed%13===0,height=tower?24+seed%5*9:5+seed%8;
+      bodies.push({x,y:floor+height/2,z,w:12,h:height,d:14,color:palette[seed%palette.length]});
+      details.push({x,y:floor+height+.3,z,w:13,h:.6,d:15,color:palette[(seed+2)%palette.length]});
+      for(let f=0;f<(tower?5:1);f++)details.push({x:x-2.6,y:floor+3+f*7,z:z+7.1,w:2.2,h:2,d:.12,color:theme.night?0xffea00:0x163359},{x:x+2.6,y:floor+3+f*7,z:z+7.1,w:2.2,h:2,d:.12,color:theme.night?0x00e5ff:0x163359});
+    }
+    if(!lake){
+      for(let row=0;row<14;row++)roads.push({x:0,y:floor-.8,z:-310-row*39,w:680,h:.1,d:6,color:0x29344d});
+      for(let col=0;col<22;col++)roads.push({x:(col-10.5)*31,y:floor-.7,z:-565,w:6,h:.1,d:560,color:0x29344d});
+    }else{
+      for(const x of [-328,328])roads.push({x,y:floor-.7,z:-620,w:12,h:.1,d:560,color:0x29344d});
+    }
+    for(const [parts,material]of [[bodies,this.sceneryMaterial],[details,this.shared.city],[roads,this.shared.city],[trees,this.shared.city]])if(parts.length)root.add(this.boxes(parts,material));
+    // Cristas triangulares em baixo relevo, agrupadas em uma única malha.
+    const mountainPositions=[],mountainColors=[],peakColor=new T.Color();
+    for(let i=0;i<14;i++){
+      const x=-1250+i*185,z=-1290-(i%3)*70,height=100+(i*31+profile.seed)%170+(profile.family==='ridge'?55:0);
+      const a=[x-120,floor-15,z+80],b=[x+120,floor-15,z+80],c=[x+30,floor+height,z-25],d=[x,floor-15,z-125];
+      for(const [index,face]of [[0,[a,b,c]],[1,[b,d,c]],[2,[d,a,c]]]){
+        mountainPositions.push(...face.flat());peakColor.set((i+index)%2?theme.grass:theme.lightGrass).convertSRGBToLinear();for(let j=0;j<3;j++)peakColor.toArray(mountainColors,mountainColors.length);
       }
     }
-    for(let row=0;row<18;row++)roads.push({x:0,y:valley-.85,z:-340-row*30,w:688,h:.1,d:5.5,color:0x28334e});
-    for(let col=0;col<26;col++)roads.push({x:(col-12.5)*26,y:valley-.80,z:-595,w:5.5,h:.1,d:555,color:0x28334e});
-    for(let row=0;row<8;row++)for(let col=0;col<25;col++)roads.push({x:(col-12)*26,y:valley-.69,z:-370-row*60,w:.6,h:.04,d:4,color:0xffea00});
-    this.scene.add(this.boxes(bodies,this.sceneryMaterial),this.boxes(details,this.shared.city),this.boxes(roads,this.shared.city),this.boxes(trees,this.shared.city));
-    // Silhueta distante: uma única malha baixa, suavizada pela névoa.
-    const positions=[],colors=[],ridge=new T.Color();
-    for(let i=0;i<18;i++) {
-      const x=-1400+i*165,h=40+((i*13)%7)*14;
-      positions.push(x,-180,-1300,x+82,-180+h,-1350,x+165,-180,-1300);
-      ridge.set(i%2?0x00c853:0x00e676).convertSRGBToLinear();for(let j=0;j<3;j++)ridge.toArray(colors,colors.length);
-    }
-    const mountains=new T.BufferGeometry();mountains.setAttribute('position',new T.Float32BufferAttribute(positions,3));mountains.setAttribute('color',new T.Float32BufferAttribute(colors,3));mountains.computeVertexNormals();
-    this.scene.add(new T.Mesh(mountains,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
-    this.buildHill();
+    const mountainGeometry=new T.BufferGeometry();mountainGeometry.setAttribute('position',new T.Float32BufferAttribute(mountainPositions,3));mountainGeometry.setAttribute('color',new T.Float32BufferAttribute(mountainColors,3));mountainGeometry.computeVertexNormals();
+    root.add(new T.Mesh(mountainGeometry,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
+    if(['hill','valley','ridge','canyon'].includes(profile.family))this.buildHill();
+    else this.buildStagePlatform();
+    if(['valley','canyon','lake'].includes(profile.family))this.buildWater();
+    if(profile.family==='rooftop')this.buildRooftops();
+    this.buildStageFeature();
   }
   terrainHeight(x,z) {
-    // Só cenário: esta superfície não participa da física das pipas.
-    const ridge=Math.max(Math.abs(x)*.76,Math.max(0,-z-8),Math.max(0,z-95)*.55),slope=Math.max(0,ridge-40),edge=clamp(slope/110,0,1);
-    return -slope*.76+(Math.sin(x*.067)*Math.cos(z*.041)*4.2+Math.sin(z*.092+x*.035)*2)*edge;
+    const p=this.stageProfile,family=p?.family||'hill';
+    const width=family==='ridge'?1.30:family==='canyon'?1.06:.76;
+    const slope=Math.max(0,Math.max(Math.abs(x)*width,Math.max(0,-z-8),Math.max(0,z-95)*.55)-40),edge=clamp(slope/110,0,1);
+    let height=-slope*.76+(Math.sin(x*.067+p.seed)*Math.cos(z*.041)*4.2+Math.sin(z*.092+x*.035)*2)*edge;
+    if(family==='valley')height+=Math.pow(clamp(Math.abs(x)/230,0,1),2)*120*clamp((-z+20)/180,0,1);
+    if(family==='canyon')height+=Math.abs(x)>90?70*clamp((-z-30)/180,0,1):0;
+    return height;
   }
   buildHill() {
-    const geometry=new T.PlaneGeometry(560,490,36,36);geometry.rotateX(-Math.PI/2);geometry.translate(0,0,-55);
+    const profile=this.stageProfile,theme=this.stageTheme,geometry=new T.PlaneGeometry(580,510,32,32);geometry.rotateX(-Math.PI/2);geometry.translate(0,0,-65);
     const p=geometry.attributes.position;
     for(let i=0;i<p.count;i++)p.setY(i,this.terrainHeight(p.getX(i),p.getZ(i)));
-    const terrain=geometry.toNonIndexed();geometry.dispose();const color=new T.Color(),colors=new Float32Array(terrain.attributes.position.count*3),v=terrain.attributes.position;
-    const emerald=new T.Color(0x00c853).convertSRGBToLinear(),lime=new T.Color(0x00e676).convertSRGBToLinear(),earth=new T.Color(0xff6d00).convertSRGBToLinear();
-    for(let i=0;i<v.count;i++){
-      const tint=clamp(.25+(v.getY(i)+170)/340+Math.sin(v.getX(i)*.05)*.12,0,1);
-      color.copy(emerald).lerp(lime,tint);
-      // Trilha pintada no terreno existente: somente cor por vértice.
-      if(v.getZ(i)<-50&&Math.abs(v.getX(i)-34-Math.sin(v.getZ(i)*.015)*11)<7)color.copy(earth);
+    const terrain=geometry.toNonIndexed();geometry.dispose();const values=terrain.attributes.position,colors=new Float32Array(values.count*3),color=new T.Color();
+    const low=new T.Color(profile.family==='canyon'?0xbf6b46:theme.grass).convertSRGBToLinear(),high=new T.Color(profile.family==='canyon'?0xffad64:theme.lightGrass).convertSRGBToLinear(),path=new T.Color(theme.earth).convertSRGBToLinear();
+    for(let i=0;i<values.count;i++){
+      color.copy(low).lerp(high,clamp(.4+(values.getY(i)+100)/320+Math.sin(values.getX(i)*.06)*.13,0,1));
+      if(values.getZ(i)<-45&&Math.abs(values.getX(i)-32-Math.sin(values.getZ(i)*.015)*10)<6)color.copy(path);
       color.toArray(colors,i*3);
     }
     terrain.setAttribute('color',new T.BufferAttribute(colors,3));terrain.computeVertexNormals();terrain.computeBoundingSphere();
-    this.scene.add(new T.Mesh(terrain,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})));
-    const terrace=[{x:0,y:-.65,z:-12,w:59,h:1.6,d:84,color:0x2b3151},{x:0,y:.2,z:-12,w:58,h:.16,d:83,color:0x677085},{x:0,y:-1.1,z:-54,w:61,h:1.8,d:1.1,color:0x00e5ff}];
-    for(const side of [-1,1]) {
-      terrace.push({x:side*29,y:1.1,z:-14,w:.28,h:.25,d:80,color:0xffea00});
-      for(let i=0;i<10;i++)terrace.push({x:side*29,y:.5,z:-50+i*8,w:.24,h:1.3,d:.24,color:0x12121c});
+    this.stageRoot.add(new T.Mesh(terrain,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
+    this.buildStagePlatform();
+    const details=[];
+    for(let i=0;i<28;i++){
+      const side=i%2?1:-1,x=side*(44+(i*19+profile.seed)%140),z=-55-(i*29)%210,y=this.terrainHeight(x,z);
+      if(profile.family==='canyon')details.push({x,y:y+14,z,w:9,h:28+(i%4)*8,d:12,color:i%2?0xffa05a:0xb76748});
+      else if(i%3===0||profile.feature==='forest')details.push({x,y:y+3,z,w:1.1,h:6,d:1.1,color:0x704122},{x,y:y+8,z,w:6,h:7,d:6,color:i%2?theme.grass:theme.lightGrass});
+      else details.push({x,y:y+1.4,z,w:4,h:3,d:4,ry:i*.7,color:i%2?theme.earth:0x566382});
     }
-    // Laje e borda frontal discretas, sem tapar o panorama do vale.
-    terrace.push({x:0,y:.55,z:-54,w:59,h:.7,d:.55,color:0xff007f},{x:-22,y:.85,z:14,w:5,h:1.2,d:4,color:0xff6d00},{x:22,y:.85,z:14,w:5,h:1.2,d:4,color:0xff6d00});
-    this.scene.add(this.boxes(terrace,this.sceneryMaterial));
-    const rocks=[],plants=[],poles=[],wires=[];
-    for(let i=0;i<38;i++) {
-      const side=i%2?1:-1,x=side*(37+(i*19)%126),z=-34-(i*29)%207,y=this.terrainHeight(x,z),size=1.1+(i%5)*.55;
-      rocks.push({x,y:y+size*.36,z,w:size*1.4,h:size,d:size*1.3,rx:i*.11,ry:i*.63,rz:i*.08,color:i%2?0xff6d00:0x39405c});
-      if(i%3===0)plants.push({x:x+4,y:y+1,z:z+3,w:5,h:2.7,d:4,color:0x00c853},{x:x+3,y:y+2.6,z:z+3,w:3.4,h:1.1,d:3,color:0x76ff03});
+    this.stageRoot.add(this.boxes(details,this.shared.city));
+  }
+  buildStagePlatform() {
+    const p=this.stageProfile,roof=p.family==='rooftop',parts=[{x:0,y:-.75,z:-17,w:roof?78:58,h:1.5,d:roof?110:80,color:roof?0x555b7c:0x6f8195},{x:0,y:.04,z:-17,w:roof?77:57,h:.12,d:roof?109:79,color:roof?0x98a2bb:0xb7c8d4}];
+    const half=roof?38:28,front=roof?-72:-56;
+    for(const side of [-1,1]){
+      parts.push({x:side*half,y:.65,z:-17,w:.6,h:1.2,d:roof?109:79,color:roof?0xf7c95d:0x00e5ff});
+      for(let i=0;i<7;i++)parts.push({x:side*half,y:1.3,z:front+10+i*11,w:.35,h:1.4,d:.35,color:0x16213b});
     }
-    for(const side of [-1,1]) {
-      let previous=null;
-      for(let i=0;i<5;i++) {
-        const x=side*(76+i*8),z=-64-i*40,y=this.terrainHeight(x,z),top=y+9;
-        poles.push({x,y:y+4.5,z,w:.42,h:9,d:.42,color:0x464255},{x,y:top-.7,z,w:4.1,h:.22,d:.25,color:0x12121c});
-        if(previous)for(const offset of [-1.5,1.5])for(let j=0;j<8;j++) {
-          const a=j/8,b=(j+1)/8;
-          for(const t of [a,b])wires.push(previous.x+(x-previous.x)*t+offset,previous.y+(top-previous.y)*t-Math.sin(t*Math.PI)*1.4,previous.z+(z-previous.z)*t);
-        }
-        previous={x,y:top,z};
+    parts.push({x:0,y:.5,z:front,w:half*2,h:.8,d:.7,color:p.theme==='neon'?0xff007f:0xff9100});
+    if(roof)parts.push({x:0,y:-45,z:-17,w:78,h:88,d:110,color:0xe96556});
+    this.stageRoot.add(this.boxes(parts,this.sceneryMaterial));
+  }
+  buildWater() {
+    const p=this.stageProfile,theme=this.stageTheme,material=new T.MeshPhongMaterial({color:theme.water,shininess:80,specular:0x88ffff});
+    if(p.family==='lake'){
+      const lake=new T.Mesh(new T.CircleGeometry(1,40),material);lake.rotation.x=-Math.PI/2;lake.scale.set(305,248,1);lake.position.set(0,-173.4,-620);this.stageRoot.add(lake);
+    }else{
+      const positions=[];
+      for(let i=0;i<30;i++){
+        const z=-150-i*35,next=z-35,x=Math.sin(i*.3+p.seed)*35,nx=Math.sin((i+1)*.3+p.seed)*35,width=p.family==='canyon'?28:47;
+        positions.push(x-width,-173.4,z,x+width,-173.4,z,nx-width,-173.4,next,x+width,-173.4,z,nx+width,-173.4,next,nx-width,-173.4,next);
       }
+      const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.computeVertexNormals();material.side=T.DoubleSide;this.stageRoot.add(new T.Mesh(geometry,material));
     }
-    this.scene.add(this.boxes(rocks,this.shared.city),this.boxes(plants,this.shared.city),this.boxes(poles,this.shared.city));
-    const wireGeometry=new T.BufferGeometry();wireGeometry.setAttribute('position',new T.Float32BufferAttribute(wires,3));
-    this.scene.add(new T.LineSegments(wireGeometry,new T.LineBasicMaterial({color:0x12121c,transparent:true,opacity:.7})));
+    const banks=[];for(let i=0;i<10;i++)banks.push({x:Math.sin(i*.4+p.seed)*45+70,y:-172,z:-250-i*70,w:13,h:2,d:25,color:theme.lightGrass});this.stageRoot.add(this.boxes(banks,this.shared.city));
+  }
+  buildRooftops() {
+    const profile=this.stageProfile,theme=this.stageTheme,blocks=[],palette=[0xffa235,0xff4081,0x00c9cf,0xaa64ff,0xffdf42];
+    for(let row=0;row<4;row++)for(let col=0;col<9;col++){
+      const seed=row*19+col*7+profile.seed,x=(col-4)*35,z=-125-row*54,height=profile.feature==='skyline'?95+seed%5*24:18+seed%7*5,base=-110;
+      blocks.push({x,y:base+height/2,z,w:24,h:height,d:29,color:palette[seed%5]},{x,y:base+height+.5,z,w:25,h:1,d:30,color:0xc3d2e7});
+      for(let f=0;f<4;f++)blocks.push({x,y:base+8+f*13,z:z+14.6,w:17,h:3,d:.15,color:theme.night?0xffea00:0x23354e});
+    }
+    // Caixa d'água, ventiladores e painéis dão identidade de laje à área próxima.
+    blocks.push({x:-25,y:3.2,z:-52,w:8,h:6,d:8,color:0x2c6bdd},{x:-25,y:6.5,z:-52,w:9,h:.8,d:9,color:0xb7d8ed},{x:24,y:1.1,z:-48,w:9,h:2,d:6,color:0xe4e9ee},{x:20,y:1.2,z:-27,w:11,h:.35,d:7,rx:-.25,color:0x193584});
+    this.stageRoot.add(this.boxes(blocks,this.sceneryMaterial));
+  }
+  buildStageFeature() {
+    const p=this.stageProfile,parts=[],add=part=>parts.push(part);
+    if(p.feature==='bridge'){
+      add({x:0,y:-30,z:-190,w:155,h:3,d:18,color:0xe58a3c});
+      for(const side of [-1,1]){add({x:side*74,y:-16,z:-190,w:3,h:31,d:3,color:0xffd06a});add({x:0,y:-22,z:-190+side*9,w:155,h:.5,d:.5,color:0xffe65a});}
+    }else if(p.feature==='lighthouse'){
+      for(let i=0;i<5;i++)add({x:100,y:-24+i*9,z:-200,w:13-i,h:9,d:13-i,color:i%2?0xffffff:0xff4081});
+      add({x:100,y:23,z:-200,w:16,h:6,d:16,color:0xffea00});add({x:100,y:28,z:-200,w:19,h:3,d:19,color:0x1b3d8a});
+    }else if(p.feature==='gazebo'||p.feature==='lookout'){
+      for(const x of [-11,11])for(const z of [-90,-68])add({x,y:2,z,w:.6,h:9,d:.6,color:0xffd484});
+      add({x:0,y:6.8,z:-79,w:26,h:1,d:28,color:p.feature==='gazebo'?0xaa00ff:0xff9100});
+    }else if(p.feature==='towers'){
+      for(const side of [-1,1])for(let i=0;i<5;i++)add({x:side*(65+i*17),y:-10+i*4,z:-115-i*75,w:4,h:24+i*5,d:4,color:0xa9c5e9});
+    }else if(p.feature==='terraces'){
+      const palette=[0xff1744,0xff9100,0xffea00,0xaa00ff,0x00e5ff];
+      for(let i=0;i<30;i++){const side=i%2?1:-1,x=side*(58+i%5*19),z=-95-Math.floor(i/5)*31,y=this.terrainHeight(x,z);add({x,y:y+6,z,w:13,h:12,d:15,color:palette[i%5]});add({x,y:y+12.5,z,w:14,h:1,d:16,color:0xe8d9b2});}
+    }else if(p.feature==='crown'){
+      add({x:0,y:.65,z:-58,w:27,h:1,d:16,color:0xffd600});
+      for(let i=0;i<5;i++)add({x:(i-2)*5,y:3.7+(i===2?2:0),z:-63,w:3,h:6+(i===2?4:0),d:2,color:i%2?0xff9100:0xffea00});
+    }
+    if(p.feature==='laundry'||p.feature==='flags'){
+      for(const x of [-26,26])add({x,y:4.5,z:-60,w:.3,h:9,d:.3,color:0xfff0c4});
+      const palette=[0xff4081,0xffea00,0x00e5ff,0x76ff03,0xaa00ff];
+      for(let i=0;i<10;i++)add({x:-23+i*5,y:7-Math.sin(i/9*Math.PI)*1.6,z:-60,w:p.feature==='flags'?3.1:3.8,h:p.feature==='flags'?2:3.6,d:.15,rz:(i%2?1:-1)*.12,color:palette[i%5]});
+    }
+    if(parts.length)this.stageRoot.add(this.boxes(parts,this.shared.city));
   }
   kiteOutline(kind) {
     // Referência fornecida: triângulo superior vazado, papel só no corpo inferior.
@@ -865,7 +975,7 @@ class SkyView {
     this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld(true);
   }
   update(sim,dt,lobby=false,snap=false) {
-    this.clock+=dt;const p=sim.player;this.updateCamera(p,dt,lobby,snap);this.spool.position.set(sim.anchor.x,sim.anchor.y,sim.anchor.z);this.spool.rotation.z=p.cutting?Math.sin(this.clock*7)*.13:Math.sin(this.clock)*.06;
+    this.setStage(sim.level);this.clock+=dt;const p=sim.player;this.updateCamera(p,dt,lobby,snap);this.spool.position.set(sim.anchor.x,sim.anchor.y,sim.anchor.z);this.spool.rotation.z=p.cutting?Math.sin(this.clock*7)*.13:Math.sin(this.clock)*.06;
     const model=this.playerModel;model.root.position.set(p.x,p.y,p.z);model.root.rotation.set(Math.sin(this.clock*1.7)*.08,clamp(-p.vx*.024,-.35,.35),-p.heading+(p.tugTime>0?(1-p.tugTime/.35)*Math.PI*2:0));
     if(!p.alive)model.root.rotation.z=p.fallTime*6;
     model.root.scale.setScalar(.96);model.root.visible=true;
@@ -1077,13 +1187,13 @@ class KiteApp {
   paintAccount() { $('accountNote').textContent=wallet.ownerId?`Moedas integradas ao portal · ${wallet.ownerName}.`:`Moedas salvas neste aparelho na chave “${wallet.legacyKey}”.`; }
   paintSound() { $('soundButton').textContent=progress.sound?'♫':'♪';$('soundButton').setAttribute('aria-pressed',String(progress.sound));$('soundButton').setAttribute('aria-label',progress.sound?'Silenciar som':'Ativar som'); }
   renderLobby() {
-    const done=progress.done[this.selectedDifficulty],unlocked=Math.min(5,done.length+1);
+    const phases=PHASES[this.selectedDifficulty],done=progress.done[this.selectedDifficulty],unlocked=Math.min(5,done.length+1);
     for(const button of $('difficultyButtons').children)button.setAttribute('aria-pressed',String(button.dataset.difficulty===this.selectedDifficulty));
     $('completedLabel').textContent=`${done.length} / 5 fases`;
-    $('phaseButtons').replaceChildren(...PHASES.map((phase,index)=>{
+    $('phaseButtons').replaceChildren(...phases.map((phase,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.phase=index+1;button.className='phase'+(done.includes(index+1)?' done':'');button.disabled=index+1>unlocked;button.textContent=button.disabled?'🔒':index+1;button.setAttribute('aria-pressed',String(index+1===this.selectedPhase));button.setAttribute('aria-label',`Fase ${index+1}: ${phase.name}${button.disabled?', bloqueada':''}`);return button;
     }));
-    const phase=PHASES[this.selectedPhase-1],description=document.createElement('span');description.textContent=`${phase.target} cortes para avançar automaticamente · chefões a cada 5 cortes.`;
+    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval(phase,DIFFICULTIES[this.selectedDifficulty]);description.textContent=`${phase.target} cortes · cerca de 4–5 min · rivais a cada ${Math.round(seconds*.90)}–${Math.round(seconds*1.10)}s.`;
     $('phaseDescription').replaceChildren(document.createTextNode(`${this.selectedPhase.toString().padStart(2,'0')} / ${phase.name}`),description);
     if(this.ready){$('startButton').textContent='EMPINAR E ENTRAR NO DUELO';$('startButton').disabled=this.accountChanged;}
   }
@@ -1150,9 +1260,10 @@ class KiteApp {
   updateHUD() {
     const sim=this.sim,elapsed=Math.floor(sim.time),p=sim.player;
     $('timeValue').textContent=`${Math.floor(elapsed/60).toString().padStart(2,'0')}:${(elapsed%60).toString().padStart(2,'0')}`;$('timeLabel').textContent='TEMPO DA FASE';
-    $('phaseLabel').textContent=`FASE ${sim.phase} · ${sim.config.name.toUpperCase()}`;$('cutValue').textContent=`${sim.cuts} / ${sim.level.target} cortes`;$('bossValue').textContent=`${sim.bossCuts} chefões cortados`;
+    $('phaseLabel').textContent=`FASE ${sim.phase} · ${sim.config.name.toUpperCase()}`;$('phaseLabel').title=sim.level.name;$('cutValue').textContent=`${sim.cuts} / ${sim.level.target} cortes`;$('bossValue').textContent=`${sim.bossCuts} chefões cortados`;
     $('livesValue').textContent=Array.from({length:3},(_,i)=>i<sim.lives?'◆':'◇').join(' ');$('livesValue').setAttribute('aria-label',`${sim.lives} pipas restantes`);$('runCoins').textContent=`+${sim.coins} moedas`;
-    $('waveValue').textContent=`RITMO ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.cuts/sim.level.target*100,0,100)+'%';$('waveNext').textContent=`Faltam ${Math.max(0,sim.level.target-sim.cuts)} cortes para avançar.`;
+    $('waveValue').textContent=`RITMO ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.cuts/sim.level.target*100,0,100)+'%';$('waveNext').textContent=sim.rivals.filter(r=>r.state==='flying').length>=sim.level.maxRivals?'Duelos em andamento':`Nova rival em ${Math.ceil(sim.spawnTimer)}s · ${sim.level.name}`;
+    $('arrivalValue').textContent=sim.rivals.filter(r=>r.state==='flying').length>=sim.level.maxRivals?'Duelo em curso':`Rival em ${Math.max(1,Math.ceil(sim.spawnTimer))}s`;
     $('combatHUD').hidden=!sim.pendingDuel||this.mode!=='play';$('reactionFill').style.width=(sim.pendingDuel?sim.pendingDuel.remaining/REACTION_TIME*100:0)+'%';
     $('flightMode').textContent=!p.alive?'PREPARANDO NOVA PIPA':p.cutting?'LINHA TENSIONADA':p.loose?'SOLTANDO LINHA':'PEGANDO VENTO';$('flightHint').textContent=p.invincible>0?`Proteção: ${Math.ceil(p.invincible)}s`:p.cutting?'Corte manual ativo':p.loose?'Vá buscar uma voada':'Arraste para apontar';
     $('diagnostics').value=JSON.stringify({state:this.mode,webgl:1,three:T?.REVISION,fps:this.fps,drawCalls:this.view?.renderer.info.render.calls,triangles:this.view?.renderer.info.render.triangles,pixelRatio:this.view?.pixelRatio,time:+sim.time.toFixed(2),phase:sim.phase,difficulty:sim.difficulty,cuts:sim.cuts,bosses:sim.bossCuts,lives:sim.lives,coins:sim.coins,reaction:sim.pendingDuel?.remaining??null,player:{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),cutting:p.cutting},rivals:sim.rivals.filter(r=>r.state!=='inactive').length});
