@@ -166,7 +166,7 @@ const DIFFICULTIES = {
   medium: { name:'Médio',   speed:1,   spawn:1,    rivals:1, reward:1.5 },
   hard:   { name:'Difícil', speed:1.20,spawn:.95,  rivals:2, reward:2 }
 };
-const CAMPAIGN_PACE='long'; // Preferência do usuário: cerca de 4–5 minutos por fase.
+const CAMPAIGN_PACE='balanced'; // Chegadas mais frequentes; ritmo aproximado de 2–3 minutos por fase.
 const PACE_PRESETS={short:90,balanced:150,long:270};
 function rivalInterval(level,config) {
   const flavor=1+(level.spawn*config.spawn-10.5)*.015;
@@ -1193,7 +1193,7 @@ class KiteApp {
     $('phaseButtons').replaceChildren(...phases.map((phase,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.phase=index+1;button.className='phase'+(done.includes(index+1)?' done':'');button.disabled=index+1>unlocked;button.textContent=button.disabled?'🔒':index+1;button.setAttribute('aria-pressed',String(index+1===this.selectedPhase));button.setAttribute('aria-label',`Fase ${index+1}: ${phase.name}${button.disabled?', bloqueada':''}`);return button;
     }));
-    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval(phase,DIFFICULTIES[this.selectedDifficulty]);description.textContent=`${phase.target} cortes · cerca de 4–5 min · rivais a cada ${Math.round(seconds*.90)}–${Math.round(seconds*1.10)}s.`;
+    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval(phase,DIFFICULTIES[this.selectedDifficulty]);description.textContent=`${phase.target} cortes · cerca de 2–3 min · rivais a cada ${Math.round(seconds*.90)}–${Math.round(seconds*1.10)}s.`;
     $('phaseDescription').replaceChildren(document.createTextNode(`${this.selectedPhase.toString().padStart(2,'0')} / ${phase.name}`),description);
     if(this.ready){$('startButton').textContent='EMPINAR E ENTRAR NO DUELO';$('startButton').disabled=this.accountChanged;}
   }
