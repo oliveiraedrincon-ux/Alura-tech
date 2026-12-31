@@ -113,7 +113,7 @@ window.ThreeBoot = (function () {
       <span id="phaseLabel" class="hud-chip phase-chip">FASE 1 · FÁCIL</span>
       <span id="cutValue" class="hud-chip">0 / 36 cortes</span>
       <span id="livesValue" class="hud-chip lives-chip" aria-label="3 pipas restantes">◆ ◆ ◆</span>
-      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span><span id="arrivalValue" class="hud-chip" aria-label="Próxima rival">Próxima rival</span>
+      <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span><span id="arrivalValue" class="hud-chip" aria-label="Próxima dupla">Próxima dupla</span>
       <div id="combatHUD" class="combat-hud" role="status" aria-live="assertive" hidden><strong>APERTE PUXAR!</strong><small>Reaja antes de sua linha romper.</small><div class="reaction-track"><i id="reactionFill"></i></div></div>
       <div hidden aria-hidden="true"><span id="timeLabel">TEMPO DA FASE</span><span id="bossValue">0 / 1 chefão</span><span id="runCoins">+0 moedas</span><span id="waveValue">ONDA 1 / 5</span><i id="waveFill"></i><span id="waveNext">Próxima rajada em 60s</span><span id="flightMode">PEGANDO VENTO</span><span id="flightHint">Arraste para apontar</span></div>
     </div>
@@ -167,6 +167,7 @@ const DIFFICULTIES = {
   hard:   { name:'Difícil', speed:1.20,spawn:.95,  rivals:2, reward:2 }
 };
 const RIVAL_SPAWN_SECONDS=5; // Mesmo intervalo em todas as fases e dificuldades.
+const RIVAL_BATCH_SIZE=2; // Cada chegada traz uma dupla completa.
 const CUTS_PER_PHASE=36;
 function rivalInterval() { return RIVAL_SPAWN_SECONDS; }
 const SCENE_THEMES={
@@ -181,18 +182,18 @@ function campaignStage(id,name,family,theme,feature,spawn,wind,glide,seed,initia
 }
 const PHASES={
   easy:[
-    campaignStage('easy-1','Morro do Sol','hill','tropical','lookout',12.5,.55,.68,11,1,2),
-    campaignStage('easy-2','Vale das Águas','valley','tropical','bridge',12,.65,.71,23,1,2),
-    campaignStage('easy-3','Laje do Bairro','rooftop','dawn','laundry',11.5,.70,.74,37,1,2),
-    campaignStage('easy-4','Mirante do Lago','lake','tropical','gazebo',11,.75,.77,49,1,2),
-    campaignStage('easy-5','Encosta Colorida','hill','sunset','terraces',10.5,.80,.80,61,1,2)
+    campaignStage('easy-1','Morro do Sol','hill','tropical','lookout',12.5,.55,.68,11,2,2),
+    campaignStage('easy-2','Vale das Águas','valley','tropical','bridge',12,.65,.71,23,2,2),
+    campaignStage('easy-3','Laje do Bairro','rooftop','dawn','laundry',11.5,.70,.74,37,2,2),
+    campaignStage('easy-4','Mirante do Lago','lake','tropical','gazebo',11,.75,.77,49,2,2),
+    campaignStage('easy-5','Encosta Colorida','hill','sunset','terraces',10.5,.80,.80,61,2,2)
   ],
   medium:[
-    campaignStage('medium-1','Vale dos Ventos','valley','mist','bridge',11.5,.85,.79,73,1,2),
-    campaignStage('medium-2','Lajes em Festa','rooftop','tropical','flags',11,.90,.83,89,1,3),
-    campaignStage('medium-3','Morro do Farol','hill','dawn','lighthouse',10.5,.95,.87,101,1,3),
-    campaignStage('medium-4','Ponte do Cânion','canyon','sunset','bridge',10,1,.91,113,1,3),
-    campaignStage('medium-5','Mirante Dourado','ridge','sunset','towers',9.5,1.05,.95,127,1,3)
+    campaignStage('medium-1','Vale dos Ventos','valley','mist','bridge',11.5,.85,.79,73,2,2),
+    campaignStage('medium-2','Lajes em Festa','rooftop','tropical','flags',11,.90,.83,89,2,3),
+    campaignStage('medium-3','Morro do Farol','hill','dawn','lighthouse',10.5,.95,.87,101,2,3),
+    campaignStage('medium-4','Ponte do Cânion','canyon','sunset','bridge',10,1,.91,113,2,3),
+    campaignStage('medium-5','Mirante Dourado','ridge','sunset','towers',9.5,1.05,.95,127,2,3)
   ],
   hard:[
     campaignStage('hard-1','Laje dos Arranha-céus','rooftop','sunset','skyline',10.5,1.05,.88,139,2,3),
@@ -518,13 +519,17 @@ class KiteSimulation {
     const wave=Math.min(5,Math.floor(this.time/60)+1);
     if(wave>this.wave) { this.wave=wave;this.bossQueue++;this.award(20,'wave');this.emit('wave',{wave}); }
     for(const enemy of this.rivals) this.updateRival(enemy,dt);
-    // Uma chegada por intervalo: sem rajada de reposição ao esvaziar o céu.
+    // As rivais chegam juntas, respeitando o limite de duelos da fase.
     const active=this.rivals.filter(r=>r.state==='flying'),max=this.level.maxRivals;
     this.spawnTimer=Math.max(0,this.spawnTimer-dt);
-    if(this.spawnTimer<=0&&active.length<max) {
-      const boss=this.bossQueue>0&&!active.some(r=>r.boss);
-      if(this.spawn(boss)) {
-        if(boss)this.bossQueue--;
+    if(this.spawnTimer<=0&&max-active.length>=RIVAL_BATCH_SIZE) {
+      // Aguarda duas vagas na reserva para nunca apresentar meia dupla.
+      if(this.rivals.filter(r=>r.state==='inactive').length>=RIVAL_BATCH_SIZE) {
+        const boss=this.bossQueue>0&&!active.some(r=>r.boss);
+        for(let i=0;i<RIVAL_BATCH_SIZE;i++) {
+          const isBoss=boss&&i===0;
+          if(this.spawn(isBoss)&&isBoss)this.bossQueue--;
+        }
         this.spawnTimer=rivalInterval();
       }else this.spawnTimer=1;
     }
@@ -1190,7 +1195,7 @@ class KiteApp {
     $('phaseButtons').replaceChildren(...phases.map((phase,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.phase=index+1;button.className='phase'+(done.includes(index+1)?' done':'');button.disabled=index+1>unlocked;button.textContent=button.disabled?'🔒':index+1;button.setAttribute('aria-pressed',String(index+1===this.selectedPhase));button.setAttribute('aria-label',`Fase ${index+1}: ${phase.name}${button.disabled?', bloqueada':''}`);return button;
     }));
-    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval();description.textContent=`${phase.target} cortes · rivais a cada ${seconds}s · avanço automático.`;
+    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval();description.textContent=`${phase.target} cortes · 2 rivais a cada ${seconds}s · avanço automático.`;
     $('phaseDescription').replaceChildren(document.createTextNode(`${this.selectedPhase.toString().padStart(2,'0')} / ${phase.name}`),description);
     if(this.ready){$('startButton').textContent='EMPINAR E ENTRAR NO DUELO';$('startButton').disabled=this.accountChanged;}
   }
@@ -1259,8 +1264,8 @@ class KiteApp {
     $('timeValue').textContent=`${Math.floor(elapsed/60).toString().padStart(2,'0')}:${(elapsed%60).toString().padStart(2,'0')}`;$('timeLabel').textContent='TEMPO DA FASE';
     $('phaseLabel').textContent=`FASE ${sim.phase} · ${sim.config.name.toUpperCase()}`;$('phaseLabel').title=sim.level.name;$('cutValue').textContent=`${sim.cuts} / ${sim.level.target} cortes`;$('bossValue').textContent=`${sim.bossCuts} chefões cortados`;
     $('livesValue').textContent=Array.from({length:3},(_,i)=>i<sim.lives?'◆':'◇').join(' ');$('livesValue').setAttribute('aria-label',`${sim.lives} pipas restantes`);$('runCoins').textContent=`+${sim.coins} moedas`;
-    $('waveValue').textContent=`RITMO ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.cuts/sim.level.target*100,0,100)+'%';$('waveNext').textContent=sim.rivals.filter(r=>r.state==='flying').length>=sim.level.maxRivals?'Duelos em andamento':`Nova rival em ${Math.ceil(sim.spawnTimer)}s · ${sim.level.name}`;
-    $('arrivalValue').textContent=sim.rivals.filter(r=>r.state==='flying').length>=sim.level.maxRivals?'Duelo em curso':`Rival em ${Math.max(1,Math.ceil(sim.spawnTimer))}s`;
+    $('waveValue').textContent=`RITMO ${sim.wave} / 5`;$('waveFill').style.width=clamp(sim.cuts/sim.level.target*100,0,100)+'%';$('waveNext').textContent=sim.level.maxRivals-sim.rivals.filter(r=>r.state==='flying').length<RIVAL_BATCH_SIZE?'Duelos em andamento':`Nova dupla em ${Math.ceil(sim.spawnTimer)}s · ${sim.level.name}`;
+    $('arrivalValue').textContent=sim.level.maxRivals-sim.rivals.filter(r=>r.state==='flying').length<RIVAL_BATCH_SIZE?'Duelo em curso':`Dupla em ${Math.max(1,Math.ceil(sim.spawnTimer))}s`;
     $('combatHUD').hidden=!sim.pendingDuel||this.mode!=='play';$('reactionFill').style.width=(sim.pendingDuel?sim.pendingDuel.remaining/REACTION_TIME*100:0)+'%';
     $('flightMode').textContent=!p.alive?'PREPARANDO NOVA PIPA':p.cutting?'LINHA TENSIONADA':p.loose?'SOLTANDO LINHA':'PEGANDO VENTO';$('flightHint').textContent=p.invincible>0?`Proteção: ${Math.ceil(p.invincible)}s`:p.cutting?'Corte manual ativo':p.loose?'Vá buscar uma voada':'Arraste para apontar';
     $('diagnostics').value=JSON.stringify({state:this.mode,webgl:1,three:T?.REVISION,fps:this.fps,drawCalls:this.view?.renderer.info.render.calls,triangles:this.view?.renderer.info.render.triangles,pixelRatio:this.view?.pixelRatio,time:+sim.time.toFixed(2),phase:sim.phase,difficulty:sim.difficulty,cuts:sim.cuts,bosses:sim.bossCuts,lives:sim.lives,coins:sim.coins,reaction:sim.pendingDuel?.remaining??null,player:{x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),cutting:p.cutting},rivals:sim.rivals.filter(r=>r.state!=='inactive').length});
