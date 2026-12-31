@@ -31,6 +31,9 @@
 .generate-wrap{bottom:calc(var(--dock-height,154px) + 12px)}
 @media(max-width:650px) and (max-height:560px) and (orientation:landscape){.goal-heading{font-size:8px;letter-spacing:0;white-space:nowrap}.goal-heading span,.goal-heading b{white-space:nowrap}.goal .milestones{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Navegação do portal: não interfere no Canvas nem nos controles. */
+.portal-navigation{position:relative;flex-shrink:0;pointer-events:auto;z-index:100010;color:#fff;font:700 12px/1.4 system-ui,sans-serif;text-align:left}.portal-navigation summary{list-style:none;cursor:pointer;border:2px solid #17172b;background:#403675;color:white;border-radius:10px;padding:8px 10px;box-shadow:0 3px 0 #17172b;white-space:nowrap;touch-action:manipulation}.portal-navigation summary::-webkit-details-marker{display:none}.portal-navigation-options{position:absolute;left:0;top:calc(100% + 9px);width:min(260px,calc(100vw - 24px));background:#fff;border:3px solid #17172b;border-radius:14px;padding:6px;box-shadow:0 5px 0 #17172b;pointer-events:auto}.portal-navigation-options a{display:block;padding:13px 10px;text-decoration:none;color:#25203e;border-radius:8px;touch-action:manipulation;font-size:14px}.portal-navigation-options a:hover{background:#eee8ff}.portal-navigation-options small{display:block;font-weight:400;font-size:11px;margin-top:3px;color:#656078}.portal-navigation summary:focus-visible,.portal-navigation-options a:focus-visible{outline:3px solid #00d6ff;outline-offset:3px}.portal-navigation-floating{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:100010;pointer-events:auto}
 </style>
 <script>
 /* Carregamento redundante da MESMA versão. O onerror do script principal
@@ -68,7 +71,7 @@ window.ThreeBoot = (function () {
 <body>
 <main id="game" aria-label="Tech Tycoon 3D">
  <canvas id="world" tabindex="0" aria-label="Fábrica 3D. Gere energia pelo botão ou pela tecla Espaço. Compre máquinas no painel inferior ou use as teclas 1 a 5."></canvas>
- <nav class="navigation" aria-label="Ações do jogo"><button class="back" type="button" onclick="window.location.href='index.html'">⬅ VOLTAR AO LOBBY</button><div class="nav-right"><div class="wallet" aria-label="Saldo de moedas do portal"><span aria-hidden="true">◉</span><span id="walletValue">0</span></div><button id="soundButton" class="icon-button" type="button" aria-label="Ativar som" aria-pressed="false">♪</button><button id="pauseButton" class="icon-button" type="button" aria-label="Pausar fábrica" hidden>Ⅱ</button></div></nav>
+ <nav class="navigation" aria-label="Ações do jogo"><details class="portal-navigation"><summary>☰ MENU</summary><div class="portal-navigation-options"><a href="index.html?portal=inicio">⌂ Voltar ao início<small>Escolher uma série</small></a><a href="index.html?portal=sair">↪ Sair do jogo<small>Encerrar sessão e ir à entrada</small></a></div></details><div class="nav-right"><div class="wallet" aria-label="Saldo de moedas do portal"><span aria-hidden="true">◉</span><span id="walletValue">0</span></div><button id="soundButton" class="icon-button" type="button" aria-label="Ativar som" aria-pressed="false">♪</button><button id="pauseButton" class="icon-button" type="button" aria-label="Pausar fábrica" hidden>Ⅱ</button></div></nav>
  <div id="hud" class="hud" hidden>
   <div class="phase-badge"><b id="phaseHUD">FASE 1 · FÁCIL</b><span id="phaseNameHUD">Garagem Neon</span></div>
   <div class="metrics"><div class="metric"><small>CAIXA DA FÁBRICA</small><b id="cashHUD">$ 330</b><span>Use para comprar melhorias</span></div><div class="metric rate"><small>PRODUÇÃO AUTOMÁTICA</small><b id="rateHUD">$ 19 /s</b><span id="factoryLevelHUD">5 máquinas para construir</span></div></div>
@@ -91,7 +94,7 @@ window.ThreeBoot = (function () {
  <div id="sceneCaption" class="scene-caption"><b>O FUTURO SAI DESSA ESTEIRA.</b><span>Máquinas originais · energia neon · evolução visível</span></div>
  <section id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden><div class="panel center"><div class="eyebrow">PAUSA PARA UMA BOA IDEIA</div><h2 id="pauseTitle">A fábrica<br>espera por você.</h2><p id="pauseText">Caixa, máquinas e cubos foram salvos. A produção está pausada, e as moedas ganhas continuam no portal.</p><button id="resumeButton" class="primary">CONTINUAR PRODUZINDO</button><button id="restartButton" class="secondary">RECOMEÇAR ESTA FASE</button><button id="menuButton" class="secondary">ESCOLHER OUTRA FASE</button></div></section>
  <section id="resultOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden><div class="panel center"><div class="eyebrow">IMPÉRIO EM EXPANSÃO</div><div class="medal" aria-hidden="true">🏆</div><h2 id="resultTitle">Essa fábrica é sua!</h2><p id="resultText"></p><div class="result-stats"><div><b id="resultTime">05:00</b><small>TEMPO</small></div><div><b id="resultMachines">5</b><small>MÁQUINAS</small></div><div><b id="resultCoins">0</b><small>MOEDAS</small></div></div><button id="nextButton" class="primary">PRÓXIMA FASE</button><button id="retryButton" class="secondary">JOGAR NOVAMENTE</button><button id="resultMenuButton" class="secondary">ESCOLHER OUTRA FASE</button></div></section>
- <section id="errorOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="errorTitle" hidden><div class="panel center"><div class="eyebrow">PAUSA TÉCNICA</div><h2 id="errorTitle">Vamos ligar o 3D?</h2><p id="errorText"></p><button id="reloadButton" class="primary">TENTAR NOVAMENTE</button><button class="secondary" type="button" onclick="window.location.href='index.html'">VOLTAR AO LOBBY</button><p>Usa WebGL 1. Precisa de internet para carregar o Three.js e de aceleração gráfica disponível no navegador.</p></div></section>
+ <section id="errorOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="errorTitle" hidden><div class="panel center"><div class="eyebrow">PAUSA TÉCNICA</div><h2 id="errorTitle">Vamos ligar o 3D?</h2><p id="errorText"></p><button id="reloadButton" class="primary">TENTAR NOVAMENTE</button><button class="secondary" type="button" onclick="window.location.href='index.html?portal=inicio'">VOLTAR AO INÍCIO</button><p>Usa WebGL 1. Precisa de internet para carregar o Three.js e de aceleração gráfica disponível no navegador.</p></div></section>
  <output id="diagnostics" aria-hidden="true"></output>
 </main>
 <noscript>Ative o JavaScript para jogar Tech Tycoon 3D.</noscript>
@@ -566,6 +569,3 @@ class FactoryApp{
 }
 app=new FactoryApp();app.boot();
 
-</script>
-</body>
-</html>
