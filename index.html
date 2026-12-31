@@ -89,6 +89,21 @@ dialog{width:min(500px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflo
 
 <script>
 'use strict';
+// Destinos solicitados pelos menus dos cinco jogos. Mantém os demais parâmetros.
+let portalDestination=new URLSearchParams(window.location.search).get('portal');
+function clearPortalDestination(){
+ portalDestination=null;
+ const url=new URL(window.location.href);url.searchParams.delete('portal');
+ try{window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);}catch{}
+}
+function showPortalSeries(){
+ if(portalDestination!=='inicio')return;
+ clearPortalDestination();
+ $('#gradeButtons').hidden=false;$('#gradeLobby').classList.remove('chosen');
+ $('#learningArea').hidden=true;$('#gradeTitle').textContent='Escolha sua turma';
+ $('#gradeDescription').textContent='Seu progresso está salvo. Escolha a série para continuar.';
+}
+
 // Endpoint original do projeto. POST JSON como text/plain; compatibilidade com contas protegidas.
 const URL_PLANILHA_GOOGLE = "https://script.google.com/macros/s/AKfycbyTWDcFWzaKa2VVl5mj9DL7FnxlDP30mAZlMe0IB0PhFQvPhHgrQh5GCwoIP1Z5RKTL/exec";
 /* ======================================================================
@@ -1018,7 +1033,7 @@ function activatePlayer(player, session = sessionData()) {
  legacyUnlocked = readLegacyProgress(); legacyGrade = readGradeSetting(MIGRATION_KEY); activeGrade = readGradeSetting(SERIE_KEY);
  if (activeGrade) migrateLegacy(activeGrade);
  unlocked = readProgress(); sound.muted = localStorage.getItem('codeplay.muted') === 'true'; gameFilter = 'all';
- render(); updateAccountView(); $('#registerForm').reset(); $('#loginForm').reset(); resetPasswordVisibility();
+ render(); updateAccountView(); showPortalSeries(); $('#registerForm').reset(); $('#loginForm').reset(); resetPasswordVisibility();
  $('#gradeTitle').focus({preventScroll:true}); window.scrollTo({top:0, behavior:'instant'});
 }
 function logoutPlayer(revoke = true) {
@@ -1228,6 +1243,9 @@ $('#recoveryEmailDialog').addEventListener('close', () => { $('#emailLinkForm').
 window.addEventListener('online', () => { void restoreServerSession(); });
 window.addEventListener('storage', event => { if ([AUTH_SESSION_KEY, AUTH_USERS_KEY, null].includes(event.key)) void restoreServerSession(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && currentPlayer) void restoreServerSession(); });
-render(); updateAccountView(); void restoreServerSession();
+render(); updateAccountView();
+if(portalDestination==='sair'){
+ syncDrift3DRewards();clearPortalDestination();logoutPlayer();
+}else void restoreServerSession();
 
 </script></body></html>
