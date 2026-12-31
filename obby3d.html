@@ -640,3 +640,45 @@ class ObbyApp{
   resume(){if(this.mode!=='pause'||this.accountChanged)return;this.mode='play';this.overlays(null);this.input.reset();this.input.enabled=true;$('controls').hidden=false;$('pauseButton').hidden=false;this.previousTime=0;this.accumulator=0;sounds.unlock();$('world').focus({preventScroll:true});}
   showNotice(title,subtitle='',duration=1.5){
     $('notice').replaceChildren(document.createTextNode(title));this.noticeTimer=Math.min(1.5,duration);
+    clearTimeout(this.noticeTimeout);this.noticeTimeout=setTimeout(()=>this.clearNotice(),this.noticeTimer*1000);
+  }
+  clearNotice(){clearTimeout(this.noticeTimeout);this.noticeTimeout=null;$('notice').replaceChildren();this.noticeTimer=0;}
+  handleEvents(){
+    for(const event of this.sim.events){
+      if(event.type==='coins'){wallet.credit(event.amount);this.paintWallet();this.saveRun();}
+      else if(event.type==='jump'){this.view.ring(event.x,event.y,event.z,event.double);sounds.play(event.double?'double':'jump');}
+      else if(event.type==='coin'){this.view.burst(event.x,event.y,event.z);sounds.play('coin');}
+      else if(event.type==='checkpoint'){this.view.burst(event.x,event.y,event.z,'checkpoint');this.saveRun();sounds.play('checkpoint');this.showNotice(`Checkpoint ${event.index}/5 alcançado!`,'',1.5);}
+      else if(event.type==='death'){this.input.clearJumps();this.view.burst(event.x,event.y,event.z,'death');sounds.play('death');this.saveRun();this.showNotice(event.reason==='lava'?'LAVA NEON!':event.reason==='rotor'?'A BARRA TE PEGOU!':'MAIS UM SALTO, MAIS UMA CHANCE.',`Voltando ao ${this.sim.checkpoint?'checkpoint '+this.sim.checkpoint:'início'}. Moedas preservadas.`,1.7);}
+      else if(event.type==='respawn'){this.view.ring(this.sim.player.x,this.sim.player.y+.03,this.sim.player.z,false);this.saveRun();}
+      else if(event.type==='land')this.view.shake=Math.max(this.view.shake,.09);
+      else if(event.type==='finish')this.finish();
+    }this.sim.events.length=0;
+  }
+  finish(){
+    if(this.finishHandled)return;this.finishHandled=true;this.mode='result';this.input.enabled=false;this.input.reset();this.clearNotice();this.overlays('resultOverlay');$('controls').hidden=true;$('pauseButton').hidden=true;
+    const done=progress.done[this.selectedDifficulty];if(!done.includes(this.selectedPhase))done.push(this.selectedPhase);saveProgress();store.set(this.runKey(),'null');sounds.play('win');text('resultTitle',this.selectedPhase===5?'Lenda das nuvens!':'Você chegou lá!');text('resultText',this.selectedPhase===5?`Cinco pistas concluídas no ${DIFFICULTIES[this.selectedDifficulty].name.toLowerCase()}. O próximo desafio pode ser outro ritmo!`:'Você atravessou os cinco portais e alcançou a bandeira. A próxima fase já está liberada, e as moedas foram somadas ao saldo.');text('resultTime',formatTime(this.sim.time));text('resultDeaths',this.sim.deaths);text('resultCoins',this.sim.coins);$('nextButton').hidden=this.selectedPhase===5;$('retryButton').className=this.selectedPhase<5?'secondary':'primary';(this.selectedPhase<5?$('nextButton'):$('retryButton')).focus({preventScroll:true});
+  }
+  updateHUD(){
+    const s=this.sim,p=s.player,at=Math.max(0,-p.z),next=s.course.checkpoints[s.checkpoint],percent=clamp(at/s.course.length*100,0,100);
+    const compact=`FASE ${s.phase} • CP ${s.checkpoint}/5`;text('compactProgressHUD',compact);text('difficultyHUD',s.config.name.toUpperCase());$('pauseButton').setAttribute('aria-label',compact+'. Pausar partida.');
+    text('phaseHUD',`FASE ${s.phase} · ${s.config.name.toUpperCase()}`);text('phaseNameHUD',s.level.name);text('checkpointHUD',`${s.checkpoint} / 5 CHECKPOINTS`);text('nextCheckpointHUD',next?`Próximo portal: ${Math.max(0,Math.ceil(next.s-at))} m`:'Bandeira final logo à frente!');text('runCoinsHUD',`+${s.coins} moedas na partida`);text('timeHUD',formatTime(s.time));text('deathsHUD',`${s.deaths} ${s.deaths===1?'queda':'quedas'} · tente de novo!`);text('routeHUD',`${Math.floor(percent)}% DO PERCURSO`);$('routeFill').style.transform=`scaleX(${percent/100})`;text('distanceHUD',s.state==='respawning'?'Voltando ao checkpoint…':next?'Cinco portais. Uma conquista.':'Você está quase lá!');text('jumpHUD',Array.from({length:2},(_,i)=>i<2-p.jumpsUsed?'●':'○').join(' '));text('jumpHint',p.grounded?'SALTOS':p.jumpsUsed<2?'MAIS UM NO AR!':'POUSE');
+    $('diagnostics').value=JSON.stringify({state:this.mode,simulation:s.state,webgl:1,three:T?.REVISION,fps:this.fps,drawCalls:this.view?.renderer.info.render.calls,triangles:this.view?.renderer.info.render.triangles,pixelRatio:this.view?.pixelRatio,phase:s.phase,difficulty:s.difficulty,checkpoint:s.checkpoint,time:+s.time.toFixed(2),coins:s.coins,collected:s.collected.size,deaths:s.deaths,player:{x:+p.x.toFixed(3),y:+p.y.toFixed(3),z:+p.z.toFixed(3),grounded:p.grounded,support:p.supportId,jumpsUsed:p.jumpsUsed},input:this.input.movement()});
+  }
+  frame(timestamp){
+    requestAnimationFrame(this.frame);if(this.mode==='error'||document.hidden){this.previousTime=0;return;}if(this.mode==='pause'){this.previousTime=0;this.lastRender=timestamp;return;}
+    const interval=1000/(this.mode==='play'?60:30),elapsed=timestamp-this.lastRender;if(this.lastRender&&elapsed<interval-.5)return;this.lastRender=timestamp-(elapsed%interval);
+    const dt=this.previousTime?clamp((timestamp-this.previousTime)/1000,0,.1):1/60;this.previousTime=timestamp;
+    if(this.mode==='play'){
+      this.accumulator=Math.min(.12,this.accumulator+dt);const movement=this.input.movement(),step=1/120;
+      while(this.accumulator>=step){this.sim.step(step,{...movement,jump:this.input.takeJump()});this.handleEvents();this.accumulator-=step;if(this.mode!=='play'){this.accumulator=0;break;}}
+      if(this.noticeTimer>0){this.noticeTimer-=dt;if(this.noticeTimer<=0)this.clearNotice();}
+    }
+    this.view.update(this.sim,dt,this.mode==='lobby');this.view.render();this.hudTimer+=dt;if(this.hudTimer>=.1){this.hudTimer=0;if(this.mode!=='lobby')this.updateHUD();}
+    if(this.mode==='play'){this.fpsFrames++;this.fpsElapsed+=dt;if(this.fpsElapsed>=4){this.fps=Math.round(this.fpsFrames/this.fpsElapsed);this.view.adaptQuality(this.fps);this.fpsFrames=0;this.fpsElapsed=0;}}
+  }
+}
+app=new ObbyApp();app.boot();
+</script>
+</body>
+</html>
