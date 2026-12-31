@@ -111,7 +111,7 @@ window.ThreeBoot = (function () {
     <button class="back" type="button" onclick="window.location.href='index.html'">⬅ LOBBY</button>
     <div id="hud" class="hud" hidden>
       <span id="phaseLabel" class="hud-chip phase-chip">FASE 1 · FÁCIL</span>
-      <span id="cutValue" class="hud-chip">0 / 15 cortes</span>
+      <span id="cutValue" class="hud-chip">0 / 36 cortes</span>
       <span id="livesValue" class="hud-chip lives-chip" aria-label="3 pipas restantes">◆ ◆ ◆</span>
       <span id="timeValue" class="hud-chip time-chip" aria-label="Tempo da fase">00:00</span><span id="arrivalValue" class="hud-chip" aria-label="Próxima rival">Próxima rival</span>
       <div id="combatHUD" class="combat-hud" role="status" aria-live="assertive" hidden><strong>APERTE PUXAR!</strong><small>Reaja antes de sua linha romper.</small><div class="reaction-track"><i id="reactionFill"></i></div></div>
@@ -133,7 +133,7 @@ window.ThreeBoot = (function () {
       <p class="intro">Pega o vento. Entra no relo.<br><b>O corte está na sua mão.</b> 🪁</p>
       <div class="section-label">ESCOLHA O RITMO<span id="completedLabel">0 / 5 fases</span></div>
       <div id="difficultyButtons" class="difficulty" role="group" aria-label="Dificuldade"><button class="diff-btn" data-difficulty="easy" aria-pressed="true">🟢 FÁCIL<small>1× moedas</small></button><button class="diff-btn" data-difficulty="medium" aria-pressed="false">🟡 MÉDIO<small>1,5× moedas</small></button><button class="diff-btn" data-difficulty="hard" aria-pressed="false">🔴 DIFÍCIL<small>2× moedas</small></button></div>
-      <div class="section-label">SEU CAMINHO NO CÉU<span>5 lugares · 15 cortes por fase</span></div>
+      <div class="section-label">SEU CAMINHO NO CÉU<span>5 lugares · 36 cortes por fase</span></div>
       <div id="phaseButtons" class="phases" role="group" aria-label="Fases"></div>
       <div id="phaseDescription" class="phase-description"></div>
       <button id="startButton" class="primary" disabled>PREPARANDO O CÉU…</button>
@@ -158,7 +158,7 @@ window.ThreeBoot = (function () {
  * Para compartilhar o saldo, hospede junto do index.html na mesma origem.
  * ================================================================ */
 /* Campanhas independentes: cinco lugares e ritmos por dificuldade.
- * A conclusão continua em 15 cortes; o intervalo entre chegadas prolonga
+ * A conclusão ocorre em 36 cortes; o intervalo fixo entre chegadas mantém
  * os duelos sem congelar o jogo ao alcançar a meta.
  */
 const DIFFICULTIES = {
@@ -166,12 +166,9 @@ const DIFFICULTIES = {
   medium: { name:'Médio',   speed:1,   spawn:1,    rivals:1, reward:1.5 },
   hard:   { name:'Difícil', speed:1.20,spawn:.95,  rivals:2, reward:2 }
 };
-const CAMPAIGN_PACE='balanced'; // Chegadas mais frequentes; ritmo aproximado de 2–3 minutos por fase.
-const PACE_PRESETS={short:90,balanced:150,long:270};
-function rivalInterval(level,config) {
-  const flavor=1+(level.spawn*config.spawn-10.5)*.015;
-  return PACE_PRESETS[CAMPAIGN_PACE]*flavor/Math.max(1,level.target-level.initial);
-}
+const RIVAL_SPAWN_SECONDS=5; // Mesmo intervalo em todas as fases e dificuldades.
+const CUTS_PER_PHASE=36;
+function rivalInterval() { return RIVAL_SPAWN_SECONDS; }
 const SCENE_THEMES={
   tropical:{top:0x0066ff,horizon:0x00e5ff,grass:0x00c853,lightGrass:0x76ff03,earth:0xff6d00,water:0x00b8e8,sun:0xffd600,fog:1600,night:false},
   dawn:{top:0x6553e8,horizon:0xffc58d,grass:0x19bf70,lightGrass:0xc4f24c,earth:0xd87930,water:0x23cbe8,sun:0xffe46b,fog:1650,night:false},
@@ -180,7 +177,7 @@ const SCENE_THEMES={
   neon:{top:0x292c8b,horizon:0x8f65de,grass:0x008e76,lightGrass:0x00dca5,earth:0x79518e,water:0x2354c7,sun:0xdaf5ff,fog:1700,night:true}
 };
 function campaignStage(id,name,family,theme,feature,spawn,wind,glide,seed,initial,maxRivals){
-  return Object.freeze({id,name,family,theme,feature,spawn,wind,glide,seed,initial,maxRivals,target:15});
+  return Object.freeze({id,name,family,theme,feature,spawn,wind,glide,seed,initial,maxRivals,target:CUTS_PER_PHASE});
 }
 const PHASES={
   easy:[
@@ -399,7 +396,7 @@ const FLIGHT_LIMITS=Object.freeze({minX:-120,maxX:120,minY:4,maxY:105});
 class KiteSimulation {
   constructor(difficulty='easy',phase=1,random=Math.random) {
     this.difficulty=difficulty;this.config=DIFFICULTIES[difficulty];this.phase=clamp(phase,1,5);this.level=PHASES[difficulty][this.phase-1];this.random=random;
-    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=rivalInterval(this.level,this.config);this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
+    this.state='ready';this.time=0;this.cuts=0;this.bossCuts=0;this.caught=0;this.lives=3;this.coins=0;this.rewardBase=0;this.events=[];this.wave=1;this.bossQueue=0;this.nextBossCuts=5;this.spawnTimer=rivalInterval();this.pendingDuel=null;this.nextId=1;this.lastTug=false;this.contactProjection=null;
     this.player={x:0,y:31,z:-17,vx:0,vy:0,vz:0,heading:0,fallTime:0,invincible:2.8,tugTime:0,cutting:false,loose:false,alive:true};
     this.anchor={x:0,y:2,z:18};
     this.rivals=Array.from({length:MAX_RIVALS},(_,slot)=>({slot,state:'inactive',id:0,x:0,y:0,z:0,heading:0,boss:false,age:0,fallTime:0,vx:0,vy:0,vz:0,anchor:{x:0,y:2,z:16},attack:0,attackClock:0,seed:0,side:1}));
@@ -528,7 +525,7 @@ class KiteSimulation {
       const boss=this.bossQueue>0&&!active.some(r=>r.boss);
       if(this.spawn(boss)) {
         if(boss)this.bossQueue--;
-        this.spawnTimer=rivalInterval(this.level,this.config)*(.90+this.random()*.20);
+        this.spawnTimer=rivalInterval();
       }else this.spawnTimer=1;
     }
     const p=this.player;
@@ -1193,7 +1190,7 @@ class KiteApp {
     $('phaseButtons').replaceChildren(...phases.map((phase,index)=>{
       const button=document.createElement('button');button.type='button';button.dataset.phase=index+1;button.className='phase'+(done.includes(index+1)?' done':'');button.disabled=index+1>unlocked;button.textContent=button.disabled?'🔒':index+1;button.setAttribute('aria-pressed',String(index+1===this.selectedPhase));button.setAttribute('aria-label',`Fase ${index+1}: ${phase.name}${button.disabled?', bloqueada':''}`);return button;
     }));
-    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval(phase,DIFFICULTIES[this.selectedDifficulty]);description.textContent=`${phase.target} cortes · cerca de 2–3 min · rivais a cada ${Math.round(seconds*.90)}–${Math.round(seconds*1.10)}s.`;
+    const phase=phases[this.selectedPhase-1],description=document.createElement('span'),seconds=rivalInterval();description.textContent=`${phase.target} cortes · rivais a cada ${seconds}s · avanço automático.`;
     $('phaseDescription').replaceChildren(document.createTextNode(`${this.selectedPhase.toString().padStart(2,'0')} / ${phase.name}`),description);
     if(this.ready){$('startButton').textContent='EMPINAR E ENTRAR NO DUELO';$('startButton').disabled=this.accountChanged;}
   }
@@ -1253,7 +1250,7 @@ class KiteApp {
     }
     this.mode='result';this.input.enabled=false;this.input.reset();this.overlays('resultOverlay');$('controls').hidden=true;$('pauseButton').hidden=true;$('combatHUD').hidden=true;
     $('resultEyebrow').textContent=won?'CÉU CONQUISTADO':'O VENTO CONTINUA';$('resultMedal').textContent=won?'👑':'🪁';$('resultTitle').textContent=won?(this.selectedPhase===5?'Rei da Rapa!':'Dono do céu!'):'SUA PIPA FOI CORTADA!';
-    $('resultText').textContent=won?(this.selectedPhase===5?`Cinco fases concluídas no ${DIFFICULTIES[this.selectedDifficulty].name.toLowerCase()}. Experimente outro ritmo no lobby!`:'Você completou os 15 cortes. A próxima fase já está liberada. As moedas foram creditadas ao saldo.'):'Suas três pipas acabaram. Segure PUXAR ou TENTEAR antes do contato; se o alerta aparecer, reaja em 0,6 segundo. As moedas que você ganhou continuam no saldo.';
+    $('resultText').textContent=won?(this.selectedPhase===5?`Cinco fases concluídas no ${DIFFICULTIES[this.selectedDifficulty].name.toLowerCase()}. Experimente outro ritmo no lobby!`:'Você completou os 36 cortes. A próxima fase já está liberada. As moedas foram creditadas ao saldo.'):'Suas três pipas acabaram. Segure PUXAR ou TENTEAR antes do contato; se o alerta aparecer, reaja em 0,6 segundo. As moedas que você ganhou continuam no saldo.';
     $('resultCuts').textContent=this.sim.cuts;$('resultCaught').textContent=this.sim.caught;$('resultCoins').textContent=this.sim.coins;$('nextButton').hidden=!won||this.selectedPhase===5;$('retryButton').className=won&&this.selectedPhase<5?'secondary':'primary';
     (won&&this.selectedPhase<5?$('nextButton'):$('retryButton')).focus({preventScroll:true});
   }
